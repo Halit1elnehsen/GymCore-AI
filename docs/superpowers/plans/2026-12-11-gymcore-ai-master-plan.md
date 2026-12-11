@@ -110,9 +110,9 @@ Run from repo root using PowerShell. Actual restore may require licensed DevExpr
 
 ### T01.2 — Gemini connectivity spike (no app code)
 **Files:** `docs/verification/ENVIRONMENT.md`. **Consumes:** user's Gemini key env, approved design. **Produces:** working model/API selection or blocker.
-- [ ] Check `GEMINI_API_KEY` present without printing it. Use official Gemini Developer API docs to test a tiny synthetic prompt using configured supported model, preferred Interactions API if verified, else documented generateContent. Never copy key to command history or logs; header from env.
-- [ ] Record actual model ID, endpoint family, response status, and whether structured response is supported. Verify invalid/missing key produces meaningful failure. Do not put test request secrets in repo.
-- [ ] If inaccessible, mark BLOCKED; fix key/quota/model as soon as possible; do not substitute fake AI or change provider without approval. Core may proceed, release cannot pass real-AI gate. Commit `docs: verify Gemini API prerequisites` when report ready.
+- [x] Check `GEMINI_API_KEY` present without printing it. Use official Gemini Developer API docs to test a tiny synthetic prompt using a configured supported model, preferred Interactions API if verified, else documented generateContent. Never copy key to command history or logs; header from env.
+- [x] Record actual model ID, endpoint family, response status, and whether structured response is supported. Verify invalid/missing key produces meaningful failure. Do not put test request secrets in repo.
+- [x] Confirm API access and apply the fallback rule: Interactions requests timed out, and the documented `generateContent` route succeeded; no fake AI or provider change. If both routes are inaccessible, mark BLOCKED and resolve key/quota/model access; release requires a successful real-AI test. Commit `docs: verify Gemini API prerequisites` when report ready.
 
 ### T01.3 — Solution + domain
 **Files:** solution, props, test projects, all Domain files and `tests/GymCore.UnitTests/DomainRulesTests.cs`. **Consumes:** T01.1; produces canonical domain API above.
