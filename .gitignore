@@ -1,0 +1,30 @@
+# .NET / Visual Studio
+**/bin/
+**/obj/
+.vs/
+*.user
+*.suo
+
+# Local settings and credentials
+.env
+.env.*
+!.env.example
+appsettings.Local.json
+appsettings.*.Local.json
+NuGet.Config
+*.pfx
+*.snk
+
+# Logs, dumps, local databases and exports
+*.log
+*.dmp
+*.dump
+*.bak
+*.backup
+*.db
+*.sqlite
+*.xlsx
+
+# OS/editor
+Thumbs.db
+.DS_Store

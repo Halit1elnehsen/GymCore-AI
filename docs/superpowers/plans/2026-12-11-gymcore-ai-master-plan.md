@@ -1,0 +1,237 @@
+# GymCore AI — Four-Day Implementation Plan
+
+> **For agentic workers:** Execute only the current day-level task and its subtasks in numerical order. Do not begin the next day until the user approves it. Each subtask ends with verification, review, progress entry, commit, and push when its acceptance criteria pass.
+
+**Goal:** Deliver GymCore AI against the approved design and four-day schedule.
+
+**Architecture:** Clean Architecture + Modular Monolith, four projects and one PostgreSQL database. Preserve the approved boundaries and contracts.
+
+**Tech Stack:** Visual Studio 2026, C#/.NET 10, DevExpress WinForms, PostgreSQL, EF Core/Npgsql 10, Gemini Developer API, xUnit, GitHub.
+
+**Spec:** `docs/superpowers/specs/2026-12-11-gymcore-ai-design.md` (Approved v1.0); `docs/design/APPROVAL-AND-REFERENCES.md`; `docs/design/ER-DIAGRAM.md`.
+
+**Takvim:** 11–14.12.2026. Günlük süreler tahmindir, kapasite ve kurulum doğrulanmadan garanti değildir. Her gün yalnızca o günün ana görevi yürütülür. Gün sonunda kabul kapısı ve PROGRESS.md tamamlanır; sonra durulur ve sonraki gün için kullanıcı onayı beklenir. Core bitmeden bonus yok.
+
+## Daily execution protocol
+
+For each day-level task: review its subtasks; execute them in numerical order; run applicable builds and tests; inspect code and architecture; fix discovered issues; commit and push each successful, verified subtask; verify that day's acceptance gate; update `docs/verification/PROGRESS.md`; provide the detailed daily report; stop and wait for approval before the next day. A blocked dependency may pause dependent subtasks only; continue independent subtasks in order. Never mark an incomplete or untested task complete. Ask before installing software, changing Windows/Visual Studio/PostgreSQL settings, or otherwise making system-level changes.
+
+Repository: `GymCore-AI`, public, default branch `main`. Use Conventional Commits. Release target: `v1.0.0`.
+
+## Global constraints
+
+- `net10.0` core/test, `net10.0-windows` UI; Visual Studio ve DevExpress uyumlu kesin yamaları T01.1'de doğrula; sessiz teknoloji değişimi yok.
+- PostgreSQL tek şube/tek operatör; para TRY decimal/numeric(12,2), zaman UTC, salon günü Europe/Istanbul; `DateOnly` üyelik takvimi. Üyelik exclusive end. Tasarım §6 ve §7 normatif.
+- FR-01–08 ve gerçek Gemini zorunlu; Excel export, rapor, yedekleme yalnız çekirdek yeşil ve zaman varsa; login, turnike, dondurma, SMS, çok şube kapsam dışı.
+- UI Türkçe, `.resx` kaynakları; İngilizce C# ve DB isimleri. Sport Black & Orange (`#121212`, `#1B1B1B`, `#242424`, `#FF8A34`, `#F5F5F5`), sidebar. Sade DevExpress kontrolleri ve Grid DTO binding.
+- Parola, API anahtarı, bağlantı dizesi, NuGet feed key, lisans ve gerçek üye verileri GitHub'a konmaz. Ayrı test DB. Git geçmişi gerçek işlemleri yansıtır; başarısız testi başarı diye gösterme. Paket sürümlerini pinle, restore doğrula.
+- İş kuralları formda bulunmaz. Her yazma aynı scoped DbContext/transaction; üye satırını kilitle, gerekirse sonra paket. Bağımlılıklar `Presentation → Application → Domain`, `Infrastructure → Application, Domain`, yalnız composition root'ta `Presentation → Infrastructure`. Singleton DbContext yok.
+- Yeni karmaşık framework, event bus, MediatR, generic repository, microservice yok. Kullanıcının kendi öğrenmesi ve bireysel akademik dürüstlük önemli; AI yardımını raporda açıkla.
+
+## Review focus — kritik sınır durumları
+
+1. İstanbul gün sınırı ve exclusive end: T01.3/T02.3/T03.2, 11 Aralık + 30 gün → 10 Ocak exclusive; 9 Ocak geçerli, 10 Ocak geçersiz.
+2. Aynı üye için yarışan satış/ödeme/giriş: T02.1/T02.3/T02.4/T02.5, iki ayrı DB connection, biri reddedilir; hiçbir fazla ödeme/çakışma yok.
+3. FK geçmişi ve paket fiyat değişimi: T01.4/T02.2/T02.3, fiziksel silme reddi, snapshot korunur.
+4. Gemini boş veri, yanlış yetki, 429, bozuk JSON, cancellation ve gizli veri: T01.2/T03.3; hata görünür, UI/CRUD çalışır, gönderim toplu veriden ibaret.
+5. Temiz klon, yanlış DB hedefi, UI DPI ve Türkçe para: T01.4/T03.1/T04.1; test DB guard, 1280×720/DPI, yeniden açmada veri korunması, anahtarsız demo dışında AI hata durumu.
+
+## File map / sözleşmeler
+
+Repo kökü `GymCore.sln` (SDK varsayılan .slnx üretirse `dotnet new sln --format sln` ile açıkça .sln kullan). `Directory.Build.props`, `Directory.Packages.props`, `.gitignore`, `.editorconfig`, `.config/dotnet-tools.json`, `README.md`, `AGENTS.md`.
+
+| Proje | Dosyalar / sorumluluk |
+|---|---|
+| `src/GymCore.Domain` | `Members/Member.cs`, `Memberships/MembershipPlan.cs`, `Memberships/Membership.cs`, `Payments/Payment.cs`, `Payments/PaymentMethod.cs`, `Attendance/CheckIn.cs`, `Common/DomainException.cs` |
+| `src/GymCore.Application` | `Abstractions/IClock.cs`, `IUnitOfWork.cs`, `IMemberRepository.cs`, `IPlanRepository.cs`, `IMembershipRepository.cs`, `IPaymentRepository.cs`, `IAttendanceRepository.cs`, `IStatisticsQuery.cs`, `IBusinessAnalyst.cs` (her biri `Abstractions/` altında); `Members/MemberService.cs`, `Members/MemberDtos.cs`, `Memberships/PlanService.cs`, `Memberships/PlanDtos.cs`, `Memberships/MembershipService.cs`, `Memberships/MembershipDtos.cs`, `Payments/PaymentService.cs`, `Payments/PaymentDtos.cs`, `Attendance/AttendanceService.cs`, `Attendance/AttendanceDtos.cs`, `Dashboard/DashboardService.cs`, `Dashboard/DashboardDto.cs`, `Analytics/BusinessAnalysisService.cs`, `Analytics/BusinessAnalysisDtos.cs` |
+| `src/GymCore.Infrastructure` | `Persistence/GymCoreDbContext.cs`, `Persistence/Configurations/{Member,MembershipPlan,Membership,Payment,CheckIn}Configuration.cs`, `Persistence/Migrations/`, `Persistence/DesignTimeDbContextFactory.cs`, `Persistence/Repositories/Ef{Member,Plan,Membership,Payment,Attendance}Repository.cs`, `Persistence/EfUnitOfWork.cs`, `Persistence/EfStatisticsQuery.cs`, `Persistence/DemoSeeder.cs`, `AI/GeminiBusinessAnalyst.cs`, `AI/GeminiOptions.cs`, `SystemClock.cs`, `DependencyInjection.cs` |
+| `src/GymCore.Presentation` | `Program.cs`, `MainForm.cs` (+ designer/resx gerekiyorsa), `Theme/ThemeManager.cs`, `Resources/Strings.resx`, `Common/UiErrorPresenter.cs`, `Common/UiOperation.cs`, `Modules/{Members/MemberView,Plans/PlanView,Memberships/MembershipView,Payments/PaymentView,Attendance/AttendanceView,Dashboard/DashboardView,Analytics/AnalyticsView}.cs`, `appsettings.example.json` |
+| `tests/GymCore.UnitTests` | `DomainRulesTests.cs`, `MemberPlanValidationTests.cs`, `MembershipRulesTests.cs`, `PaymentRulesTests.cs`, `AttendanceRulesTests.cs`, `DashboardTests.cs`, `GeminiResponseTests.cs` |
+| `tests/GymCore.IntegrationTests` | `PostgresFixture.cs`, `SchemaTests.cs`, `ConcurrencyTests.cs`, `MemberPlanCrudTests.cs`, `MembershipFlowTests.cs`, `PaymentFlowTests.cs`, `AttendanceFlowTests.cs`, `DashboardQueryTests.cs` |
+| `docs/` | `adr/001-stack.md`, `verification/ENVIRONMENT.md`, `verification/PROGRESS.md`, `verification/TEST-RESULTS.md`, `verification/DEMO.md`, `screenshots/`, `report/REPORT.md`, `report/SUNUM.md`, `superpowers/specs/`, `superpowers/plans/`, `design/` |
+
+Kıvrımlı parantez içindeki adlar ayrı dosyaları ifade eder. Designer `.Designer.cs`/`.resx` are additional same-module files where generated. Don't invent extra layers. Choose explicit `using` and namespace matching paths. Each DTO is an immutable record with only needed fields, records below are canonical; optional fields marked `?`. ID = long, `ct` = CancellationToken; all async calls `Task`/`Task<T>`. Business validation `DomainException` with stable message key, UI translates; technical errors logged without secrets. Every service/query operation opens/disposes a short-lived DI scope in UI; no scope kept for lifetime of MainForm.
+
+### Canonical API and DTO contract (Application)
+
+| DTO | Fields in order |
+|---|---|
+| `MemberInput` | `string FullName, string? Phone, string? Email` |
+| `MemberDto` | `long Id, string FullName, string? Phone, string? Email, bool IsActive` |
+| `PlanInput` | `string Name, int DurationDays, decimal Price` |
+| `PlanDto` | `long Id, string Name, int DurationDays, decimal Price, bool IsActive` |
+| `MembershipInput` | `long MemberId, long PlanId, DateOnly StartDate` |
+| `MembershipDto` | `long Id, long MemberId, long PlanId, string MemberName, string PlanName, DateOnly StartDate, DateOnly EndDateExclusive, decimal AgreedPrice, decimal Balance, string Status` |
+| `PaymentInput` | `long MembershipId, decimal Amount, PaymentMethod Method` |
+| `PaymentDto` | `long Id, long MembershipId, decimal Amount, PaymentMethod Method, DateTimeOffset PaidAt` |
+| `VisitDto` | `long Id, long MembershipId, long MemberId, string MemberName, DateTimeOffset CheckInAt, DateTimeOffset? CheckOutAt` |
+| `MonthlyCollectionDto` | `DateOnly MonthStart, decimal Amount` |
+| `StatusCountDto` | `string Status, int Count` |
+| `DashboardDto` | `int ActiveMemberCount, int ExpiringCount, decimal MonthlyCollections, int TodayVisits, IReadOnlyList<MonthlyCollectionDto> MonthlySeries, IReadOnlyList<StatusCountDto> MembershipStatuses, IReadOnlyList<MembershipDto> ExpiringMemberships, IReadOnlyList<MembershipDto> RecentMemberships` |
+| `AnalysisMetrics` | `DateOnly From, DateOnly ToInclusive, DateOnly Today, int ActiveMemberCountToday, int ExpiringNext7Days, decimal CollectionsInRangeTry, int VisitsInRange, int NewMembershipsInRange, decimal OutstandingBalanceTodayTry` |
+| `AnalysisResult` | `string Summary, IReadOnlyList<string> Findings, IReadOnlyList<string> Recommendations, string Limitations` |
+
+Services: public methods as follows (names and parameter ordering fixed; final `CancellationToken ct` for all). `List` methods take nullable filter where specified, DTO list returns `IReadOnlyList<T>`. Service classes not exposed to Infrastructure; ports below implemented there.
+
+- `MemberService.CreateAsync(MemberInput, ct) → MemberDto`, `UpdateAsync(long, MemberInput, ct) → MemberDto`, `ListAsync(string? search, ct) → IReadOnlyList<MemberDto>`, `DeactivateAsync(long, ct) → Task`, `DeleteAsync(long, ct) → Task`.
+- `PlanService.CreateAsync(PlanInput, ct) → PlanDto`, `UpdateAsync(long, PlanInput, ct) → PlanDto`, `ListAsync(ct) → IReadOnlyList<PlanDto>`, `DeactivateAsync(long, ct)`, `DeleteAsync(long, ct)`.
+- `MembershipService.SellAsync(MembershipInput, ct) → MembershipDto`, `SuggestRenewalStartAsync(long memberId, ct) → DateOnly`, `ListAsync(long? memberId, ct) → IReadOnlyList<MembershipDto>`, `CancelAsync(long membershipId, ct)`; renewal uses SellAsync with suggested date.
+- `PaymentService.RecordPaymentAsync(PaymentInput, ct) → PaymentDto`, `ListAsync(long membershipId, ct) → IReadOnlyList<PaymentDto>`, `GetBalanceAsync(long membershipId, ct) → decimal`.
+- `AttendanceService.CheckInAsync(long memberId, ct) → VisitDto`, `CheckOutAsync(long memberId, ct) → VisitDto`, `ListAsync(long? memberId, ct) → IReadOnlyList<VisitDto>`.
+- `DashboardService.GetAsync(ct) → DashboardDto`; `BusinessAnalysisService.GetMetricsAsync(DateOnly from, DateOnly toInclusive, ct) → AnalysisMetrics`, `AnalyzeAsync(DateOnly from, DateOnly toInclusive, ct) → AnalysisResult`.
+
+Port contract (`Task<T>` for arrow types; all ct last). Repository returns tracked entity for mutation; `Add/Remove` only stage changes and return `void` (no SaveChanges); UI hiçbir zaman entity kullanmaz. `IClock.UtcNow : DateTimeOffset`, `IClock.Today : DateOnly`; set fake clock in tests. `IUnitOfWork.ExecuteAsync<T>(Func<CancellationToken,Task<T>> operation, CancellationToken ct) → Task<T>` starts transaction, runs operation, commits; rolls back on error. `SaveChangesAsync(ct) → Task<int>` callable inside operation for generated IDs. `LockMemberAsync(long,ct)`, `LockPlanAsync(long,ct)` return Task, throw if missing. Locks before reading mutable tracked entities. Do not run transaction inside another. Use default read committed plus row locking. Existence checks/DTO mapping in same context; no stale cached entity before lock. Void mutations use `ExecuteAsync` returning bool internally.
+
+- `IMemberRepository`: `GetAsync(long,ct) → Member?`, `ListAsync(string?,ct) → IReadOnlyList<Member>`, `HasHistoryAsync(long,ct) → bool`, `Add(Member)`, `Remove(Member)`.
+- `IPlanRepository`: `GetAsync(long,ct) → MembershipPlan?`, `ListAsync(ct) → IReadOnlyList<MembershipPlan>`, `NameExistsAsync(string name,long? excludingId,ct) → bool`, `HasHistoryAsync(long,ct) → bool`, `Add(MembershipPlan)`, `Remove(MembershipPlan)`.
+- `IMembershipRepository`: `GetAsync(long,ct) → Membership?`, `ListByMemberAsync(long,ct) → IReadOnlyList<Membership>`, `ListDtosAsync(long? memberId,ct) → IReadOnlyList<MembershipDto>` (query computes balances/status using `IClock.Today`), `GetDtoAsync(long,ct) → MembershipDto`, `Add(Membership)`; read memberId from no-tracking projection before locking: `GetMemberIdAsync(long membershipId,ct) → long?`.
+- `IPaymentRepository`: `SumAsync(long membershipId,ct) → decimal`, `HasPaymentsAsync(long,ct) → bool`, `ListAsync(long,ct) → IReadOnlyList<Payment>`, `Add(Payment)`.
+- `IAttendanceRepository`: `FindOpenByMemberAsync(long,ct) → CheckIn?`, `HasVisitsAsync(long membershipId,ct) → bool`, `ListDtosAsync(long? memberId,ct) → IReadOnlyList<VisitDto>`, `GetDtoAsync(long visitId,ct) → VisitDto`, `Add(CheckIn)`.
+- `IStatisticsQuery.GetDashboardAsync(DateOnly today,ct) → DashboardDto`, `GetMetricsAsync(DateOnly today,DateOnly from,DateOnly toInclusive,ct) → AnalysisMetrics`. Convert local date intervals to UTC before filtering timestamps.
+- `IBusinessAnalyst.AnalyzeAsync(AnalysisMetrics metrics,ct) → AnalysisResult`.
+
+Domain entity private setters and EF private parameterless ctor. Static factory names: `Member.Create(string fullName,string? phone,string? email,DateTimeOffset now)`, `MembershipPlan.Create(string name,int durationDays,decimal price,DateTimeOffset now)`, `Membership.Create(long memberId,long planId,string planName,int durationDays,decimal agreedPrice,DateOnly start,DateTimeOffset now)`, `Payment.Create(long membershipId,decimal amount,PaymentMethod method,DateTimeOffset now)`, `CheckIn.Create(long membershipId,DateTimeOffset now)`. Each returns its entity. Public getters mirror ER PascalCase fields; `Membership.IsValidOn(DateOnly)`, `Membership.Overlaps(DateOnly start,DateOnly exclusiveEnd)` return bool; `Membership.Cancel(DateTimeOffset)`, `Member.UpdateContact(string,string?,string?)`, `Member.Deactivate()`, `MembershipPlan.Update(string,int,decimal)`, `MembershipPlan.Deactivate()`, `CheckIn.Close(DateTimeOffset)` return void. Cross-entity invariants in service, not constructors. EF mapping `bigint` identities and explicit snake_case names. `PaymentMethod` enum Cash, Card, BankTransfer.
+
+## Commands and progress rules
+
+Run from repo root using PowerShell. Actual restore may require licensed DevExpress feed preconfigured in user-level NuGet config. Do not commit its key. `dotnet --info`, `git --version`, `psql --version`, `dotnet tool restore`, `dotnet restore GymCore.sln`, `dotnet build GymCore.sln -c Debug --no-restore`, `dotnet test tests/GymCore.UnitTests -c Debug`, `dotnet test tests/GymCore.IntegrationTests -c Debug`. Integration DB variable `ConnectionStrings__GymCoreTest`; fixture requires database name `gymcore_test` (parse connection string, reject all other names, check separate DB), creates/reuses isolated test schema or resets tables only there, serializes shared test DB tests. No automatic skip reported as pass. `dotnet run --project src/GymCore.Presentation` after setup. Migration commands in T01.4. Filter example: `dotnet test tests/GymCore.UnitTests --filter FullyQualifiedName~DomainRulesTests`. Tests named below must assert explicit results, not only smoke checks. Write failing tests first when meaningful; for scaffolding manual check is appropriate. Run and record actual expected vs observed, then implement, rerun, review `git diff`, stage only task files, `git commit -m "..."`. Never fabricate a failure or a pass. `docs/verification/PROGRESS.md` records date, task ID, completed paths, commands, actual results, commit hash and blockers (no secrets). If task already completed in repo, inspect actual files/tests and avoid reimplementation.
+
+---
+
+## T01 — Day 1: Foundation (11 Aralık | 1–2 saat odak; eksikler sonraki gün önceliği)
+
+### T01.1 — Environment and risk gate
+**Files:** `docs/verification/ENVIRONMENT.md`, `docs/adr/001-stack.md`, `.gitignore`, `README.md`, `AGENTS.md`. **Consumes:** approved design, this plan. **Produces:** exact environment report; repository safe setup.
+- [ ] Check Windows SDK, VS .NET Desktop workload, DevExpress license/trial/feed and supported .NET 10, PostgreSQL service + psql, git; check actual repo state. Record versions and availability; no private values.
+- [ ] Confirm PostgreSQL local `gymcore` and `gymcore_test`, separate role access (DB owner/migration vs runtime CRUD); run `SELECT current_database(), version();` via each safe local config, expect correct DB names. Never put real passwords in scripts or docs; no external DB exposure. Set environment variables out of git.
+- [ ] Verify DevExpress minimal temporary sample outside repo (XtraForm + GridControl), restore/build/open. Discard temporary sample; if failure, stop and diagnose.
+- [ ] Create/open repo and GitHub access (public or instructor granted); check git status. Copy handoff docs into correct directories; ignore `bin/obj/.vs`, local config, secrets, logs, dumps, `.env`, local credentials, DevExpress feed config with keys. `git check-ignore` test using dummy file names.
+- [ ] Record actual environment and unresolved prerequisites; commit `docs: establish GymCore design and environment requirements`. The authorized public GitHub repository is created by the implementer; remote URL is recorded from GitHub, never invented.
+
+### T01.2 — Gemini connectivity spike (no app code)
+**Files:** `docs/verification/ENVIRONMENT.md`. **Consumes:** user's Gemini key env, approved design. **Produces:** working model/API selection or blocker.
+- [ ] Check `GEMINI_API_KEY` present without printing it. Use official Gemini Developer API docs to test a tiny synthetic prompt using configured supported model, preferred Interactions API if verified, else documented generateContent. Never copy key to command history or logs; header from env.
+- [ ] Record actual model ID, endpoint family, response status, and whether structured response is supported. Verify invalid/missing key produces meaningful failure. Do not put test request secrets in repo.
+- [ ] If inaccessible, mark BLOCKED; fix key/quota/model as soon as possible; do not substitute fake AI or change provider without approval. Core may proceed, release cannot pass real-AI gate. Commit `docs: verify Gemini API prerequisites` when report ready.
+
+### T01.3 — Solution + domain
+**Files:** solution, props, test projects, all Domain files and `tests/GymCore.UnitTests/DomainRulesTests.cs`. **Consumes:** T01.1; produces canonical domain API above.
+- [ ] Create four projects and two xUnit projects, respecting TFMs. Create DevExpress WinForms project through supported template or standard WinForms with licensed DevExpress references; no standard controls-only final UI. Add references exactly as dependency graph; test references Domain/Application, integration Infrastructure. `dotnet sln GymCore.sln list` expected six projects. Pin compatible packages in Directory.Packages.props. Nullable enabled. Check dependency graph with `dotnet list <project-path> reference` for each of the six projects (replace <project-path> with actual .csproj path).
+- [ ] Write tests using canonical factories. `MemberRejectsBlankName`: `Assert.Throws<DomainException>(() => Member.Create("  ", null, null, now));`. `PlanRejectsZeroDays`: `Assert.Throws<DomainException>(() => MembershipPlan.Create("Aylık",0,100m,now));`. `PlanRejectsFractionsBeyondTwo`: price 100.001m throws; `ValidThirtyDayMembership`: start 2026-12-11, duration 30, assert end 2027-01-10 and `IsValidOn(2027-01-09)` true, on 2027-01-10 false; `PaymentRejectsNonpositive`: 0/-1 throws; `VisitRejectsEarlierExit`: close before entry throws. Run domain filter; expect fail due missing definitions, then implement.
+- [ ] Implement factories and behavior above; full name 1..120 trimmed, optional phone/email format and lengths, plan name 1..80, duration 1..3650, price 0..9,999,999,999.99 with ≤2 decimals; enum defined, amount >0; end > start; no changing historical price or plan name. Use UTC events; validate dates and overflow gracefully. Normalize optional blank fields to null. Domain is UI/EF-free.
+- [ ] Run domain tests + full build; launch minimal DevExpress MainForm placeholder (only first smoke, not final UI). Commit `feat: initialize solution and domain rules`.
+
+### T01.4 — PostgreSQL schema and migration (stretch; otherwise Day 2 first)
+**Files:** `GymCoreDbContext.cs`, five config files, `DesignTimeDbContextFactory.cs`, migration files, `.config/dotnet-tools.json`, `PostgresFixture.cs`, `SchemaTests.cs`, `appsettings.example.json` (paths in file map). **Consumes:** T01.3. **Produces:** persistent five-table ER schema.
+- [ ] Write integration tests `MigrationCreatesFiveTables` (query information_schema, all five names); `ForeignKeyRejectsMissingMember` (insert unknown FK fails); `PlanNameCaseInsensitiveUnique` ("Aylık" and equivalent case duplicate fails, PostgreSQL lower semantics under chosen DB collation verify); `PaymentRejectsZeroAtDb` and `VisitRejectsSecondOpenForMembership` (DB constraints). Guard fixture DB name `gymcore_test`. Run expecting fail before migrations.
+- [ ] Map entity properties and schema exactly to design §6/ER file; use explicit table/column names, max length, identity, `numeric(12,2)`, `date`, `timestamptz`, FK Restrict, indexes and CHECK constraints, lower(name) unique via migration SQL, partial unique open visit index. Ensure email/phone/cancelled_at/check_out_at nullable; non-empty text constraint. `DesignTimeDbContextFactory` reads env, error if missing. No `EnsureCreated`.
+- [ ] Pin `dotnet-ef` 10.x as local tool, add EF Design to startup as required, run `dotnet ef migrations add InitialCreate --project src/GymCore.Infrastructure --startup-project src/GymCore.Presentation --output-dir Persistence/Migrations`; inspect generated SQL (`dotnet ef migrations script --project src/GymCore.Infrastructure --startup-project src/GymCore.Presentation`). Apply `dotnet ef database update --project src/GymCore.Infrastructure --startup-project src/GymCore.Presentation` using migration account for `gymcore`; apply test migrations via fixture to `gymcore_test`, never reset gymcore. Test actual schema and DB permissions.
+- [ ] Build and run filtered SchemaTests; verify five tables with pgAdmin/psql. Commit `feat: add PostgreSQL schema and initial migration`.
+
+**Day 1 gate:** environment report, approved spec, repository, DevExpress smoke, real DB/API prerequisites recorded, domain build/tests. Stretch: DB migration passes. When a setup dependency is blocked, record it, ask before system changes, and continue independent subtasks in order; pause only dependent subtasks. Do not pretend the gate is complete. Stop at the end of Day 1 and wait for approval before Day 2.
+
+---
+
+## T02 — Day 2: Core Development (12 Aralık | 6–8 saat hedef)
+
+### T02.1 — Ports, persistence, transaction and DI
+**Files:** all Abstractions except IStatisticsQuery/IBusinessAnalyst (T03.2/T03.3); repo implementations; `EfUnitOfWork.cs`, `SystemClock.cs`, `DependencyInjection.cs`, `Program.cs`; `ConcurrencyTests.cs`. **Consumes:** T01.3/T01.4. **Produces:** canonical persistence ports, scoped unit of work and clock.
+- [ ] Test `FailedTransactionRollsBack` (add member, SaveChanges, throw; independent query count unchanged), `MemberLockSerializesWrites` (two connections; second lock waits until first commits, bounded timeout), `TodayUsesIstanbul` (UTC 2026-12-10 21:01 → Dec 11 local). Fail before impl. Use separate scopes/connections, not concurrent operations on same DbContext.
+- [ ] Implement port contracts and EF repositories; all DTO queries use AsNoTracking for reads and appropriate joins/projections. Implement `ExecuteAsync<T>` transaction; `LockMemberAsync`/`LockPlanAsync` issue parameterized `SELECT ... FOR UPDATE`, materialize inside transaction, not outside. `SaveChangesAsync` never automatically commits. Preserve required lock order. Member/plan deletion locks rows and checks history; payments and check-ins lock member. No direct UI SQL. Clock TimeZoneInfo `Europe/Istanbul` or Windows `Turkey Standard Time`.
+- [ ] Register scoped DbContext, unit of work, repos, application services as added later; DI root configuration uses `ConnectionStrings__GymCore`; resolve UI scope on operation, dispose after await. Config errors safe. Run ConcurrencyTests (including later additions when present), build, commit `feat: implement transactional persistence and DI`.
+
+### T02.2 — Members and membership plans CRUD (vertical slice)
+**Files:** Member/Plan DTO+service, MemberView/PlanView, MemberPlanValidationTests, MemberPlanCrudTests, resources strings; DI register services. **Consumes:** T02.1. **Produces:** FR-01/02.
+- [ ] Tests `CreateUpdateReadDeleteUnusedMember`: save "Örnek Üye", update contact, retrieve by search, delete, assert no record; `CannotDeleteMemberWithHistory`: create historical membership via fixture, delete throws, row stays; `InactiveMemberWithOpenVisitRejected`; `DuplicatePlanNameRejected` (same case-insensitive name); `RejectsInvalidEmailAndPrice` (e.g. `bad-email`, -1); `PlanWithHistoryCannotDelete`; `DeactivateKeepsHistory`. Tests use service inputs and fixed UTC clock; fixtures create required data through Domain + DB until T02.3. Run fail.
+- [ ] Implement canonical CRUD services, trim/validation, case insensitive plan uniqueness at DB and service with safe exception mapping, transaction locks and deletion policy; member search case-insensitive, SQL parameterized. Error keys map Türkçe. Implement member and plan DevExpress GridControl/GridView, edit dialog TextEdit/SpinEdit, search, deactivate and delete confirmation. Show all with status filters, reload only after successful commit. Buttons disabled while operation running.
+- [ ] Run both filtered tests and manual create/edit/delete/deactivate flow; reopen app, verify persisted data. Commit `feat: implement member and plan management`.
+
+### T02.3 — Membership sale and renewal
+**Files:** MembershipDto/Service, MembershipView, MembershipRulesTests, MembershipFlowTests, ConcurrencyTests. **Consumes:** T02.2; uses plan/member locks. **Produces:** FR-03.
+- [ ] Tests `AdjacentRenewalAllowed`: initial 11 Dec, 30 days, renewal Jan 10 allowed; `OverlappingSaleRejected`: Jan 9 rejected; `InactivePlanOrMemberRejected`; `PlanEditPreservesSnapshot`: initial Aylık 1000m/30 days, plan update 1500m/60 days, old membership unchanged; `FutureUnusedCanCancel`, `StartedOrUsedCannotCancel`, `RenewalSuggestionUsesMaxTodayAndEnd`; `ConcurrentOverlappingSalesOnlyOneSucceeds` two scoped connections. For tests set salon Today 2026-12-11. Assert exactly one record on concurrent attempt and no overlap. Run fail.
+- [ ] Implement SellAsync in transaction: lock member, validate active, lock plan, validate active, verify start >= Today and date range, check noncancelled overlaps using half-open interval, snapshot name/price, add/save, fetch DTO and commit. Cancellation lock + recheck no payments/visits and future start. No physical delete. Use exclusive date internally and display last valid day (`EndDateExclusive.AddDays(-1)`). Renewal suggestion from noncancelled memberships.
+- [ ] Implement MembershipView with LookUpEdit member/plan, DateEdit, calculated last day/price, list/filter/status, renew and cancel actions. Tests + manual sale/renew/cancel, build. Commit `feat: implement membership sales and renewals`.
+
+### T02.4 — Payments and balances
+**Files:** PaymentDto/Service, PaymentView, PaymentRulesTests, PaymentFlowTests, ConcurrencyTests. **Consumes:** T02.3. **Produces:** FR-04.
+- [ ] Tests `PartialThenFullPayment`: price 1000m, pay 400m → 600m balance, pay 600m → zero; `InvalidPaymentRejected`: 0,-1,600.01m when 600m due, unsupported enum, 1.001m; `ExpiredMembershipDebtCanBePaid`; `CancelledMembershipRejectsPayment`; `ConcurrentPaymentsCannotOverpay`: due 600, two 400 requests, exactly one succeeds and balance 200. Assert history immutable and no excess. Run fail.
+- [ ] Implement RecordPaymentAsync: get memberId no tracking, lock member, reread membership + sum, reject cancelled/invalid or above remaining, Add/SaveChanges, return PaymentDto. PaymentMethod display localized; no card data. GetBalanceAsync calculates from DB, no separate balance column. No delete/edit refund in v1.
+- [ ] PaymentView: choose membership, show agreed price/paid/balance, amount SpinEdit with two decimals, method selector, history grid, confirmation, refresh affected view. Test all methods + manual partial/full/debt. Commit `feat: add payment recording and debt tracking`.
+
+### T02.5 — Attendance
+**Files:** AttendanceDto/Service, AttendanceView, AttendanceRulesTests, AttendanceFlowTests, ConcurrencyTests. **Consumes:** T02.3/T02.4. **Produces:** FR-05.
+- [ ] Tests `ValidMembershipAllowsCheckInEvenWithDebt`; `ExpiredOrInactiveDenied`; `DuplicateOpenVisitDenied`; `ConcurrentCheckInOnlyOneOpen` across two contexts; `CheckOutAfterMembershipExpiryAllowed`; `CheckOutWithoutOpenVisitRejected`; `MemberDeactivateRequiresCheckout` (also T02.2). Assert one open visit after race and exit timestamp >= entry; test clock Dec 11 and advanced to Jan 10. Run fail.
+- [ ] Implement CheckInAsync: lock member, check active, find exactly one valid membership, reject if open visit across any membership, add/save; DB unique partial index secondary defense. Checkout lock member, find open visit independent of now validity, close/save. No physical device or retrospective timestamp. Return DTO after saving.
+- [ ] AttendanceView: member search, status and current visit, entry/exit controls, visit history; duplicate action disabled; clear message on denied. Run tests, manual end-to-end `member → plan → membership → payment → entry → exit`. Commit `feat: implement gym attendance workflows`.
+
+**Day 2 gate:** all FR-01–05 use real PostgreSQL, CRUD survives restart, transaction/concurrency tests pass, DevExpress screens operable (visual polish Day 3). If not, Day 3 first fix, no bonus. Keep minimum UI usable from Day 2; do not postpone all UI to last day.
+
+---
+
+## T03 — Day 3: UI & AI Integration (13 Aralık | 6–8 saat hedef)
+
+### T03.1 — Shell, localization, design consistency
+**Files:** MainForm, ThemeManager, Resources/Strings.resx, UiErrorPresenter, UiOperation, all five existing views. **Consumes:** T02.2–09. **Produces:** FR-08, visual system.
+- [ ] Manual checks before changes: 1280×720 and 125% DPI, keyboard tab order, resizable form, Turkish chars, `1.234,56 ₺` interpretation. Identify issues. Add test for culture parsing if custom parsing used; prefer DevExpress numeric controls bound to decimal, no manual parse.
+- [ ] Implement XtraForm/AccordionControl sidebar with seven routes, shared header/body, orange active selection, dark skin/palette, consistent fonts spacing (8/16/24 px), grids readable, clear row actions. Central `.resx` resource retrieval (all UI text including errors, DevExpress localization when installed); no hardcoded visible English labels except brand. Maintain focus, contrast, empty/loading/error/success states; async operations through per-use-case scope, try/catch, cancellation, finally re-enable buttons. Avoid cross-thread UI errors. Navigation refresh after mutations; dispose views safely.
+- [ ] Manual check all existing views at 1280×720/125% and normal screen; no clipping, all actions reachable, keyboard and Turkish labels usable. Capture actual screenshots. Commit `style: unify Sport Black and Orange DevExpress UI`.
+
+### T03.2 — Dashboard and statistics
+**Files:** IStatisticsQuery, DashboardDto/Service, EfStatisticsQuery, DashboardView, DashboardTests, DashboardQueryTests, AnalysisMetrics DTO (shared with T03.3). **Consumes:** T02.3–10. **Produces:** FR-06, metric query for AI.
+- [ ] Tests `EmptyDatabaseReturnsZeros` and six month points all zero; `ActiveCountDistinctAndExcludesInactive` (future/expired/inactive omitted); `ExpiringWindowSevenDays` (last valid day Today+6 included, +7 excluded); `CollectionsUsePaymentDateNotSaleDate` (100m previous month, 400m today -> current 400m); `VisitsCountSeparateVisits`; `UtcMidnightUsesIstanbul` (Dec 10 21:01 UTC belongs Dec 11); `AnalysisUsesSelectedRangeAndNoNames`. Seed fixed example data in isolated test DB; assert exact numbers. Run fail.
+- [ ] Implement DashboardService via query port, EF projected aggregate queries; status as per spec §10.1; current month and previous 5 months with zero filling, expiry list and recent memberships (latest 10 by CreatedAt/id), counts/balances in DB or correct projected calculations; convert local half-open days/months to UTC bounds. AnalysisMetrics time windows explicit, sum all uncancelled outstanding balances today, no PII. No model needed for KPI.
+- [ ] DashboardView: 4 KPI cards, 6 month ChartControl, status donut or bar chart, approaching expiry and recent membership GridControl; realistic empty state; refresh on opening and after save. Test DB outputs and screenshots; commit `feat: add live dashboard and analytics metrics`.
+
+### T03.3 — Gemini AI Business Analyst
+**Files:** IBusinessAnalyst, BusinessAnalysisDtos/Service, GeminiOptions/GeminiBusinessAnalyst, DI, AnalyticsView, GeminiResponseTests. **Consumes:** T01.2/T03.2. **Produces:** FR-07, genuine analysis.
+- [ ] Tests with fake HttpMessageHandler: `PayloadOnlyContainsApprovedMetrics` (JSON outbound has exactly metric allowlist, no names, ids, phone, email, DB connection/key in body); `ValidResponseParsed` JSON summary, <=3 findings/recommendations, limitations; `InvalidEmptyOversizedResponseRejected`; `UnauthorizedNoRetry` 401/403 once; `RateLimitRetriesAtMostOnce` 429 then valid response, 2 calls, bounded delay; `CancellationDoesNotRetry`; `TimeoutShowsFailure`; `EmptyMetricsDoesNotCallProvider` (all KPI zero); `DateRangeRejectsReverseOrOver365Days`. Use known fixture result, assert count/content. No real network in unit tests.
+- [ ] Implement GetMetricsAsync inclusive date range 1–365 days; default 30 local days UI. AnalyzeAsync uses computed metrics only, rejects empty data; invokes IBusinessAnalyst with cancellation. Adapter uses verified T01.2 API, typed HttpClient TLS, key from env via `x-goog-api-key` header, model from config, 30 sec total operation budget incl retry, one transient retry respecting bounded Retry-After; no retry 400/401/403 or cancellation. Restrict response length (max 12,000 chars), validate summary/findings/recommendations/limitations strings, max 3 each, plain text. Prompt Turkish, only supplied facts, recommendations not facts, avoid inventing values. Safe errors, no payload/key logs; no DB write, no raw SQL/tools.
+- [ ] AnalyticsView date range, metric preview, Analyze/Cancel, loading and results, error notification; no fake AI output on error; rest of app works if network down. Run GeminiResponseTests. With user's local key run real smoke using synthetic demo aggregates, record model/HTTP success and redacted/synthetic response screenshot; if blocked, flag and fix before release. Commit `feat: integrate Gemini business analyst`.
+
+### T03.4 — Demo seed, integration gate and optional export
+**Files:** DemoSeeder, optional `Modules/Members/MemberExport.cs`, `docs/verification/DEMO.md`, screenshots. **Consumes:** T03.3. **Produces:** deterministic demo scenario; optional Excel only after gate.
+- [ ] Implement explicit dev/demo seed action (`--seed-demo` argument; requires database name gymcore and confirmation of demo-only data), no automatic production seeding, idempotent or refuse nonempty database; synthetic members/plans/memberships/payments/visits with relative dates, no real contacts. Preserve existing data; never destructive. Use application service rules to generate demo data, make date-relative. Verify rerun does not duplicate or change existing rows.
+- [ ] Execute all test projects; run manual demo flow with dashboard updates and genuine Gemini success. Record results, screenshots and bugs. Core gate includes FR-01–08, real API success, no critical failure. If gate passes and time remains (max 45 min), implement one Excel export of member grid using DevExpress supported export API, ask file path, ensure output opens with visible columns. No personal demo data; no other bonus if time insufficient. Bonus separate commit.
+- [ ] Commit `chore: prepare synthetic demo scenario` and if delivered `feat: export member grid to Excel`; stop feature development at Day 3 close.
+
+**Day 3 gate:** complete FR-01–08, real Gemini smoke and error handling, no hardcoded KPI, visual consistency, full test results. Day 4 only stabilization/required fixes, docs. If Gemini or core still broken, mark blocker and use Day 4 first; never cut PDF requirements or disguise incomplete feature.
+
+---
+
+## T04 — Day 4: Quality & Release (14 Aralık | 4–6 saat hedef)
+
+### T04.1 — Clean install, regression and security
+**Files:** `docs/verification/TEST-RESULTS.md`, actual bugfix files, screenshots. **Consumes:** T03.4. **Produces:** reproducible release evidence.
+- [ ] Review requirement traceability and run `dotnet restore GymCore.sln`, `dotnet build GymCore.sln -c Release --no-restore`, `dotnet test tests/GymCore.UnitTests -c Release`, `dotnet test tests/GymCore.IntegrationTests -c Release`. Capture actual results and test counts. Failure → regression test + targeted fix + rerun, not new feature.
+- [ ] Clone repo to separate path (local clone if remote unavailable, disclose), create separate empty demo DB with controlled name, apply migrations with setup role, grant runtime role, run app with env configured. Confirm DevExpress license and local dependency requirements; verify CRUD and restart persistence. Never reset user DB. Verify startup handles unavailable DB and missing Gemini key with safe message. Test UI 1280×720, high DPI and Turkish chars, action confirmation, duplicate click, validation.
+- [ ] Review all staged/tracked files for secrets, connection strings, real PII, dumps, trial keys. Inspect git history for accidental exposure; if exposed rotate key and notify user, do not just delete current file. Verify logs do not expose secrets. Review Domain project refs, form files for direct DbContext/SQL, no fake output. Record review findings and fixes. Commit `fix: stabilize and verify release candidate` or `test: record release verification` if no code changed.
+
+### T04.2 — README, academic report and demo
+**Files:** README.md, `docs/report/REPORT.md`, `docs/report/SUNUM.md`, `docs/verification/DEMO.md`, `docs/screenshots/`, architecture + ER + UML (spec). **Consumes:** verified results. **Produces:** required deliverables.
+- [ ] README: project goal, features, exact verified versions, installation (DevExpress access, PostgreSQL local roles/DB, environment variable names with placeholders only, dotnet tool restore, migrations), build/test/run/seed steps, genuine demo/screenshots, limitations, GitHub link once real. No claim that unavailable environment works.
+- [ ] Report: cover with actual student name/number provided by user (never invent), summary/objective, tech, ER+table definitions, architecture+UML+where OOP visible, actual screenshots, actual difficulties/solutions, test evidence, conclusion+repository link+sources; disclose Codex and ChatGPT use. Use teacher's required file format if stated, otherwise document export/printing to PDF or Word as chosen by student. `REPORT.md` is working content, final submission file verified separately. Use actual test data and actual outcomes.
+- [ ] Presentation outline: 6–8 slides (goal, scope, architecture, ER, OOP, demo, Gemini, result/limitations). Produce actual slides or requested presentation medium and rehearse: add synthetic member → choose plan → sell → partial payment → check-in/out → dashboard → Gemini → show code + commit history. Keep a real successful AI screenshot as backup; don't claim live success if API fails during demo. Capture actual elapsed demo time. Commit `docs: complete project report and demo materials`.
+
+### T04.3 — Release / final handoff
+**Files:** `docs/verification/PROGRESS.md`, `docs/verification/TEST-RESULTS.md`, final deliverables. **Consumes:** T04.1/T04.2. **Produces:** v1.0.0 only if evidence supports it.
+- [ ] Verify user can access GitHub repository (public or instructor access), clean clone run, meaningful actual commits distributed through work, README, report and demo slides open. `git status --short` expected clean after relevant docs committed. Check no tracked secrets. Make release tag only if required features pass: `git tag -a v1.0.0 -m "GymCore AI v1.0.0"` (if tag exists inspect; no force). User authorizes remote push; `git push` and `git push origin v1.0.0` only with configured remote/access. Do not invent remote URL or delete user changes.
+- [ ] Report PASS/BLOCKED for each criterion below, actual links, remaining limitations and setup dependencies. If required item fails, deliver honest release candidate instead of claiming final release. User reviews and signs off.
+
+## Traceability / final checklist
+
+| PDF criterion | Task and evidence |
+|---|---|
+| 25 İşlevsellik | T02.2–09, T03.2/T03.3, T03.4; live end-to-end and CRUD |
+| 20 OOP ve kod | T01.3/T02.1–09/T04.1; entities, encapsulation, interfaces/polymorphism, collections, exception handling; clear layer refs |
+| 15 Veritabanı | T01.4/T02.1/T02.3–09; PostgreSQL real integration and transactions, ER/migration |
+| 10 DevExpress | T01.3/T02.2–10/T03.2/T03.3; screenshots and demo |
+| 10 GitHub | T01.1 and each actual task commit, T04.2 README/T04.3 access |
+| 10 Yazılı rapor | T04.2 actual report and verified source references |
+| 10 Demo | T03.4/T04.2/T04.3 live walkthrough, presentation |
+| +10 AI (zorunlu kabul) | T01.2/T03.3/T03.4, genuine Gemini result + errors and privacy |
+
+## Self-review and transfer
+
+- Source spec and separate ER included; core FR-01–08 map T02.2–12; Specification test IDs remain T01–T13 and are distinct from implementation subtask IDs in this plan. Check dates, fields, FK and API contract before first implementation. SQL scripts, exact package patches and API model are verified locally, not fabricated. `UK lower(name)` denotes functional unique index, not a column. Plan names and method contracts deliberately fixed; add non-breaking local helpers if needed. Report/sunum content and GitHub access are user environment deliverables, not generated software yet.
+- The user approved the v0.9 business assumptions and this plan on 2026-12-11. The task hierarchy was reorganized into four day-level tasks without changing architecture, technologies, features, or acceptance scope. Development is authorized for Day 1 only until its gate passes; later days require fresh user approval. If a conflict is found, explain and amend design first. No independent runtime review or tests performed by planning assistant.
+- References: uploaded dönem proje föyü (s.1–4), brainstorming PDFs, `https://github.com/obra/superpowers/blob/main/skills/writing-plans/SKILL.md`, `https://sporsis.com/` (feature inspiration only), technical sources in spec.

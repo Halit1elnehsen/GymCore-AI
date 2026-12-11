@@ -1,0 +1,15 @@
+digraph ER {
+ graph [rankdir=TB, bgcolor="#121212", pad=0.35, nodesep=0.6, ranksep=0.75, fontname="DejaVu Sans", fontcolor="#F5F5F5", labelloc=t, label="GymCore AI | PostgreSQL ER Diagramı\nÖzgün veri modeli · 5 ilişkili tablo", fontsize=23];
+ node [shape=plain, fontname="DejaVu Sans", fontcolor="#F5F5F5"];
+ edge [color="#FF9C55", fontcolor="#F5F5F5", fontname="DejaVu Sans", fontsize=11, penwidth=1.5, arrowhead=crow, arrowtail=tee, dir=both];
+ members [label=<<TABLE BORDER="1" COLOR="#FF8A34" CELLBORDER="0" CELLSPACING="0" CELLPADDING="7" BGCOLOR="#242424"><TR><TD BGCOLOR="#FF8A34"><FONT COLOR="#121212"><B>members</B></FONT></TD></TR><TR><TD ALIGN="LEFT">PK id : bigint<BR ALIGN="LEFT"/>full_name : varchar(120)<BR ALIGN="LEFT"/>phone : varchar(30) NULL<BR ALIGN="LEFT"/>email : varchar(254) NULL<BR ALIGN="LEFT"/>is_active : boolean<BR ALIGN="LEFT"/>created_at : timestamptz</TD></TR></TABLE>>];
+ plans [label=<<TABLE BORDER="1" COLOR="#FF8A34" CELLBORDER="0" CELLSPACING="0" CELLPADDING="7" BGCOLOR="#242424"><TR><TD BGCOLOR="#FF8A34"><FONT COLOR="#121212"><B>membership_plans</B></FONT></TD></TR><TR><TD ALIGN="LEFT">PK id : bigint<BR ALIGN="LEFT"/>UK lower(name) : varchar(80)<BR ALIGN="LEFT"/>duration_days : int<BR ALIGN="LEFT"/>price : numeric(12,2)<BR ALIGN="LEFT"/>is_active : boolean<BR ALIGN="LEFT"/>created_at : timestamptz</TD></TR></TABLE>>];
+ memberships [label=<<TABLE BORDER="1" COLOR="#FF8A34" CELLBORDER="0" CELLSPACING="0" CELLPADDING="7" BGCOLOR="#242424"><TR><TD BGCOLOR="#FF8A34"><FONT COLOR="#121212"><B>memberships</B></FONT></TD></TR><TR><TD ALIGN="LEFT">PK id : bigint<BR ALIGN="LEFT"/>FK member_id : bigint<BR ALIGN="LEFT"/>FK plan_id : bigint<BR ALIGN="LEFT"/>plan_name_snapshot : varchar(80)<BR ALIGN="LEFT"/>start_date : date<BR ALIGN="LEFT"/>end_date_exclusive : date<BR ALIGN="LEFT"/>agreed_price : numeric(12,2)<BR ALIGN="LEFT"/>cancelled_at : timestamptz NULL<BR ALIGN="LEFT"/>created_at : timestamptz</TD></TR></TABLE>>];
+ payments [label=<<TABLE BORDER="1" COLOR="#FF8A34" CELLBORDER="0" CELLSPACING="0" CELLPADDING="7" BGCOLOR="#242424"><TR><TD BGCOLOR="#FF8A34"><FONT COLOR="#121212"><B>payments</B></FONT></TD></TR><TR><TD ALIGN="LEFT">PK id : bigint<BR ALIGN="LEFT"/>FK membership_id : bigint<BR ALIGN="LEFT"/>amount : numeric(12,2)<BR ALIGN="LEFT"/>method : varchar(20)<BR ALIGN="LEFT"/>paid_at : timestamptz</TD></TR></TABLE>>];
+ visits [label=<<TABLE BORDER="1" COLOR="#FF8A34" CELLBORDER="0" CELLSPACING="0" CELLPADDING="7" BGCOLOR="#242424"><TR><TD BGCOLOR="#FF8A34"><FONT COLOR="#121212"><B>check_ins</B></FONT></TD></TR><TR><TD ALIGN="LEFT">PK id : bigint<BR ALIGN="LEFT"/>FK membership_id : bigint<BR ALIGN="LEFT"/>check_in_at : timestamptz<BR ALIGN="LEFT"/>check_out_at : timestamptz NULL</TD></TR></TABLE>>];
+ {rank=same; members; plans} {rank=same; payments; visits}
+ members -> memberships [taillabel="1", headlabel="0..N", label="  üye geçmişi  "];
+ plans -> memberships [taillabel="1", headlabel="0..N", label="  paket satışı  "];
+ memberships -> payments [taillabel="1", headlabel="0..N", label="  tahsilat  "];
+ memberships -> visits [taillabel="1", headlabel="0..N", label="  ziyaret  "];
+}
