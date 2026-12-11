@@ -12,5 +12,5 @@
 - **T01.1 status:** In progress / blocked on PostgreSQL installation, DevExpress license/feed verification and Gemini key. No system changes made.
 - **T01.2 status:** Blocked until a Gemini key is configured; key was not read or recorded.
 - **T01.3 / T01.4:** Not started.
-- **Verified commits:** The plan/documentation commit and its hash will be recorded after push.
+- **Verified commits:** `c048795335bd215f9613ddabb4dbc3ca2578c2ae` — `docs: reorganize four-day execution plan`; pushed to `origin/main` (public repository default branch now `main`).
 - **Day boundary:** Complete only Day 1; stop and wait for user approval before Day 2.
