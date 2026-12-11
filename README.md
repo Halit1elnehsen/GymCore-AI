@@ -1,18 +1,18 @@
 # GymCore AI
 
-AI-assisted, single-location gym membership management desktop project. This repository contains the approved design and four-day implementation plan; product implementation has not yet been verified.
+Tek şubeli bir spor salonu için yapay zekâ destekli üyelik yönetimi masaüstü projesi. Bu depo onaylı tasarım ve dört günlük uygulama planını içerir; uygulama henüz teslim edilip doğrulanmamıştır.
 
-## Approved architecture
+## Onaylı mimari
 
-Clean Architecture + Modular Monolith with C#/.NET 10, DevExpress WinForms, PostgreSQL, EF Core/Npgsql 10 and Gemini Developer API. See the approved design and Master Plan for scope and acceptance criteria.
+Clean Architecture + Modular Monolith; C#/.NET 10, DevExpress WinForms, PostgreSQL, EF Core/Npgsql 10 ve Gemini Developer API. Kapsam ve kabul ölçütleri için onaylı tasarım ve Master Plan'a bakın.
 
-## Status
+## Durum
 
-- Design: Approved v1.0.
-- Work authorization: Day 1 only until its acceptance gate is reported and the user approves Day 2.
+- Tasarım: Approved v1.0.
+- Çalışma yetkisi: Gün 1; kabul kapısından sonra Gün 2 için kullanıcı onayı beklenir.
 - GitHub: public, `main`, Conventional Commits.
-- Release target: `v1.0.0`.
+- Hedef sürüm: `v1.0.0`.
 
-## Documents
+## Belgeler
 
-Start with [`START-HERE.md`](START-HERE.md), [`AGENTS.md`](AGENTS.md), and [`docs/superpowers/plans/2026-12-11-gymcore-ai-master-plan.md`](docs/superpowers/plans/2026-12-11-gymcore-ai-master-plan.md). Environment setup and test commands will be added after they are actually verified.
+[`START-HERE.md`](START-HERE.md), [`AGENTS.md`](AGENTS.md) ve [`docs/superpowers/plans/2026-12-11-gymcore-ai-master-plan.md`](docs/superpowers/plans/2026-12-11-gymcore-ai-master-plan.md) ile başlayın. Ortam kurulumu ve test komutları doğrulandıktan sonra eklenecektir.

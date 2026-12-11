@@ -1,5 +1,5 @@
-# ADR 001: Approved application stack
+# ADR 001: Onaylı teknoloji yığını
 
-- **Status:** Accepted by the user on 2026-12-11.
-- **Decision:** Preserve Clean Architecture + Modular Monolith, four .NET projects, DevExpress WinForms, PostgreSQL, EF Core/Npgsql 10, and Gemini Developer API as recorded in design v1.0.
-- **Constraints:** This ADR records the existing decision; it does not authorize substitutions. Validate exact local versions, licenses, model access and database permissions during Day 1. If any item is unavailable, record the blocker and ask before changing the system or stack.
+- **Durum:** Kullanıcı tarafından 11.12.2026 tarihinde kabul edildi.
+- **Karar:** Tasarım v1.0'daki Clean Architecture + Modular Monolith, dört .NET projesi, DevExpress WinForms, PostgreSQL, EF Core/Npgsql 10 ve Gemini Developer API aynen korunacaktır.
+- **Kısıtlar:** Bu kayıt mevcut kararı belgelemektedir; teknoloji değişikliğine izin vermez. Gün 1'de kesin yerel sürümleri, lisansı, model erişimini ve veritabanı izinlerini doğrula. Bir bileşen yoksa engeli kaydet ve sistemde değişiklik yapmadan önce izin al.

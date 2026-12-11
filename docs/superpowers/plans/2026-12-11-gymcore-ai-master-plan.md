@@ -14,7 +14,7 @@
 
 ## Daily execution protocol
 
-For each day-level task: review its subtasks; execute them in numerical order; run applicable builds and tests; inspect code and architecture; fix discovered issues; commit and push each successful, verified subtask; verify that day's acceptance gate; update `docs/verification/PROGRESS.md`; provide the detailed daily report; stop and wait for approval before the next day. A blocked dependency may pause dependent subtasks only; continue independent subtasks in order. Never mark an incomplete or untested task complete. Ask before installing software, changing Windows/Visual Studio/PostgreSQL settings, or otherwise making system-level changes.
+Her günlük ana görev için alt görevleri incele; sayısal sırayla çalıştır; uygun derleme/testleri yap; kodu ve mimariyi denetle; hataları düzelt; başarılı ve doğrulanmış her alt görevi commit edip push et; günlük kabul kapısını doğrula; `docs/verification/PROGRESS.md` dosyasını güncelle; ayrıntılı gün sonu raporu sun; sonraki güne geçmeden durup kullanıcı onayı bekle. Engelli bir bağımlılık yalnızca ona bağlı işleri durdurabilir; bağımsız alt görevler sırayla sürdürülebilir. Eksik veya test edilmemiş işi tamamlandı gösterme. Yazılım kurmadan ya da Windows/Visual Studio/PostgreSQL ayarlarını değiştirmeden önce izin al.
 
 Repository: `GymCore-AI`, public, default branch `main`. Use Conventional Commits. Release target: `v1.0.0`.
 
