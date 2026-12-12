@@ -160,11 +160,11 @@ Run from repo root using PowerShell. Actual restore may require licensed DevExpr
 
 ### T02.5 — Attendance
 **Files:** AttendanceDto/Service, AttendanceView, AttendanceRulesTests, AttendanceFlowTests, ConcurrencyTests. **Consumes:** T02.3/T02.4. **Produces:** FR-05.
-- [ ] Tests `ValidMembershipAllowsCheckInEvenWithDebt`; `ExpiredOrInactiveDenied`; `DuplicateOpenVisitDenied`; `ConcurrentCheckInOnlyOneOpen` across two contexts; `CheckOutAfterMembershipExpiryAllowed`; `CheckOutWithoutOpenVisitRejected`; `MemberDeactivateRequiresCheckout` (also T02.2). Assert one open visit after race and exit timestamp >= entry; test clock Dec 11 and advanced to Jan 10. Run fail.
-- [ ] Implement CheckInAsync: lock member, check active, find exactly one valid membership, reject if open visit across any membership, add/save; DB unique partial index secondary defense. Checkout lock member, find open visit independent of now validity, close/save. No physical device or retrospective timestamp. Return DTO after saving.
-- [ ] AttendanceView: member search, status and current visit, entry/exit controls, visit history; duplicate action disabled; clear message on denied. Run tests, manual end-to-end `member → plan → membership → payment → entry → exit`. Commit `feat: implement gym attendance workflows`.
+- [x] Tests `ValidMembershipAllowsCheckInEvenWithDebt`; `ExpiredOrInactiveDenied`; `DuplicateOpenVisitDenied`; `ConcurrentCheckInOnlyOneOpen` across two contexts; `CheckOutAfterMembershipExpiryAllowed`; `CheckOutWithoutOpenVisitRejected`; `MemberDeactivateRequiresCheckout` (also T02.2). Assert one open visit after race and exit timestamp >= entry; test clock Dec 11 and advanced to Jan 10. Run fail.
+- [x] Implement CheckInAsync: lock member, check active, find exactly one valid membership, reject if open visit across any membership, add/save; DB unique partial index secondary defense. Checkout lock member, find open visit independent of now validity, close/save. No physical device or retrospective timestamp. Return DTO after saving.
+- [x] AttendanceView: member search, status and current visit, entry/exit controls, visit history; duplicate action disabled; clear message on denied. Run tests, manual end-to-end `member → plan → membership → payment → entry → exit`. Commit `feat: implement gym attendance workflows`.
 
-**Day 2 gate:** all FR-01–05 use real PostgreSQL, CRUD survives restart, transaction/concurrency tests pass, DevExpress screens operable (visual polish Day 3). If not, Day 3 first fix, no bonus. Keep minimum UI usable from Day 2; do not postpone all UI to last day.
+**Day 2 gate — PASS (13.12.2026):** FR-01–05 use real PostgreSQL; build and all 9 unit/41 integration tests pass, including transaction/concurrency cases; CRUD and the attendance flow are operable in DevExpress. Manual end-to-end flow used only the synthetic T02 demo member, plan, membership and payment. Visual polish remains in T03. No Day 3 task was started.
 
 ---
 

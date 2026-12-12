@@ -1,4 +1,5 @@
 using DevExpress.XtraEditors;
+using GymCore.Application.Attendance;
 using GymCore.Application.Members;
 using GymCore.Application.Memberships;
 using GymCore.Application.Payments;
@@ -44,7 +45,8 @@ internal static class Program
                 .AddScoped<MemberService>()
                 .AddScoped<PlanService>()
                 .AddScoped<MembershipService>()
-                .AddScoped<PaymentService>();
+                .AddScoped<PaymentService>()
+                .AddScoped<AttendanceService>();
             using var provider = services
                 .BuildServiceProvider(new ServiceProviderOptions { ValidateOnBuild = true, ValidateScopes = true });
             System.Windows.Forms.Application.Run(new MainForm(provider.GetRequiredService<IServiceScopeFactory>()));

@@ -37,7 +37,12 @@ internal static class UiErrorPresenter
         ["payment.membership_cancelled"] = "İptal edilmiş üyeliğe ödeme kaydedilemez.",
         ["payment.amount.invalid"] = "Ödeme tutarı sıfırdan büyük ve en fazla iki ondalık basamaklı olmalıdır.",
         ["payment.method.invalid"] = "Desteklenmeyen ödeme yöntemi.",
-        ["payment.exceeds_balance"] = "Ödeme tutarı kalan bakiyeden fazla olamaz."
+        ["payment.exceeds_balance"] = "Ödeme tutarı kalan bakiyeden fazla olamaz.",
+        ["attendance.member_inactive"] = "Pasif üye için giriş kaydı oluşturulamaz.",
+        ["attendance.membership_required"] = "Bugün geçerli üyeliği bulunan üye giriş yapabilir.",
+        ["attendance.open_visit"] = "Üyenin zaten açık bir ziyareti var.",
+        ["attendance.no_open_visit"] = "Kapatılacak açık ziyaret bulunamadı.",
+        ["check_in.checkout_before_checkin"] = "Çıkış zamanı giriş zamanından önce olamaz."
     };
 
     public static void Show(IWin32Window owner, Exception exception)
