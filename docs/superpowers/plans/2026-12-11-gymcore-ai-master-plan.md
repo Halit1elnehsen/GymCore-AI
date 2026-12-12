@@ -154,9 +154,9 @@ Run from repo root using PowerShell. Actual restore may require licensed DevExpr
 
 ### T02.4 — Payments and balances
 **Files:** PaymentDto/Service, PaymentView, PaymentRulesTests, PaymentFlowTests, ConcurrencyTests. **Consumes:** T02.3. **Produces:** FR-04.
-- [ ] Tests `PartialThenFullPayment`: price 1000m, pay 400m → 600m balance, pay 600m → zero; `InvalidPaymentRejected`: 0,-1,600.01m when 600m due, unsupported enum, 1.001m; `ExpiredMembershipDebtCanBePaid`; `CancelledMembershipRejectsPayment`; `ConcurrentPaymentsCannotOverpay`: due 600, two 400 requests, exactly one succeeds and balance 200. Assert history immutable and no excess. Run fail.
-- [ ] Implement RecordPaymentAsync: get memberId no tracking, lock member, reread membership + sum, reject cancelled/invalid or above remaining, Add/SaveChanges, return PaymentDto. PaymentMethod display localized; no card data. GetBalanceAsync calculates from DB, no separate balance column. No delete/edit refund in v1.
-- [ ] PaymentView: choose membership, show agreed price/paid/balance, amount SpinEdit with two decimals, method selector, history grid, confirmation, refresh affected view. Test all methods + manual partial/full/debt. Commit `feat: add payment recording and debt tracking`.
+- [x] Tests `PartialThenFullPayment`: price 1000m, pay 400m → 600m balance, pay 600m → zero; `InvalidPaymentRejected`: 0,-1,600.01m when 600m due, unsupported enum, 1.001m; `ExpiredMembershipDebtCanBePaid`; `CancelledMembershipRejectsPayment`; `ConcurrentPaymentsCannotOverpay`: due 600, two 400 requests, exactly one succeeds and balance 200. Assert history immutable and no excess. Run fail.
+- [x] Implement RecordPaymentAsync: get memberId no tracking, lock member, reread membership + sum, reject cancelled/invalid or above remaining, Add/SaveChanges, return PaymentDto. PaymentMethod display localized; no card data. GetBalanceAsync calculates from DB, no separate balance column. No delete/edit refund in v1.
+- [x] PaymentView: choose membership, show agreed price/paid/balance, amount SpinEdit with two decimals, method selector, history grid, confirmation, refresh affected view. Test all methods + manual partial/full/debt. Commit `feat: add payment recording and debt tracking`.
 
 ### T02.5 — Attendance
 **Files:** AttendanceDto/Service, AttendanceView, AttendanceRulesTests, AttendanceFlowTests, ConcurrencyTests. **Consumes:** T02.3/T02.4. **Produces:** FR-05.

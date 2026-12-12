@@ -32,7 +32,12 @@ internal static class UiErrorPresenter
         ["membership.plan_name.invalid"] = "Paket adı üyelik kaydı için geçerli değil.",
         ["membership.duration.invalid"] = "Paket süresi geçerli değil.",
         ["membership.price.invalid"] = "Paket fiyatı geçerli değil.",
-        ["membership.end_date.invalid"] = "Üyelik bitiş tarihi hesaplanamadı."
+        ["membership.end_date.invalid"] = "Üyelik bitiş tarihi hesaplanamadı.",
+        ["payment.membership_not_found"] = "Üyelik kaydı bulunamadı.",
+        ["payment.membership_cancelled"] = "İptal edilmiş üyeliğe ödeme kaydedilemez.",
+        ["payment.amount.invalid"] = "Ödeme tutarı sıfırdan büyük ve en fazla iki ondalık basamaklı olmalıdır.",
+        ["payment.method.invalid"] = "Desteklenmeyen ödeme yöntemi.",
+        ["payment.exceeds_balance"] = "Ödeme tutarı kalan bakiyeden fazla olamaz."
     };
 
     public static void Show(IWin32Window owner, Exception exception)
