@@ -2,6 +2,7 @@ using GymCore.Application.Abstractions;
 using GymCore.Domain.Common;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Storage;
+using Npgsql;
 
 namespace GymCore.Infrastructure.Persistence;
 
@@ -21,17 +22,19 @@ public sealed class EfUnitOfWork(GymCoreDbContext dbContext) : IUnitOfWork
             await transaction.CommitAsync(ct);
             return result;
         }
+        catch (DbUpdateException exception) when (
+            exception.InnerException is PostgresException
+            {
+                SqlState: PostgresErrorCodes.UniqueViolation,
+                ConstraintName: "ux_membership_plans_name_lower"
+            })
+        {
+            await RollbackPreservingOriginalAsync(transaction);
+            throw new DomainException("plan.name.duplicate");
+        }
         catch
         {
-            try
-            {
-                await transaction.RollbackAsync(CancellationToken.None);
-            }
-            catch
-            {
-                // Preserve the original operation or cancellation failure.
-            }
-
+            await RollbackPreservingOriginalAsync(transaction);
             throw;
         }
     }
@@ -59,5 +62,17 @@ public sealed class EfUnitOfWork(GymCoreDbContext dbContext) : IUnitOfWork
         var result = await command.ExecuteScalarAsync(ct);
         if (result is null or DBNull)
             throw new DomainException(missingKey);
+    }
+
+    private static async Task RollbackPreservingOriginalAsync(IDbContextTransaction transaction)
+    {
+        try
+        {
+            await transaction.RollbackAsync(CancellationToken.None);
+        }
+        catch
+        {
+            // Preserve the original operation or cancellation failure.
+        }
     }
 }

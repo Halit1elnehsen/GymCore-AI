@@ -1,5 +1,7 @@
 using DevExpress.XtraEditors;
-using DevExpress.XtraGrid;
+using DevExpress.XtraTab;
+using GymCore.Presentation.Modules.Members;
+using GymCore.Presentation.Modules.Plans;
 using Microsoft.Extensions.DependencyInjection;
 
 namespace GymCore.Presentation;
@@ -16,7 +18,9 @@ public sealed class MainForm : XtraForm
         MinimumSize = new Size(800, 500);
         Size = new Size(1100, 700);
 
-        var grid = new GridControl { Dock = DockStyle.Fill };
-        Controls.Add(grid);
+        var tabs = new XtraTabControl { Dock = DockStyle.Fill };
+        tabs.TabPages.Add(new XtraTabPage { Text = "Üyeler", Controls = { new MemberView(_scopeFactory) } });
+        tabs.TabPages.Add(new XtraTabPage { Text = "Üyelik Paketleri", Controls = { new PlanView(_scopeFactory) } });
+        Controls.Add(tabs);
     }
 }

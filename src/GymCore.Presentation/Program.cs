@@ -1,4 +1,6 @@
 using DevExpress.XtraEditors;
+using GymCore.Application.Members;
+using GymCore.Application.Memberships;
 using GymCore.Infrastructure;
 using Microsoft.Extensions.DependencyInjection;
 using Npgsql;
@@ -36,8 +38,11 @@ internal static class Program
                 return;
             }
 
-            using var provider = new ServiceCollection()
+            var services = new ServiceCollection()
                 .AddGymCoreInfrastructure(connection.ConnectionString)
+                .AddScoped<MemberService>()
+                .AddScoped<PlanService>();
+            using var provider = services
                 .BuildServiceProvider(new ServiceProviderOptions { ValidateOnBuild = true, ValidateScopes = true });
             System.Windows.Forms.Application.Run(new MainForm(provider.GetRequiredService<IServiceScopeFactory>()));
         }
