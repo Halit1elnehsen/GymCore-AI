@@ -18,7 +18,21 @@ internal static class UiErrorPresenter
         ["plan.not_found"] = "Paket kaydı bulunamadı.",
         ["plan.has_history"] = "Geçmiş üyeliği bulunan paket silinemez. Paketi pasifleştirebilirsiniz.",
         ["plan.duration.invalid"] = "Paket süresi 1–3650 gün arasında olmalıdır.",
-        ["plan.price.invalid"] = "Paket fiyatı geçerli, sıfır veya pozitif bir tutar olmalıdır."
+        ["plan.price.invalid"] = "Paket fiyatı geçerli, sıfır veya pozitif bir tutar olmalıdır.",
+        ["membership.reference.invalid"] = "Üye ve paket seçilmelidir.",
+        ["membership.member_inactive"] = "Pasif üyeye yeni üyelik satılamaz.",
+        ["membership.plan_inactive"] = "Pasif paketle üyelik satılamaz.",
+        ["membership.start_in_past"] = "Üyelik başlangıcı bugünden önce olamaz.",
+        ["membership.overlap"] = "Bu tarih aralığında üyeye ait başka bir üyelik var.",
+        ["membership.not_found"] = "Üyelik kaydı bulunamadı.",
+        ["membership.already_cancelled"] = "Üyelik zaten iptal edilmiş.",
+        ["membership.already_started"] = "Başlamış üyelik iptal edilemez.",
+        ["membership.has_payments"] = "Ödeme kaydı bulunan üyelik iptal edilemez.",
+        ["membership.has_visits"] = "Ziyaret kaydı bulunan üyelik iptal edilemez.",
+        ["membership.plan_name.invalid"] = "Paket adı üyelik kaydı için geçerli değil.",
+        ["membership.duration.invalid"] = "Paket süresi geçerli değil.",
+        ["membership.price.invalid"] = "Paket fiyatı geçerli değil.",
+        ["membership.end_date.invalid"] = "Üyelik bitiş tarihi hesaplanamadı."
     };
 
     public static void Show(IWin32Window owner, Exception exception)

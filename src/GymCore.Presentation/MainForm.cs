@@ -1,6 +1,7 @@
 using DevExpress.XtraEditors;
 using DevExpress.XtraTab;
 using GymCore.Presentation.Modules.Members;
+using GymCore.Presentation.Modules.Memberships;
 using GymCore.Presentation.Modules.Plans;
 using Microsoft.Extensions.DependencyInjection;
 
@@ -21,6 +22,7 @@ public sealed class MainForm : XtraForm
         var tabs = new XtraTabControl { Dock = DockStyle.Fill };
         tabs.TabPages.Add(new XtraTabPage { Text = "Üyeler", Controls = { new MemberView(_scopeFactory) } });
         tabs.TabPages.Add(new XtraTabPage { Text = "Üyelik Paketleri", Controls = { new PlanView(_scopeFactory) } });
+        tabs.TabPages.Add(new XtraTabPage { Text = "Üyelikler", Controls = { new MembershipView(_scopeFactory) } });
         Controls.Add(tabs);
     }
 }

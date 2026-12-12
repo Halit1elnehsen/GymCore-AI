@@ -41,7 +41,8 @@ internal static class Program
             var services = new ServiceCollection()
                 .AddGymCoreInfrastructure(connection.ConnectionString)
                 .AddScoped<MemberService>()
-                .AddScoped<PlanService>();
+                .AddScoped<PlanService>()
+                .AddScoped<MembershipService>();
             using var provider = services
                 .BuildServiceProvider(new ServiceProviderOptions { ValidateOnBuild = true, ValidateScopes = true });
             System.Windows.Forms.Application.Run(new MainForm(provider.GetRequiredService<IServiceScopeFactory>()));

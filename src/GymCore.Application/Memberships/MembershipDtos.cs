@@ -10,4 +10,7 @@ public sealed record MembershipDto(
     DateOnly EndDateExclusive,
     decimal AgreedPrice,
     decimal Balance,
-    string Status);
+    string Status)
+{
+    public DateOnly LastValidDay => EndDateExclusive.AddDays(-1);
+}
