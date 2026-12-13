@@ -128,8 +128,9 @@ public sealed class GeminiResponseTests
     {
         var calls = 0;
         var analyst = Create(_ => { calls++; return new HttpResponseMessage(status) { Content = new StringContent("private-marker") }; });
-        var error = await Assert.ThrowsAsync<HttpRequestException>(() => analyst.AnalyzeAsync(Metrics, CancellationToken.None));
+        var error = await Assert.ThrowsAsync<AnalysisProviderException>(() => analyst.AnalyzeAsync(Metrics, CancellationToken.None));
         Assert.DoesNotContain("private-marker", error.ToString());
+        Assert.Equal(status == HttpStatusCode.BadRequest ? AnalysisErrorKind.Unknown : AnalysisErrorKind.Authentication, error.Kind);
         Assert.Equal(1, calls);
     }
 
@@ -189,7 +190,8 @@ public sealed class GeminiResponseTests
             response.Headers.RetryAfter = absolute ? new(DateTimeOffset.UtcNow.AddMinutes(1)) : new(TimeSpan.FromSeconds(60));
             return response;
         });
-        await Assert.ThrowsAsync<HttpRequestException>(() => analyst.AnalyzeAsync(Metrics, CancellationToken.None));
+        var error = await Assert.ThrowsAsync<AnalysisProviderException>(() => analyst.AnalyzeAsync(Metrics, CancellationToken.None));
+        Assert.Equal(AnalysisErrorKind.RateLimit, error.Kind);
         Assert.Equal(1, calls);
     }
 
@@ -202,7 +204,8 @@ public sealed class GeminiResponseTests
             calls++;
             return new HttpResponseMessage(HttpStatusCode.TooManyRequests) { Headers = { RetryAfter = new(TimeSpan.Zero) } };
         });
-        await Assert.ThrowsAsync<HttpRequestException>(() => analyst.AnalyzeAsync(Metrics, CancellationToken.None));
+        var error = await Assert.ThrowsAsync<AnalysisProviderException>(() => analyst.AnalyzeAsync(Metrics, CancellationToken.None));
+        Assert.Equal(AnalysisErrorKind.RateLimit, error.Kind);
         Assert.Equal(2, calls);
     }
 
@@ -210,7 +213,8 @@ public sealed class GeminiResponseTests
     public async Task TransportExceptionDoesNotLeakDetails()
     {
         var analyst = Create(_ => throw new HttpRequestException("private-marker"));
-        var error = await Assert.ThrowsAsync<HttpRequestException>(() => analyst.AnalyzeAsync(Metrics, CancellationToken.None));
+        var error = await Assert.ThrowsAsync<AnalysisProviderException>(() => analyst.AnalyzeAsync(Metrics, CancellationToken.None));
+        Assert.Equal(AnalysisErrorKind.Connection, error.Kind);
         Assert.DoesNotContain("private-marker", error.ToString());
     }
 

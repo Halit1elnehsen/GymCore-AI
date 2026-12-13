@@ -10,7 +10,6 @@ using GymCore.Infrastructure;
 using GymCore.Presentation.Common;
 using GymCore.Presentation.Theme;
 using Microsoft.Extensions.DependencyInjection;
-using Npgsql;
 using System.Globalization;
 
 namespace GymCore.Presentation;
@@ -30,6 +29,13 @@ internal static class Program
         var culture = CultureInfo.GetCultureInfo("tr-TR");
         CultureInfo.DefaultThreadCurrentCulture = culture;
         CultureInfo.DefaultThreadCurrentUICulture = culture;
+        System.Windows.Forms.Application.SetUnhandledExceptionMode(UnhandledExceptionMode.CatchException);
+        System.Windows.Forms.Application.ThreadException += (_, e) => ShowUnhandledUiError(e.Exception);
+        AppDomain.CurrentDomain.UnhandledException += (_, e) =>
+        {
+            if (e.ExceptionObject is Exception ex)
+                ShowUnhandledUiError(ex);
+        };
         ApplicationConfiguration.Initialize();
         ThemeManager.Initialize();
 
@@ -44,21 +50,34 @@ internal static class Program
             return 2;
         }
 
+        string validatedConnectionString;
         try
         {
-            var connection = new NpgsqlConnectionStringBuilder(connectionString);
-            if (!string.Equals(connection.Database, "gymcore", StringComparison.Ordinal))
-            {
-                XtraMessageBox.Show(
-                    UiText.Get("Program.InvalidDatabase"),
-                    UiText.Get("Program.ConfigTitle"),
-                    MessageBoxButtons.OK,
-                    MessageBoxIcon.Error);
-                return 2;
-            }
+            validatedConnectionString = DependencyInjection.ValidateProductionConnectionString(connectionString);
+        }
+        catch (InvalidOperationException)
+        {
+            XtraMessageBox.Show(
+                UiText.Get("Program.InvalidDatabase"),
+                UiText.Get("Program.ConfigTitle"),
+                MessageBoxButtons.OK,
+                MessageBoxIcon.Error);
+            return 2;
+        }
+        catch (ArgumentException)
+        {
+            XtraMessageBox.Show(
+                UiText.Get("Program.InvalidConnection"),
+                UiText.Get("Program.ConfigTitle"),
+                MessageBoxButtons.OK,
+                MessageBoxIcon.Error);
+            return 2;
+        }
 
+        try
+        {
             var services = new ServiceCollection()
-                .AddGymCoreInfrastructure(connection.ConnectionString)
+                .AddGymCoreInfrastructure(validatedConnectionString)
                 .AddScoped<MemberService>()
                 .AddScoped<PlanService>()
                 .AddScoped<MembershipService>()
@@ -73,7 +92,7 @@ internal static class Program
             {
                 using var scope = provider.CreateScope();
                 var result = scope.ServiceProvider.GetRequiredService<DemoSeeder>()
-                    .SeedAsync(connection.Database ?? string.Empty, seedConfirmed, CancellationToken.None).GetAwaiter().GetResult();
+                    .SeedAsync("gymcore", seedConfirmed, CancellationToken.None).GetAwaiter().GetResult();
                 XtraMessageBox.Show(UiText.Format("Program.SeedSuccess", result.Members, result.Plans, result.Memberships,
                     result.Payments, result.Visits), UiText.Get("App.Name"), MessageBoxButtons.OK, MessageBoxIcon.Information);
                 return 0;
@@ -95,6 +114,25 @@ internal static class Program
             XtraMessageBox.Show(UiText.Get(seedRequested ? "Program.SeedRejected" : "Program.StartupError"),
                 UiText.Get("Program.ConfigTitle"), MessageBoxButtons.OK, MessageBoxIcon.Warning);
             return 3;
+        }
+    }
+
+    private static void ShowUnhandledUiError(Exception exception)
+    {
+        if (exception is OperationCanceledException)
+            return;
+
+        try
+        {
+            XtraMessageBox.Show(
+                UiText.Get("Common.GenericError"),
+                UiText.Get("App.Name"),
+                MessageBoxButtons.OK,
+                MessageBoxIcon.Warning);
+        }
+        catch
+        {
+            // Avoid secondary failures during unhandled exception reporting.
         }
     }
 }

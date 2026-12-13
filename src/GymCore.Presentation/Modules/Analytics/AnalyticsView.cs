@@ -1,5 +1,3 @@
-using System.Net;
-using System.Net.Http;
 using DevExpress.XtraEditors;
 using GymCore.Application.Abstractions;
 using GymCore.Application.Analytics;
@@ -143,9 +141,9 @@ public sealed class AnalyticsView : XtraUserControl, INavigationAware
                     EmptyAnalysisException => "Analytics.Empty",
                     ArgumentOutOfRangeException => "Analytics.Range",
                     TimeoutException => "Analytics.Timeout",
-                    HttpRequestException { StatusCode: HttpStatusCode.TooManyRequests } => "Analytics.Limit",
-                    HttpRequestException { StatusCode: HttpStatusCode.Unauthorized or HttpStatusCode.Forbidden } => "Analytics.Auth",
-                    HttpRequestException { StatusCode: >= HttpStatusCode.InternalServerError } => "Analytics.Busy",
+                    AnalysisProviderException { Kind: AnalysisErrorKind.RateLimit } => "Analytics.Limit",
+                    AnalysisProviderException { Kind: AnalysisErrorKind.Authentication } => "Analytics.Auth",
+                    AnalysisProviderException { Kind: AnalysisErrorKind.ServiceUnavailable } => "Analytics.Busy",
                     _ => "Analytics.Error"
                 }, ThemeManager.Error);
         }

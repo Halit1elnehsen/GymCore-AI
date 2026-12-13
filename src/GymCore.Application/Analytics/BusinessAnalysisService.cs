@@ -2,6 +2,20 @@ using GymCore.Application.Abstractions;
 
 namespace GymCore.Application.Analytics;
 
+public enum AnalysisErrorKind
+{
+    Authentication,
+    RateLimit,
+    ServiceUnavailable,
+    Connection,
+    Unknown
+}
+
+public sealed class AnalysisProviderException(AnalysisErrorKind kind, string message) : Exception(message)
+{
+    public AnalysisErrorKind Kind { get; } = kind;
+}
+
 public sealed class EmptyAnalysisException() : InvalidOperationException("No data for analysis.");
 
 public sealed class BusinessAnalysisService(IStatisticsQuery statistics, IClock clock, IBusinessAnalyst analyst)

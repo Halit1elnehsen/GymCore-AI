@@ -11,6 +11,18 @@ namespace GymCore.Infrastructure;
 
 public static class DependencyInjection
 {
+    public static string ValidateProductionConnectionString(string connectionString)
+    {
+        if (string.IsNullOrWhiteSpace(connectionString))
+            throw new ArgumentException("A GymCore database connection string is required.", nameof(connectionString));
+
+        var connection = new NpgsqlConnectionStringBuilder(connectionString);
+        if (!string.Equals(connection.Database, "gymcore", StringComparison.Ordinal))
+            throw new InvalidOperationException("GymCore can connect only to the gymcore database.");
+
+        return connection.ConnectionString;
+    }
+
     public static IServiceCollection AddGymCoreInfrastructure(this IServiceCollection services, string connectionString)
     {
         ArgumentNullException.ThrowIfNull(services);

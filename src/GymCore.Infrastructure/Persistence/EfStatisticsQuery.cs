@@ -19,19 +19,39 @@ public sealed class EfStatisticsQuery(GymCoreDbContext db) : IStatisticsQuery
         var activeCount = await ActiveMembers(today).CountAsync(ct);
         var expiringQuery = ExpiringMemberships(today);
         var expiringCount = await expiringQuery.CountAsync(ct);
-        var monthlyCollections = await SumPaymentsAsync(monthStart, nextMonth, ct);
         var todayVisits = await CountVisitsAsync(today, tomorrow, ct);
+
+        var sixMonthsUtcStart = StartOfLocalDayUtc(sixMonthsStart);
+        var nextMonthUtcStart = StartOfLocalDayUtc(nextMonth);
+        var paymentRows = await db.Payments.AsNoTracking()
+            .Where(payment => payment.PaidAt >= sixMonthsUtcStart && payment.PaidAt < nextMonthUtcStart)
+            .Select(payment => new { payment.PaidAt, payment.Amount })
+            .ToListAsync(ct);
+        var totalsByMonth = paymentRows
+            .GroupBy(row =>
+            {
+                var local = TimeZoneInfo.ConvertTime(row.PaidAt, Istanbul);
+                return new DateOnly(local.Year, local.Month, 1);
+            })
+            .ToDictionary(group => group.Key, group => group.Sum(item => item.Amount));
 
         var series = new List<MonthlyCollectionDto>(6);
         for (var month = sixMonthsStart; month <= monthStart; month = month.AddMonths(1))
-            series.Add(new MonthlyCollectionDto(month, await SumPaymentsAsync(month, month.AddMonths(1), ct)));
+            series.Add(new MonthlyCollectionDto(month, totalsByMonth.GetValueOrDefault(month, 0m)));
+        var monthlyCollections = totalsByMonth.GetValueOrDefault(monthStart, 0m);
 
+        var statusCounts = await db.Memberships.AsNoTracking()
+            .GroupBy(row => row.CancelledAt != null ? "Cancelled"
+                : row.StartDate > today ? "Upcoming"
+                : today < row.EndDateExclusive ? "Active" : "Expired")
+            .Select(group => new { Status = group.Key, Count = group.Count() })
+            .ToDictionaryAsync(item => item.Status, item => item.Count, ct);
         var statuses = new[]
         {
-            new StatusCountDto("Cancelled", await db.Memberships.CountAsync(row => row.CancelledAt != null, ct)),
-            new StatusCountDto("Upcoming", await db.Memberships.CountAsync(row => row.CancelledAt == null && row.StartDate > today, ct)),
-            new StatusCountDto("Active", await db.Memberships.CountAsync(row => row.CancelledAt == null && row.StartDate <= today && today < row.EndDateExclusive, ct)),
-            new StatusCountDto("Expired", await db.Memberships.CountAsync(row => row.CancelledAt == null && row.EndDateExclusive <= today, ct))
+            new StatusCountDto("Cancelled", statusCounts.GetValueOrDefault("Cancelled", 0)),
+            new StatusCountDto("Upcoming", statusCounts.GetValueOrDefault("Upcoming", 0)),
+            new StatusCountDto("Active", statusCounts.GetValueOrDefault("Active", 0)),
+            new StatusCountDto("Expired", statusCounts.GetValueOrDefault("Expired", 0))
         };
         var expiring = await (from membership in db.Memberships.AsNoTracking()
                               join member in db.Members.AsNoTracking() on membership.MemberId equals member.Id
@@ -99,15 +119,6 @@ public sealed class EfStatisticsQuery(GymCoreDbContext db) : IStatisticsQuery
                 membership.CancelledAt != null ? "Cancelled"
                     : membership.StartDate > today ? "Upcoming"
                     : today < membership.EndDateExclusive ? "Active" : "Expired");
-
-    private async Task<decimal> SumPaymentsAsync(DateOnly from, DateOnly toExclusive, CancellationToken ct)
-    {
-        var fromUtc = StartOfLocalDayUtc(from);
-        var toUtc = StartOfLocalDayUtc(toExclusive);
-        return await db.Payments.AsNoTracking()
-            .Where(payment => payment.PaidAt >= fromUtc && payment.PaidAt < toUtc)
-            .Select(payment => (decimal?)payment.Amount).SumAsync(ct) ?? 0m;
-    }
 
     private Task<int> CountVisitsAsync(DateOnly from, DateOnly toExclusive, CancellationToken ct) =>
         db.CheckIns.AsNoTracking().CountAsync(checkIn =>

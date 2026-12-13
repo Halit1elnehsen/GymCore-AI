@@ -49,14 +49,15 @@ public sealed class GeminiBusinessAnalyst : IBusinessAnalyst
         { throw new TimeoutException($"Gemini isteği {_timeout.TotalSeconds:0} saniye içinde tamamlanmadı."); }
         catch (HttpRequestException ex)
         {
-            var message = ex.StatusCode switch
+            var (kind, message) = ex.StatusCode switch
             {
-                HttpStatusCode.Unauthorized or HttpStatusCode.Forbidden => "Gemini kimlik doğrulaması başarısız.",
-                HttpStatusCode.TooManyRequests => "Gemini istek sınırına ulaşıldı.",
-                null => "Gemini bağlantısı kurulamadı.",
-                _ => "Gemini analizi şu anda tamamlanamadı."
+                HttpStatusCode.Unauthorized or HttpStatusCode.Forbidden => (AnalysisErrorKind.Authentication, "Gemini kimlik doğrulaması başarısız."),
+                HttpStatusCode.TooManyRequests => (AnalysisErrorKind.RateLimit, "Gemini istek sınırına ulaşıldı."),
+                >= HttpStatusCode.InternalServerError => (AnalysisErrorKind.ServiceUnavailable, "Gemini hizmeti şu anda yoğun."),
+                null => (AnalysisErrorKind.Connection, "Gemini bağlantısı kurulamadı."),
+                _ => (AnalysisErrorKind.Unknown, "Gemini analizi şu anda tamamlanamadı.")
             };
-            throw new HttpRequestException(message, null, ex.StatusCode);
+            throw new AnalysisProviderException(kind, message);
         }
     }
 
