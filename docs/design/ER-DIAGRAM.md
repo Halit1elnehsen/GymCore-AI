@@ -1,6 +1,6 @@
 # GymCore AI — ER diagramı ve veri modeli
 
-Bu özgün şema tasarım belgesinin §6 bölümünü uygular. Sporsis'in halka açık ürün özellikleri yalnız işlevsel referanstır; gerçek iç şeması bilinmiyor. PostgreSQL 17/18, EF Core 10, Npgsql 10. Tarihler ve para: tasarım belgesi §6–7.
+Bu özgün şema tasarım belgesinin §6 bölümünü uygular. Sporsis'in halka açık ürün özellikleri yalnız işlevsel referanstır; gerçek iç şeması bilinmiyor. Uygulamada doğrulanan ortam PostgreSQL 18.7, UTF-8, ICU tr-TR, EF Core 10.0.16 ve Npgsql provider 10.0.4'tür. Tarihler ve para: tasarım belgesi §6–7.
 
 ```mermaid
 erDiagram
@@ -59,3 +59,7 @@ erDiagram
 - Silme: ilişkisiz üyeler/paketler silinebilir; geçmiş varsa pasifleştirme. Ödeme ve ziyaret geçmişi korunur.
 
 Kaynak: tasarım belgesi §6–7; https://sporsis.com/ (işlevsel referans, şema kaynağı değil).
+
+## Gün 4 şema kontrolü — 13.12.2026
+
+Mermaid diyagramı ve üretilmiş PNG, EF Core entity configuration dosyaları, migration'lar ve PostgreSQL testleriyle karşılaştırıldı. Beş tablo, kolon adları/türleri, FK bağlantıları ve indeksler aynı kaldı; T04'te yeni migration gerekmediği için ER yapısı değişmedi. Kaynak DOT dosyası ve PNG aynı şema görünümünü korur. Güncel PostgreSQL/EF Core sürüm bilgisi yukarıda düzeltildi.
