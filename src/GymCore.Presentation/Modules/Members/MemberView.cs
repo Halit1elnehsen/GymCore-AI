@@ -3,6 +3,7 @@ using DevExpress.XtraGrid;
 using DevExpress.XtraGrid.Views.Grid;
 using GymCore.Application.Members;
 using GymCore.Presentation.Common;
+using GymCore.Presentation.Theme;
 using Microsoft.Extensions.DependencyInjection;
 
 namespace GymCore.Presentation.Modules.Members;
@@ -10,21 +11,23 @@ namespace GymCore.Presentation.Modules.Members;
 public sealed class MemberView : XtraUserControl
 {
     private readonly IServiceScopeFactory _scopeFactory;
+    private readonly CancellationTokenSource _lifetime = new();
     private readonly GridControl _grid = new();
     private readonly GridView _gridView = new();
     private readonly TextEdit _search = new();
     private readonly ComboBoxEdit _status = new();
-    private readonly SimpleButton _add = Button("Yeni üye");
-    private readonly SimpleButton _edit = Button("Düzenle");
-    private readonly SimpleButton _deactivate = Button("Pasifleştir");
-    private readonly SimpleButton _delete = Button("Sil");
-    private readonly SimpleButton _refresh = Button("Yenile");
+    private readonly SimpleButton _add = Button(UiText.Get("Common.AddMember"));
+    private readonly SimpleButton _edit = Button(UiText.Get("Common.Edit"));
+    private readonly SimpleButton _deactivate = Button(UiText.Get("Common.Deactivate"));
+    private readonly SimpleButton _delete = Button(UiText.Get("Common.Delete"));
+    private readonly SimpleButton _refresh = Button(UiText.Get("Common.Refresh"));
     private bool _loading;
     private bool _busy;
 
     public MemberView(IServiceScopeFactory scopeFactory)
     {
         _scopeFactory = scopeFactory;
+        Disposed += (_, _) => _lifetime.Cancel();
         BuildLayout();
         Load += async (_, _) => await LoadAsync();
         _search.KeyDown += async (_, e) =>
@@ -43,18 +46,19 @@ public sealed class MemberView : XtraUserControl
     private void BuildLayout()
     {
         Dock = DockStyle.Fill;
-        var toolbar = new FlowLayoutPanel { Dock = DockStyle.Top, Height = 48, Padding = new Padding(8), WrapContents = false };
+        var toolbar = new FlowLayoutPanel { Dock = DockStyle.Top, Height = 60, Padding = new Padding(16, 14, 12, 8), WrapContents = false, BackColor = ThemeManager.Canvas };
         _search.Width = 210;
-        _search.Properties.NullValuePrompt = "Üye ara";
+        _search.Properties.NullValuePrompt = UiText.Get("Common.SearchMembers");
         _status.Width = 110;
-        _status.Properties.Items.AddRange(new object[] { "Tümü", "Aktif", "Pasif" });
+        _status.Properties.Items.AddRange(new object[] { UiText.Get("Common.FilterAll"), UiText.Get("Common.FilterActive"), UiText.Get("Common.FilterInactive") });
         _status.SelectedIndex = 0;
         toolbar.Controls.AddRange(new Control[] { _add, _edit, _deactivate, _delete, _refresh, _search, _status });
         _grid.MainView = _gridView;
         _grid.Dock = DockStyle.Fill;
         _gridView.OptionsBehavior.Editable = false;
-        _gridView.OptionsView.ShowGroupPanel = false;
-        _gridView.OptionsSelection.EnableAppearanceFocusedCell = false;
+        ThemeManager.ApplyGrid(_gridView);
+        ThemeManager.ApplyPrimaryButton(_add);
+        ThemeManager.ApplyPrimaryButton(_deactivate);
         Controls.Add(_grid);
         Controls.Add(toolbar);
         UpdateCommands();
@@ -68,7 +72,7 @@ public sealed class MemberView : XtraUserControl
         {
             await using var scope = _scopeFactory.CreateAsyncScope();
             var service = scope.ServiceProvider.GetRequiredService<MemberService>();
-            var members = await service.ListAsync(_search.Text, CancellationToken.None);
+            var members = await service.ListAsync(_search.Text, _lifetime.Token);
             var filtered = _status.SelectedIndex switch
             {
                 1 => members.Where(member => member.IsActive),
@@ -93,7 +97,7 @@ public sealed class MemberView : XtraUserControl
     {
         using var dialog = new MemberEditDialog();
         if (dialog.ShowDialog(this) != DialogResult.OK || dialog.Input is null) return;
-        await RunMutationAsync(async service => { await service.CreateAsync(dialog.Input, CancellationToken.None); });
+        await RunMutationAsync(async service => { await service.CreateAsync(dialog.Input, _lifetime.Token); });
     }
 
     private async Task EditMemberAsync()
@@ -102,23 +106,23 @@ public sealed class MemberView : XtraUserControl
         if (selected is null) return;
         using var dialog = new MemberEditDialog(selected);
         if (dialog.ShowDialog(this) != DialogResult.OK || dialog.Input is null) return;
-        await RunMutationAsync(async service => { await service.UpdateAsync(selected.Id, dialog.Input, CancellationToken.None); });
+        await RunMutationAsync(async service => { await service.UpdateAsync(selected.Id, dialog.Input, _lifetime.Token); });
     }
 
     private async Task DeactivateMemberAsync()
     {
         var selected = SelectedMember();
         if (selected is null || !selected.IsActive) return;
-        if (XtraMessageBox.Show(this, "Üye geçmişi korunarak pasifleştirilsin mi?", "Onay", MessageBoxButtons.YesNo, MessageBoxIcon.Question) != DialogResult.Yes) return;
-        await RunMutationAsync(async service => { await service.DeactivateAsync(selected.Id, CancellationToken.None); });
+        if (XtraMessageBox.Show(this, UiText.Get("Member.DeactivateConfirm"), UiText.Get("Common.Confirm"), MessageBoxButtons.YesNo, MessageBoxIcon.Question) != DialogResult.Yes) return;
+        await RunMutationAsync(async service => { await service.DeactivateAsync(selected.Id, _lifetime.Token); });
     }
 
     private async Task DeleteMemberAsync()
     {
         var selected = SelectedMember();
         if (selected is null) return;
-        if (XtraMessageBox.Show(this, "Bu üye silinsin mi? Geçmiş kaydı olan üyeler silinemez.", "Onay", MessageBoxButtons.YesNo, MessageBoxIcon.Warning) != DialogResult.Yes) return;
-        await RunMutationAsync(async service => { await service.DeleteAsync(selected.Id, CancellationToken.None); });
+        if (XtraMessageBox.Show(this, UiText.Get("Member.DeleteConfirm"), UiText.Get("Common.Confirm"), MessageBoxButtons.YesNo, MessageBoxIcon.Warning) != DialogResult.Yes) return;
+        await RunMutationAsync(async service => { await service.DeleteAsync(selected.Id, _lifetime.Token); });
     }
 
     private async Task RunMutationAsync(Func<MemberService, Task> operation)
@@ -144,11 +148,11 @@ public sealed class MemberView : XtraUserControl
 
     private void SetCaptions()
     {
-        if (_gridView.Columns[nameof(MemberDto.Id)] is { } id) id.Caption = "Üye No";
-        if (_gridView.Columns[nameof(MemberDto.FullName)] is { } name) name.Caption = "Ad Soyad";
-        if (_gridView.Columns[nameof(MemberDto.Phone)] is { } phone) phone.Caption = "Telefon";
-        if (_gridView.Columns[nameof(MemberDto.Email)] is { } email) email.Caption = "E-posta";
-        if (_gridView.Columns[nameof(MemberDto.IsActive)] is { } active) active.Caption = "Aktif";
+        if (_gridView.Columns[nameof(MemberDto.Id)] is { } id) id.Caption = UiText.Get("Common.MemberNumber");
+        if (_gridView.Columns[nameof(MemberDto.FullName)] is { } name) name.Caption = UiText.Get("Common.FullName");
+        if (_gridView.Columns[nameof(MemberDto.Phone)] is { } phone) phone.Caption = UiText.Get("Common.Phone");
+        if (_gridView.Columns[nameof(MemberDto.Email)] is { } email) email.Caption = UiText.Get("Common.Email");
+        if (_gridView.Columns[nameof(MemberDto.IsActive)] is { } active) active.Caption = UiText.Get("Common.Active");
         _gridView.BestFitColumns();
     }
 
@@ -182,7 +186,8 @@ internal sealed class MemberEditDialog : XtraForm
 
     public MemberEditDialog(MemberDto? member = null)
     {
-        Text = member is null ? "Yeni üye" : "Üye düzenle";
+        ThemeManager.ApplyForm(this);
+        Text = member is null ? UiText.Get("Common.AddMember") : UiText.Get("Member.EditTitle");
         StartPosition = FormStartPosition.CenterParent;
         FormBorderStyle = FormBorderStyle.FixedDialog;
         MinimizeBox = false;
@@ -198,12 +203,13 @@ internal sealed class MemberEditDialog : XtraForm
         var layout = new TableLayoutPanel { Dock = DockStyle.Fill, Padding = new Padding(12), ColumnCount = 2, RowCount = 4 };
         layout.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, 95));
         layout.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100));
-        AddField(layout, 0, "Ad Soyad", _fullName);
-        AddField(layout, 1, "Telefon", _phone);
-        AddField(layout, 2, "E-posta", _email);
+        AddField(layout, 0, UiText.Get("Common.FullName"), _fullName);
+        AddField(layout, 1, UiText.Get("Member.PhoneLabel"), _phone);
+        AddField(layout, 2, UiText.Get("Member.EmailLabel"), _email);
         var buttons = new FlowLayoutPanel { Dock = DockStyle.Fill, FlowDirection = FlowDirection.RightToLeft };
-        var save = new SimpleButton { Text = "Kaydet", DialogResult = DialogResult.OK, Width = 90 };
-        var cancel = new SimpleButton { Text = "İptal", DialogResult = DialogResult.Cancel, Width = 90 };
+        var save = new SimpleButton { Text = UiText.Get("Common.Save"), DialogResult = DialogResult.OK, Width = 90 };
+        var cancel = new SimpleButton { Text = UiText.Get("Common.Cancel"), DialogResult = DialogResult.Cancel, Width = 90 };
+        ThemeManager.ApplyPrimaryButton(save);
         save.Click += (_, _) => Input = new MemberInput(_fullName.Text, EmptyToNull(_phone.Text), EmptyToNull(_email.Text));
         buttons.Controls.AddRange(new Control[] { cancel, save });
         layout.Controls.Add(buttons, 0, 3);

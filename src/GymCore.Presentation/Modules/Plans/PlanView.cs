@@ -3,6 +3,7 @@ using DevExpress.XtraGrid;
 using DevExpress.XtraGrid.Views.Grid;
 using GymCore.Application.Memberships;
 using GymCore.Presentation.Common;
+using GymCore.Presentation.Theme;
 using Microsoft.Extensions.DependencyInjection;
 
 namespace GymCore.Presentation.Modules.Plans;
@@ -10,20 +11,22 @@ namespace GymCore.Presentation.Modules.Plans;
 public sealed class PlanView : XtraUserControl
 {
     private readonly IServiceScopeFactory _scopeFactory;
+    private readonly CancellationTokenSource _lifetime = new();
     private readonly GridControl _grid = new();
     private readonly GridView _gridView = new();
     private readonly ComboBoxEdit _status = new();
-    private readonly SimpleButton _add = Button("Yeni paket");
-    private readonly SimpleButton _edit = Button("Düzenle");
-    private readonly SimpleButton _deactivate = Button("Pasifleştir");
-    private readonly SimpleButton _delete = Button("Sil");
-    private readonly SimpleButton _refresh = Button("Yenile");
+    private readonly SimpleButton _add = Button(UiText.Get("Common.AddPlan"));
+    private readonly SimpleButton _edit = Button(UiText.Get("Common.Edit"));
+    private readonly SimpleButton _deactivate = Button(UiText.Get("Common.Deactivate"));
+    private readonly SimpleButton _delete = Button(UiText.Get("Common.Delete"));
+    private readonly SimpleButton _refresh = Button(UiText.Get("Common.Refresh"));
     private bool _loading;
     private bool _busy;
 
     public PlanView(IServiceScopeFactory scopeFactory)
     {
         _scopeFactory = scopeFactory;
+        Disposed += (_, _) => _lifetime.Cancel();
         BuildLayout();
         Load += async (_, _) => await LoadAsync();
         _status.SelectedIndexChanged += async (_, _) => await LoadAsync();
@@ -38,16 +41,17 @@ public sealed class PlanView : XtraUserControl
     private void BuildLayout()
     {
         Dock = DockStyle.Fill;
-        var toolbar = new FlowLayoutPanel { Dock = DockStyle.Top, Height = 48, Padding = new Padding(8), WrapContents = false };
+        var toolbar = new FlowLayoutPanel { Dock = DockStyle.Top, Height = 60, Padding = new Padding(16, 14, 12, 8), WrapContents = false, BackColor = ThemeManager.Canvas };
         _status.Width = 120;
-        _status.Properties.Items.AddRange(new object[] { "Tümü", "Aktif", "Pasif" });
+        _status.Properties.Items.AddRange(new object[] { UiText.Get("Common.FilterAll"), UiText.Get("Common.FilterActive"), UiText.Get("Common.FilterInactive") });
         _status.SelectedIndex = 0;
         toolbar.Controls.AddRange(new Control[] { _add, _edit, _deactivate, _delete, _refresh, _status });
         _grid.MainView = _gridView;
         _grid.Dock = DockStyle.Fill;
         _gridView.OptionsBehavior.Editable = false;
-        _gridView.OptionsView.ShowGroupPanel = false;
-        _gridView.OptionsSelection.EnableAppearanceFocusedCell = false;
+        ThemeManager.ApplyGrid(_gridView);
+        ThemeManager.ApplyPrimaryButton(_add);
+        ThemeManager.ApplyPrimaryButton(_deactivate);
         Controls.Add(_grid);
         Controls.Add(toolbar);
         UpdateCommands();
@@ -62,7 +66,7 @@ public sealed class PlanView : XtraUserControl
         {
             await using var scope = _scopeFactory.CreateAsyncScope();
             var service = scope.ServiceProvider.GetRequiredService<PlanService>();
-            var plans = await service.ListAsync(CancellationToken.None);
+            var plans = await service.ListAsync(_lifetime.Token);
             var filtered = _status.SelectedIndex switch
             {
                 1 => plans.Where(plan => plan.IsActive),
@@ -87,7 +91,7 @@ public sealed class PlanView : XtraUserControl
     {
         using var dialog = new PlanEditDialog();
         if (dialog.ShowDialog(this) != DialogResult.OK || dialog.Input is null) return;
-        await RunMutationAsync(async service => { await service.CreateAsync(dialog.Input, CancellationToken.None); });
+        await RunMutationAsync(async service => { await service.CreateAsync(dialog.Input, _lifetime.Token); });
     }
 
     private async Task EditPlanAsync()
@@ -96,23 +100,23 @@ public sealed class PlanView : XtraUserControl
         if (selected is null) return;
         using var dialog = new PlanEditDialog(selected);
         if (dialog.ShowDialog(this) != DialogResult.OK || dialog.Input is null) return;
-        await RunMutationAsync(async service => { await service.UpdateAsync(selected.Id, dialog.Input, CancellationToken.None); });
+        await RunMutationAsync(async service => { await service.UpdateAsync(selected.Id, dialog.Input, _lifetime.Token); });
     }
 
     private async Task DeactivatePlanAsync()
     {
         var selected = SelectedPlan();
         if (selected is null || !selected.IsActive) return;
-        if (XtraMessageBox.Show(this, "Paket geçmişi korunarak pasifleştirilsin mi?", "Onay", MessageBoxButtons.YesNo, MessageBoxIcon.Question) != DialogResult.Yes) return;
-        await RunMutationAsync(async service => { await service.DeactivateAsync(selected.Id, CancellationToken.None); });
+        if (XtraMessageBox.Show(this, UiText.Get("Plan.DeactivateConfirm"), UiText.Get("Common.Confirm"), MessageBoxButtons.YesNo, MessageBoxIcon.Question) != DialogResult.Yes) return;
+        await RunMutationAsync(async service => { await service.DeactivateAsync(selected.Id, _lifetime.Token); });
     }
 
     private async Task DeletePlanAsync()
     {
         var selected = SelectedPlan();
         if (selected is null) return;
-        if (XtraMessageBox.Show(this, "Bu paket silinsin mi? Geçmiş üyeliği olan paketler silinemez.", "Onay", MessageBoxButtons.YesNo, MessageBoxIcon.Warning) != DialogResult.Yes) return;
-        await RunMutationAsync(async service => { await service.DeleteAsync(selected.Id, CancellationToken.None); });
+        if (XtraMessageBox.Show(this, UiText.Get("Plan.DeleteConfirm"), UiText.Get("Common.Confirm"), MessageBoxButtons.YesNo, MessageBoxIcon.Warning) != DialogResult.Yes) return;
+        await RunMutationAsync(async service => { await service.DeleteAsync(selected.Id, _lifetime.Token); });
     }
 
     private async Task RunMutationAsync(Func<PlanService, Task> operation)
@@ -138,11 +142,11 @@ public sealed class PlanView : XtraUserControl
 
     private void SetCaptions()
     {
-        if (_gridView.Columns[nameof(PlanDto.Id)] is { } id) id.Caption = "Paket No";
-        if (_gridView.Columns[nameof(PlanDto.Name)] is { } name) name.Caption = "Paket adı";
-        if (_gridView.Columns[nameof(PlanDto.DurationDays)] is { } days) days.Caption = "Süre (gün)";
-        if (_gridView.Columns[nameof(PlanDto.Price)] is { } price) price.Caption = "Fiyat (₺)";
-        if (_gridView.Columns[nameof(PlanDto.IsActive)] is { } active) active.Caption = "Aktif";
+        if (_gridView.Columns[nameof(PlanDto.Id)] is { } id) id.Caption = UiText.Get("Common.PlanNumber");
+        if (_gridView.Columns[nameof(PlanDto.Name)] is { } name) name.Caption = UiText.Get("Common.PlanName");
+        if (_gridView.Columns[nameof(PlanDto.DurationDays)] is { } days) days.Caption = UiText.Get("Common.DurationDays");
+        if (_gridView.Columns[nameof(PlanDto.Price)] is { } price) price.Caption = UiText.Get("Common.Price");
+        if (_gridView.Columns[nameof(PlanDto.IsActive)] is { } active) active.Caption = UiText.Get("Common.Active");
         _gridView.BestFitColumns();
     }
 
@@ -175,7 +179,8 @@ internal sealed class PlanEditDialog : XtraForm
 
     public PlanEditDialog(PlanDto? plan = null)
     {
-        Text = plan is null ? "Yeni paket" : "Paket düzenle";
+        ThemeManager.ApplyForm(this);
+        Text = plan is null ? UiText.Get("Common.AddPlan") : UiText.Get("Plan.EditTitle");
         StartPosition = FormStartPosition.CenterParent;
         FormBorderStyle = FormBorderStyle.FixedDialog;
         MinimizeBox = false;
@@ -197,12 +202,13 @@ internal sealed class PlanEditDialog : XtraForm
         var layout = new TableLayoutPanel { Dock = DockStyle.Fill, Padding = new Padding(12), ColumnCount = 2, RowCount = 4 };
         layout.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, 95));
         layout.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100));
-        AddField(layout, 0, "Paket adı", _name);
-        AddField(layout, 1, "Süre (gün)", _duration);
-        AddField(layout, 2, "Fiyat (₺)", _price);
+        AddField(layout, 0, UiText.Get("Common.PlanName"), _name);
+        AddField(layout, 1, UiText.Get("Common.DurationDays"), _duration);
+        AddField(layout, 2, UiText.Get("Common.Price"), _price);
         var buttons = new FlowLayoutPanel { Dock = DockStyle.Fill, FlowDirection = FlowDirection.RightToLeft };
-        var save = new SimpleButton { Text = "Kaydet", DialogResult = DialogResult.OK, Width = 90 };
-        var cancel = new SimpleButton { Text = "İptal", DialogResult = DialogResult.Cancel, Width = 90 };
+        var save = new SimpleButton { Text = UiText.Get("Common.Save"), DialogResult = DialogResult.OK, Width = 90 };
+        var cancel = new SimpleButton { Text = UiText.Get("Common.Cancel"), DialogResult = DialogResult.Cancel, Width = 90 };
+        ThemeManager.ApplyPrimaryButton(save);
         save.Click += (_, _) => Input = new PlanInput(_name.Text, Convert.ToInt32(_duration.EditValue), Convert.ToDecimal(_price.EditValue));
         buttons.Controls.AddRange(new Control[] { cancel, save });
         layout.Controls.Add(buttons, 0, 3);

@@ -5,6 +5,7 @@ using GymCore.Application.Attendance;
 using GymCore.Application.Members;
 using GymCore.Application.Memberships;
 using GymCore.Presentation.Common;
+using GymCore.Presentation.Theme;
 using Microsoft.Extensions.DependencyInjection;
 
 namespace GymCore.Presentation.Modules.Attendance;
@@ -12,14 +13,15 @@ namespace GymCore.Presentation.Modules.Attendance;
 public sealed class AttendanceView : XtraUserControl
 {
     private readonly IServiceScopeFactory _scopeFactory;
+    private readonly CancellationTokenSource _lifetime = new();
     private readonly LookUpEdit _member = new();
     private readonly ComboBoxEdit _status = new();
     private readonly LabelControl _summary = new() { Dock = DockStyle.Top, Height = 38, Padding = new Padding(8, 8, 0, 0) };
     private readonly GridControl _grid = new();
     private readonly GridView _gridView = new();
-    private readonly SimpleButton _checkIn = new() { Text = "Giriş yap", Width = 100, Height = 30 };
-    private readonly SimpleButton _checkOut = new() { Text = "Çıkış yap", Width = 100, Height = 30 };
-    private readonly SimpleButton _refresh = new() { Text = "Yenile", Width = 90, Height = 30 };
+    private readonly SimpleButton _checkIn = new() { Text = UiText.Get("Attendance.CheckIn"), Width = 100, Height = 30 };
+    private readonly SimpleButton _checkOut = new() { Text = UiText.Get("Attendance.CheckOut"), Width = 100, Height = 30 };
+    private readonly SimpleButton _refresh = new() { Text = UiText.Get("Common.Refresh"), Width = 90, Height = 30 };
     private MemberDto[] _members = [];
     private VisitDto[] _visits = [];
     private bool _loading;
@@ -30,6 +32,7 @@ public sealed class AttendanceView : XtraUserControl
     public AttendanceView(IServiceScopeFactory scopeFactory)
     {
         _scopeFactory = scopeFactory;
+        Disposed += (_, _) => _lifetime.Cancel();
         BuildLayout();
         Load += async (_, _) => await LoadAsync(null);
         _member.EditValueChanged += async (_, _) => await LoadSelectedAsync();
@@ -45,30 +48,31 @@ public sealed class AttendanceView : XtraUserControl
         var toolbar = new FlowLayoutPanel
         {
             Dock = DockStyle.Top,
-            Height = 48,
-            Padding = new Padding(8),
-            WrapContents = false
+            Height = 60,
+            Padding = new Padding(16, 14, 12, 8),
+            WrapContents = false,
+            BackColor = ThemeManager.Canvas
         };
 
         _member.Width = 300;
-        _member.Properties.NullText = "Üye seçin";
+        _member.Properties.NullText = UiText.Get("Attendance.ChooseMember");
         _member.Properties.ShowHeader = false;
         _member.Properties.SearchMode = DevExpress.XtraEditors.Controls.SearchMode.AutoSearch;
-        _member.Properties.Columns.Add(new DevExpress.XtraEditors.Controls.LookUpColumnInfo(nameof(MemberDto.FullName), "Üye"));
+        _member.Properties.Columns.Add(new DevExpress.XtraEditors.Controls.LookUpColumnInfo(nameof(MemberDto.FullName), UiText.Get("Common.Member")));
         _status.Width = 135;
-        _status.Properties.Items.AddRange(new object[] { "Tüm ziyaretler", "Açık ziyaretler", "Tamamlananlar" });
+        _status.Properties.Items.AddRange(new object[] { UiText.Get("Attendance.AllVisits"), UiText.Get("Attendance.OpenVisits"), UiText.Get("Attendance.CompletedVisits") });
         _status.SelectedIndex = 0;
         toolbar.Controls.AddRange(new Control[] { _member, _checkIn, _checkOut, _refresh, _status });
 
         _grid.MainView = _gridView;
         _grid.Dock = DockStyle.Fill;
         _gridView.OptionsBehavior.Editable = false;
-        _gridView.OptionsView.ShowGroupPanel = false;
-        _gridView.OptionsSelection.EnableAppearanceFocusedCell = false;
+        ThemeManager.ApplyGrid(_gridView);
+        ThemeManager.ApplyPrimaryButton(_checkIn);
         _gridView.CustomColumnDisplayText += (_, e) =>
         {
             if (e.Column.FieldName == nameof(VisitDto.CheckOutAt) && e.Value is null)
-                e.DisplayText = "Açık";
+                e.DisplayText = UiText.Get("Attendance.Open");
         };
 
         Controls.Add(_grid);
@@ -86,7 +90,7 @@ public sealed class AttendanceView : XtraUserControl
         {
             await using var scope = _scopeFactory.CreateAsyncScope();
             _members = (await scope.ServiceProvider.GetRequiredService<MemberService>()
-                .ListAsync(null, CancellationToken.None)).ToArray();
+                .ListAsync(null, _lifetime.Token)).ToArray();
             _member.Properties.DataSource = _members;
             _member.Properties.ValueMember = nameof(MemberDto.Id);
             _member.Properties.DisplayMember = nameof(MemberDto.FullName);
@@ -98,7 +102,7 @@ public sealed class AttendanceView : XtraUserControl
                 _visits = [];
                 _canCheckIn = false;
                 _hasOpenVisit = false;
-                _summary.Text = "Giriş ve ziyaret geçmişini görmek için üye seçin.";
+                _summary.Text = UiText.Get("Attendance.SelectMemberHint");
                 ApplyFilter();
                 UpdateCommands();
             }
@@ -127,7 +131,7 @@ public sealed class AttendanceView : XtraUserControl
             _visits = [];
             _canCheckIn = false;
             _hasOpenVisit = false;
-            _summary.Text = "Giriş ve ziyaret geçmişini görmek için üye seçin.";
+            _summary.Text = UiText.Get("Attendance.SelectMemberHint");
             ApplyFilter();
             UpdateCommands();
             return;
@@ -156,13 +160,16 @@ public sealed class AttendanceView : XtraUserControl
         await using var scope = _scopeFactory.CreateAsyncScope();
         var attendance = scope.ServiceProvider.GetRequiredService<AttendanceService>();
         var memberships = scope.ServiceProvider.GetRequiredService<MembershipService>();
-        _visits = (await attendance.ListAsync(member.Id, CancellationToken.None)).ToArray();
-        var valid = (await memberships.ListAsync(member.Id, CancellationToken.None))
+        _visits = (await attendance.ListAsync(member.Id, _lifetime.Token)).ToArray();
+        var valid = (await memberships.ListAsync(member.Id, _lifetime.Token))
             .Any(item => item.Status == "Active");
         var open = _visits.FirstOrDefault(item => item.CheckOutAt is null);
         _hasOpenVisit = open is not null;
         _canCheckIn = member.IsActive && valid && !_hasOpenVisit;
-        _summary.Text = $"Üye: {(member.IsActive ? "Aktif" : "Pasif")}     Üyelik: {(valid ? "Geçerli" : "Geçerli değil")}     Ziyaret: {(open is null ? "Yok" : $"Açık · {open.CheckInAt:g}")}";
+        var memberStatus = UiText.Get(member.IsActive ? "Attendance.ActiveMember" : "Attendance.InactiveMember");
+        var membershipStatus = UiText.Get(valid ? "Attendance.ValidMembership" : "Attendance.InvalidMembership");
+        var visitStatus = open is null ? UiText.Get("Attendance.NoVisit") : UiText.Format("Attendance.OpenVisitAt", open.CheckInAt);
+        _summary.Text = UiText.Format("Attendance.MemberSummary", memberStatus, membershipStatus, visitStatus);
         ApplyFilter();
         UpdateCommands();
     }
@@ -176,7 +183,7 @@ public sealed class AttendanceView : XtraUserControl
         {
             await using var scope = _scopeFactory.CreateAsyncScope();
             await scope.ServiceProvider.GetRequiredService<AttendanceService>()
-                .CheckInAsync(member.Id, CancellationToken.None);
+                .CheckInAsync(member.Id, _lifetime.Token);
             await LoadAsync(member.Id);
         }
         catch (Exception exception)
@@ -198,7 +205,7 @@ public sealed class AttendanceView : XtraUserControl
         {
             await using var scope = _scopeFactory.CreateAsyncScope();
             await scope.ServiceProvider.GetRequiredService<AttendanceService>()
-                .CheckOutAsync(member.Id, CancellationToken.None);
+                .CheckOutAsync(member.Id, _lifetime.Token);
             await LoadAsync(member.Id);
         }
         catch (Exception exception)
@@ -226,18 +233,18 @@ public sealed class AttendanceView : XtraUserControl
 
     private void SetCaptions()
     {
-        if (_gridView.Columns[nameof(VisitDto.Id)] is { } id) id.Caption = "Ziyaret No";
+        if (_gridView.Columns[nameof(VisitDto.Id)] is { } id) id.Caption = UiText.Get("Attendance.Number");
         if (_gridView.Columns[nameof(VisitDto.MembershipId)] is { } membership) membership.Visible = false;
         if (_gridView.Columns[nameof(VisitDto.MemberId)] is { } memberId) memberId.Visible = false;
-        if (_gridView.Columns[nameof(VisitDto.MemberName)] is { } member) member.Caption = "Üye";
+        if (_gridView.Columns[nameof(VisitDto.MemberName)] is { } member) member.Caption = UiText.Get("Common.Member");
         if (_gridView.Columns[nameof(VisitDto.CheckInAt)] is { } checkIn)
         {
-            checkIn.Caption = "Giriş zamanı";
+            checkIn.Caption = UiText.Get("Attendance.CheckInAt");
             checkIn.DisplayFormat.FormatString = "g";
         }
         if (_gridView.Columns[nameof(VisitDto.CheckOutAt)] is { } checkOut)
         {
-            checkOut.Caption = "Çıkış zamanı";
+            checkOut.Caption = UiText.Get("Attendance.CheckOutAt");
             checkOut.DisplayFormat.FormatString = "g";
         }
         _gridView.BestFitColumns();

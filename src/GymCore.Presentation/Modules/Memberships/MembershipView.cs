@@ -4,6 +4,7 @@ using DevExpress.XtraGrid.Views.Grid;
 using GymCore.Application.Members;
 using GymCore.Application.Memberships;
 using GymCore.Presentation.Common;
+using GymCore.Presentation.Theme;
 using Microsoft.Extensions.DependencyInjection;
 
 namespace GymCore.Presentation.Modules.Memberships;
@@ -11,19 +12,21 @@ namespace GymCore.Presentation.Modules.Memberships;
 public sealed class MembershipView : XtraUserControl
 {
     private readonly IServiceScopeFactory _scopeFactory;
+    private readonly CancellationTokenSource _lifetime = new();
     private readonly GridControl _grid = new();
     private readonly GridView _gridView = new();
     private readonly ComboBoxEdit _status = new();
-    private readonly SimpleButton _sell = Button("Yeni satış");
-    private readonly SimpleButton _renew = Button("Yenile");
-    private readonly SimpleButton _cancel = Button("İptal et");
-    private readonly SimpleButton _refresh = Button("Yenile");
+    private readonly SimpleButton _sell = Button(UiText.Get("Membership.NewSale"));
+    private readonly SimpleButton _renew = Button(UiText.Get("Membership.Renew"));
+    private readonly SimpleButton _cancel = Button(UiText.Get("Membership.CancelAction"));
+    private readonly SimpleButton _refresh = Button(UiText.Get("Common.Refresh"));
     private bool _loading;
     private bool _busy;
 
     public MembershipView(IServiceScopeFactory scopeFactory)
     {
         _scopeFactory = scopeFactory;
+        Disposed += (_, _) => _lifetime.Cancel();
         BuildLayout();
         Load += async (_, _) => await LoadAsync();
         _status.SelectedIndexChanged += async (_, _) => await LoadAsync();
@@ -37,25 +40,26 @@ public sealed class MembershipView : XtraUserControl
     private void BuildLayout()
     {
         Dock = DockStyle.Fill;
-        var toolbar = new FlowLayoutPanel { Dock = DockStyle.Top, Height = 48, Padding = new Padding(8), WrapContents = false };
+        var toolbar = new FlowLayoutPanel { Dock = DockStyle.Top, Height = 60, Padding = new Padding(16, 14, 12, 8), WrapContents = false, BackColor = ThemeManager.Canvas };
         _status.Width = 155;
-        _status.Properties.Items.AddRange(new object[] { "Tümü", "Aktif", "Gelecek", "Süresi dolmuş", "İptal" });
+        _status.Properties.Items.AddRange(new object[] { UiText.Get("Common.FilterAll"), UiText.Get("Common.FilterActive"), UiText.Get("Membership.FilterUpcoming"), UiText.Get("Membership.FilterExpired"), UiText.Get("Membership.FilterCancelled") });
         _status.SelectedIndex = 0;
         toolbar.Controls.AddRange(new Control[] { _sell, _renew, _cancel, _refresh, _status });
         _grid.MainView = _gridView;
         _grid.Dock = DockStyle.Fill;
         _gridView.OptionsBehavior.Editable = false;
-        _gridView.OptionsView.ShowGroupPanel = false;
-        _gridView.OptionsSelection.EnableAppearanceFocusedCell = false;
+        ThemeManager.ApplyGrid(_gridView);
+        ThemeManager.ApplyPrimaryButton(_sell);
+        ThemeManager.ApplyPrimaryButton(_renew);
         _gridView.CustomColumnDisplayText += (_, e) =>
         {
             if (e.Column.FieldName != nameof(MembershipDto.Status)) return;
             e.DisplayText = e.Value?.ToString() switch
             {
-                "Active" => "Aktif",
-                "Upcoming" => "Gelecek",
-                "Expired" => "Süresi dolmuş",
-                "Cancelled" => "İptal",
+                "Active" => UiText.Get("Common.FilterActive"),
+                "Upcoming" => UiText.Get("Membership.FilterUpcoming"),
+                "Expired" => UiText.Get("Membership.FilterExpired"),
+                "Cancelled" => UiText.Get("Membership.FilterCancelled"),
                 _ => e.DisplayText
             };
         };
@@ -73,7 +77,7 @@ public sealed class MembershipView : XtraUserControl
         {
             await using var scope = _scopeFactory.CreateAsyncScope();
             var service = scope.ServiceProvider.GetRequiredService<MembershipService>();
-            var all = await service.ListAsync(null, CancellationToken.None);
+            var all = await service.ListAsync(null, _lifetime.Token);
             var filtered = _status.SelectedIndex switch
             {
                 1 => all.Where(item => item.Status == "Active"),
@@ -105,14 +109,14 @@ public sealed class MembershipView : XtraUserControl
             var memberService = services.GetRequiredService<MemberService>();
             var planService = services.GetRequiredService<PlanService>();
             var clock = services.GetRequiredService<GymCore.Application.Abstractions.IClock>();
-            var members = (await memberService.ListAsync(null, CancellationToken.None)).Where(item => item.IsActive).ToArray();
-            var plans = (await planService.ListAsync(CancellationToken.None)).Where(item => item.IsActive).ToArray();
+            var members = (await memberService.ListAsync(null, _lifetime.Token)).Where(item => item.IsActive).ToArray();
+            var plans = (await planService.ListAsync(_lifetime.Token)).Where(item => item.IsActive).ToArray();
             using var dialog = new MembershipSaleDialog(members, plans, clock.Today, memberId, startDate);
             if (dialog.ShowDialog(this) != DialogResult.OK || dialog.Input is null) return;
 
             SetBusy(true);
             var service = services.GetRequiredService<MembershipService>();
-            await service.SellAsync(dialog.Input.MemberId, dialog.Input.PlanId, dialog.Input.StartDate, CancellationToken.None);
+            await service.SellAsync(dialog.Input.MemberId, dialog.Input.PlanId, dialog.Input.StartDate, _lifetime.Token);
             await LoadAsync();
         }
         catch (Exception exception)
@@ -133,7 +137,7 @@ public sealed class MembershipView : XtraUserControl
         {
             await using var scope = _scopeFactory.CreateAsyncScope();
             var service = scope.ServiceProvider.GetRequiredService<MembershipService>();
-            var suggestion = await service.GetRenewalSuggestionAsync(selected.MemberId, CancellationToken.None);
+            var suggestion = await service.GetRenewalSuggestionAsync(selected.MemberId, _lifetime.Token);
             await SellAsync(selected.MemberId, suggestion);
         }
         catch (Exception exception)
@@ -146,14 +150,14 @@ public sealed class MembershipView : XtraUserControl
     {
         var selected = SelectedMembership();
         if (selected is null || selected.Status != "Upcoming" || selected.Balance != selected.AgreedPrice) return;
-        if (XtraMessageBox.Show(this, "Başlamamış ve ödemesiz üyelik iptal edilsin mi?", "Onay", MessageBoxButtons.YesNo, MessageBoxIcon.Question) != DialogResult.Yes) return;
+        if (XtraMessageBox.Show(this, UiText.Get("Membership.CancelConfirm"), UiText.Get("Common.Confirm"), MessageBoxButtons.YesNo, MessageBoxIcon.Question) != DialogResult.Yes) return;
 
         SetBusy(true);
         try
         {
             await using var scope = _scopeFactory.CreateAsyncScope();
             var service = scope.ServiceProvider.GetRequiredService<MembershipService>();
-            await service.CancelAsync(selected.Id, CancellationToken.None);
+            await service.CancelAsync(selected.Id, _lifetime.Token);
             await LoadAsync();
         }
         catch (Exception exception)
@@ -170,17 +174,17 @@ public sealed class MembershipView : XtraUserControl
 
     private void SetCaptions()
     {
-        if (_gridView.Columns[nameof(MembershipDto.Id)] is { } id) id.Caption = "Üyelik No";
+        if (_gridView.Columns[nameof(MembershipDto.Id)] is { } id) id.Caption = UiText.Get("Membership.Number");
         if (_gridView.Columns[nameof(MembershipDto.MemberId)] is { } memberId) memberId.Visible = false;
         if (_gridView.Columns[nameof(MembershipDto.PlanId)] is { } planId) planId.Visible = false;
-        if (_gridView.Columns[nameof(MembershipDto.MemberName)] is { } member) member.Caption = "Üye";
-        if (_gridView.Columns[nameof(MembershipDto.PlanName)] is { } plan) plan.Caption = "Paket";
-        if (_gridView.Columns[nameof(MembershipDto.StartDate)] is { } start) start.Caption = "Başlangıç";
+        if (_gridView.Columns[nameof(MembershipDto.MemberName)] is { } member) member.Caption = UiText.Get("Common.Member");
+        if (_gridView.Columns[nameof(MembershipDto.PlanName)] is { } plan) plan.Caption = UiText.Get("Membership.Plan");
+        if (_gridView.Columns[nameof(MembershipDto.StartDate)] is { } start) start.Caption = UiText.Get("Membership.Start");
         if (_gridView.Columns[nameof(MembershipDto.EndDateExclusive)] is { } exclusiveEnd) exclusiveEnd.Visible = false;
-        if (_gridView.Columns[nameof(MembershipDto.LastValidDay)] is { } end) { end.Caption = "Son geçerli gün"; end.DisplayFormat.FormatString = "d"; end.DisplayFormat.FormatType = DevExpress.Utils.FormatType.DateTime; }
-        if (_gridView.Columns[nameof(MembershipDto.AgreedPrice)] is { } price) { price.Caption = "Anlaşılan fiyat (₺)"; price.DisplayFormat.FormatString = "n2"; }
-        if (_gridView.Columns[nameof(MembershipDto.Balance)] is { } balance) { balance.Caption = "Kalan (₺)"; balance.DisplayFormat.FormatString = "n2"; }
-        if (_gridView.Columns[nameof(MembershipDto.Status)] is { } status) status.Caption = "Durum";
+        if (_gridView.Columns[nameof(MembershipDto.LastValidDay)] is { } end) { end.Caption = UiText.Get("Membership.LastValidDay"); end.DisplayFormat.FormatString = "d"; end.DisplayFormat.FormatType = DevExpress.Utils.FormatType.DateTime; }
+        if (_gridView.Columns[nameof(MembershipDto.AgreedPrice)] is { } price) { price.Caption = UiText.Get("Membership.AgreedPrice"); price.DisplayFormat.FormatString = "n2"; }
+        if (_gridView.Columns[nameof(MembershipDto.Balance)] is { } balance) { balance.Caption = UiText.Get("Membership.Balance"); balance.DisplayFormat.FormatString = "n2"; }
+        if (_gridView.Columns[nameof(MembershipDto.Status)] is { } status) status.Caption = UiText.Get("Common.Status");
         _gridView.BestFitColumns();
     }
 
@@ -214,14 +218,15 @@ internal sealed class MembershipSaleDialog : XtraForm
     private readonly LabelControl _summary = new() { Dock = DockStyle.Fill, AutoSizeMode = LabelAutoSizeMode.None };
     public MembershipSaleDialog(MemberDto[] members, PlanDto[] plans, DateOnly today, long? memberId, DateOnly? startDate)
     {
-        Text = "Üyelik satışı";
+        ThemeManager.ApplyForm(this);
+        Text = UiText.Get("Membership.SaleTitle");
         StartPosition = FormStartPosition.CenterParent;
         FormBorderStyle = FormBorderStyle.FixedDialog;
         MinimizeBox = false;
         MaximizeBox = false;
         ClientSize = new Size(500, 275);
-        ConfigureLookup(_member, members, nameof(MemberDto.Id), nameof(MemberDto.FullName), "Üye seçin");
-        ConfigureLookup(_plan, plans, nameof(PlanDto.Id), nameof(PlanDto.Name), "Paket seçin");
+        ConfigureLookup(_member, members, nameof(MemberDto.Id), nameof(MemberDto.FullName), UiText.Get("Membership.ChooseMember"));
+        ConfigureLookup(_plan, plans, nameof(PlanDto.Id), nameof(PlanDto.Name), UiText.Get("Membership.ChoosePlan"));
         if (memberId.HasValue) _member.EditValue = memberId.Value;
         _start.Properties.MinValue = today.ToDateTime(TimeOnly.MinValue);
         _start.Properties.MaxValue = DateOnly.MaxValue.ToDateTime(TimeOnly.MinValue);
@@ -234,15 +239,16 @@ internal sealed class MembershipSaleDialog : XtraForm
         var layout = new TableLayoutPanel { Dock = DockStyle.Fill, Padding = new Padding(12), ColumnCount = 2, RowCount = 5 };
         layout.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, 125));
         layout.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100));
-        AddField(layout, 0, "Üye", _member);
-        AddField(layout, 1, "Paket", _plan);
-        AddField(layout, 2, "Başlangıç", _start);
+        AddField(layout, 0, UiText.Get("Common.Member"), _member);
+        AddField(layout, 1, UiText.Get("Membership.Plan"), _plan);
+        AddField(layout, 2, UiText.Get("Membership.Start"), _start);
         layout.RowStyles.Add(new RowStyle(SizeType.Absolute, 42));
         layout.Controls.Add(_summary, 0, 3);
         layout.SetColumnSpan(_summary, 2);
         var buttons = new FlowLayoutPanel { Dock = DockStyle.Fill, FlowDirection = FlowDirection.RightToLeft };
-        var save = new SimpleButton { Text = "Satışı kaydet", DialogResult = DialogResult.OK, Width = 110 };
-        var cancel = new SimpleButton { Text = "İptal", DialogResult = DialogResult.Cancel, Width = 90 };
+        var save = new SimpleButton { Text = UiText.Get("Membership.SaveSale"), DialogResult = DialogResult.OK, Width = 110 };
+        var cancel = new SimpleButton { Text = UiText.Get("Common.Cancel"), DialogResult = DialogResult.Cancel, Width = 90 };
+        ThemeManager.ApplyPrimaryButton(save);
         save.Click += (_, _) =>
         {
             if (_member.EditValue is not null && _plan.EditValue is not null && _start.EditValue is DateTime date)
@@ -265,12 +271,12 @@ internal sealed class MembershipSaleDialog : XtraForm
         var plan = _plan.GetSelectedDataRow() as PlanDto;
         if (plan is null || _start.EditValue is not DateTime date)
         {
-            _summary.Text = "Son geçerli gün ve ücret seçilen pakete göre gösterilir.";
+            _summary.Text = UiText.Get("Membership.SummaryHint");
             return;
         }
 
         var endExclusive = DateOnly.FromDateTime(date).AddDays(plan.DurationDays);
-        _summary.Text = $"Süre: {plan.DurationDays} gün   Son geçerli gün: {endExclusive.AddDays(-1):dd.MM.yyyy}   Fiyat: {plan.Price:n2} ₺";
+        _summary.Text = UiText.Format("Membership.Summary", plan.DurationDays, endExclusive.AddDays(-1), plan.Price);
     }
 
     private static void ConfigureLookup<T>(LookUpEdit editor, T[] data, string valueMember, string displayMember, string prompt)

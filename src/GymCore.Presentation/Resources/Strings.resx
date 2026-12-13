@@ -1,0 +1,178 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <data name="App.Name" xml:space="preserve"><value>GymCore AI</value></data>
+  <data name="App.Tagline" xml:space="preserve"><value>Spor salonunuz, tek ekranda.</value></data>
+  <data name="Shell.Overview" xml:space="preserve"><value>GENEL BAKIŞ</value></data>
+  <data name="Shell.Management" xml:space="preserve"><value>YÖNETİM</value></data>
+  <data name="Shell.Analysis" xml:space="preserve"><value>ANALİZ</value></data>
+  <data name="Nav.Dashboard" xml:space="preserve"><value>Genel Bakış</value></data>
+  <data name="Nav.Members" xml:space="preserve"><value>Üyeler</value></data>
+  <data name="Nav.Plans" xml:space="preserve"><value>Paketler</value></data>
+  <data name="Nav.Memberships" xml:space="preserve"><value>Üyelikler</value></data>
+  <data name="Nav.Payments" xml:space="preserve"><value>Ödemeler</value></data>
+  <data name="Nav.Attendance" xml:space="preserve"><value>Giriş / Çıkış</value></data>
+  <data name="Nav.Analytics" xml:space="preserve"><value>AI Asistan</value></data>
+  <data name="Shell.DatabaseConnected" xml:space="preserve"><value>PostgreSQL bağlı</value></data>
+  <data name="Shell.DatabaseDisconnected" xml:space="preserve"><value>Veritabanı bağlantısı yok</value></data>
+  <data name="Shell.RouteInProgress" xml:space="preserve"><value>Bu ekran hazırlanıyor.</value></data>
+  <data name="Shell.PageSubtitle" xml:space="preserve"><value>İşlemlerinizi ve kayıtlarınızı yönetin.</value></data>
+  <data name="DevExpress.Grid.Empty" xml:space="preserve"><value>Gösterilecek kayıt yok.</value></data>
+  <data name="DevExpress.Grid.GroupPanel" xml:space="preserve"><value>Gruplamak için bir sütun başlığını buraya sürükleyin.</value></data>
+  <data name="DevExpress.Grid.ClearSorting" xml:space="preserve"><value>Sıralamayı temizle</value></data>
+  <data name="DevExpress.Grid.SortAscending" xml:space="preserve"><value>Artan sırala</value></data>
+  <data name="DevExpress.Grid.SortDescending" xml:space="preserve"><value>Azalan sırala</value></data>
+  <data name="DevExpress.Grid.Group" xml:space="preserve"><value>Bu sütuna göre grupla</value></data>
+  <data name="DevExpress.Grid.Ungroup" xml:space="preserve"><value>Gruplamayı kaldır</value></data>
+  <data name="DevExpress.Grid.HideColumn" xml:space="preserve"><value>Sütunu gizle</value></data>
+  <data name="DevExpress.Grid.ShowColumns" xml:space="preserve"><value>Sütun seçici</value></data>
+  <data name="DevExpress.Grid.ClearFilter" xml:space="preserve"><value>Filtreyi temizle</value></data>
+  <data name="Common.AddMember" xml:space="preserve"><value>Yeni üye</value></data>
+  <data name="Common.AddPlan" xml:space="preserve"><value>Yeni paket</value></data>
+  <data name="Common.Edit" xml:space="preserve"><value>Düzenle</value></data>
+  <data name="Common.Deactivate" xml:space="preserve"><value>Pasifleştir</value></data>
+  <data name="Common.Delete" xml:space="preserve"><value>Sil</value></data>
+  <data name="Common.Refresh" xml:space="preserve"><value>Yenile</value></data>
+  <data name="Common.Save" xml:space="preserve"><value>Kaydet</value></data>
+  <data name="Common.Cancel" xml:space="preserve"><value>İptal</value></data>
+  <data name="Common.Apply" xml:space="preserve"><value>Uygula</value></data>
+  <data name="Common.Search" xml:space="preserve"><value>Ara</value></data>
+  <data name="Common.Clear" xml:space="preserve"><value>Temizle</value></data>
+  <data name="Common.Confirm" xml:space="preserve"><value>Onay</value></data>
+  <data name="Common.FilterAll" xml:space="preserve"><value>Tümü</value></data>
+  <data name="Common.FilterActive" xml:space="preserve"><value>Aktif</value></data>
+  <data name="Common.FilterInactive" xml:space="preserve"><value>Pasif</value></data>
+  <data name="Common.Loading" xml:space="preserve"><value>Yükleniyor…</value></data>
+  <data name="Common.GenericDomainError" xml:space="preserve"><value>İşlem iş kuralları nedeniyle tamamlanamadı.</value></data>
+  <data name="Common.GenericError" xml:space="preserve"><value>İşlem tamamlanamadı. Bağlantıyı kontrol edip tekrar deneyin.</value></data>
+  <data name="Common.SearchMembers" xml:space="preserve"><value>Üye ara</value></data>
+  <data name="Common.MemberNumber" xml:space="preserve"><value>Üye No</value></data>
+  <data name="Common.Member" xml:space="preserve"><value>Üye</value></data>
+  <data name="Common.FullName" xml:space="preserve"><value>Ad Soyad</value></data>
+  <data name="Common.Phone" xml:space="preserve"><value>Telefon</value></data>
+  <data name="Common.Email" xml:space="preserve"><value>E-posta</value></data>
+  <data name="Common.Active" xml:space="preserve"><value>Aktif</value></data>
+  <data name="Common.Status" xml:space="preserve"><value>Durum</value></data>
+  <data name="Common.PlanNumber" xml:space="preserve"><value>Paket No</value></data>
+  <data name="Common.PlanName" xml:space="preserve"><value>Paket adı</value></data>
+  <data name="Common.DurationDays" xml:space="preserve"><value>Süre (gün)</value></data>
+  <data name="Common.Price" xml:space="preserve"><value>Fiyat (₺)</value></data>
+  <data name="Common.Yes" xml:space="preserve"><value>Evet</value></data>
+  <data name="Common.No" xml:space="preserve"><value>Hayır</value></data>
+  <data name="Member.EditTitle" xml:space="preserve"><value>Üye düzenle</value></data>
+  <data name="Member.PhoneLabel" xml:space="preserve"><value>Telefon</value></data>
+  <data name="Member.EmailLabel" xml:space="preserve"><value>E-posta</value></data>
+  <data name="Member.DeactivateConfirm" xml:space="preserve"><value>Üye geçmişi korunarak pasifleştirilsin mi?</value></data>
+  <data name="Member.DeleteConfirm" xml:space="preserve"><value>Bu üye silinsin mi? Geçmiş kaydı olan üyeler silinemez.</value></data>
+  <data name="Plan.EditTitle" xml:space="preserve"><value>Paket düzenle</value></data>
+  <data name="Plan.DeactivateConfirm" xml:space="preserve"><value>Paket geçmişi korunarak pasifleştirilsin mi?</value></data>
+  <data name="Plan.DeleteConfirm" xml:space="preserve"><value>Bu paket silinsin mi? Geçmiş üyeliği olan paketler silinemez.</value></data>
+  <data name="Membership.NewSale" xml:space="preserve"><value>Yeni satış</value></data>
+  <data name="Membership.Renew" xml:space="preserve"><value>Yenile</value></data>
+  <data name="Membership.CancelAction" xml:space="preserve"><value>İptal et</value></data>
+  <data name="Membership.FilterUpcoming" xml:space="preserve"><value>Gelecek</value></data>
+  <data name="Membership.FilterExpired" xml:space="preserve"><value>Süresi dolmuş</value></data>
+  <data name="Membership.FilterCancelled" xml:space="preserve"><value>İptal</value></data>
+  <data name="Membership.CancelConfirm" xml:space="preserve"><value>Başlamamış ve ödemesiz üyelik iptal edilsin mi?</value></data>
+  <data name="Membership.Number" xml:space="preserve"><value>Üyelik No</value></data>
+  <data name="Membership.Plan" xml:space="preserve"><value>Paket</value></data>
+  <data name="Membership.Start" xml:space="preserve"><value>Başlangıç</value></data>
+  <data name="Membership.LastValidDay" xml:space="preserve"><value>Son geçerli gün</value></data>
+  <data name="Membership.AgreedPrice" xml:space="preserve"><value>Anlaşılan fiyat (₺)</value></data>
+  <data name="Membership.Balance" xml:space="preserve"><value>Kalan (₺)</value></data>
+  <data name="Membership.SaleTitle" xml:space="preserve"><value>Üyelik satışı</value></data>
+  <data name="Membership.ChooseMember" xml:space="preserve"><value>Üye seçin</value></data>
+  <data name="Membership.ChoosePlan" xml:space="preserve"><value>Paket seçin</value></data>
+  <data name="Membership.SaveSale" xml:space="preserve"><value>Satışı kaydet</value></data>
+  <data name="Membership.SummaryHint" xml:space="preserve"><value>Son geçerli gün ve ücret seçilen pakete göre gösterilir.</value></data>
+  <data name="Membership.Summary" xml:space="preserve"><value>Süre: {0} gün   Son geçerli gün: {1:dd.MM.yyyy}   Fiyat: {2:n2} ₺</value></data>
+  <data name="Payment.Record" xml:space="preserve"><value>Ödeme kaydet</value></data>
+  <data name="Payment.ChooseMembership" xml:space="preserve"><value>Üyelik seçin</value></data>
+  <data name="Payment.Membership" xml:space="preserve"><value>Üyelik</value></data>
+  <data name="Payment.Cash" xml:space="preserve"><value>Nakit</value></data>
+  <data name="Payment.Card" xml:space="preserve"><value>Kart</value></data>
+  <data name="Payment.BankTransfer" xml:space="preserve"><value>Banka transferi</value></data>
+  <data name="Payment.AmountInvalid" xml:space="preserve"><value>Ödeme tutarı sıfırdan büyük ve kalan bakiyeden fazla olmamalıdır.</value></data>
+  <data name="Payment.ConfirmTitle" xml:space="preserve"><value>Ödeme onayı</value></data>
+  <data name="Payment.ConfirmRecord" xml:space="preserve"><value>{0:n2} ₺ tutarında {1} ödemesi kaydedilsin mi?</value></data>
+  <data name="Payment.SelectMembershipHint" xml:space="preserve"><value>Ödeme geçmişini görmek veya kayıt oluşturmak için üyelik seçin.</value></data>
+  <data name="Payment.BalanceSummary" xml:space="preserve"><value>Anlaşılan: {0:n2} ₺     Ödenen: {1:n2} ₺     Kalan: {2:n2} ₺</value></data>
+  <data name="Payment.Remaining" xml:space="preserve"><value>Kalan</value></data>
+  <data name="Payment.Number" xml:space="preserve"><value>Ödeme No</value></data>
+  <data name="Payment.Amount" xml:space="preserve"><value>Tutar (₺)</value></data>
+  <data name="Payment.Method" xml:space="preserve"><value>Yöntem</value></data>
+  <data name="Payment.PaidAt" xml:space="preserve"><value>Ödeme zamanı</value></data>
+  <data name="Payment.MethodMissing" xml:space="preserve"><value>Ödeme yöntemi seçilmedi.</value></data>
+  <data name="Payment.UnknownMethod" xml:space="preserve"><value>Bilinmiyor</value></data>
+  <data name="Attendance.CheckIn" xml:space="preserve"><value>Giriş yap</value></data>
+  <data name="Attendance.CheckOut" xml:space="preserve"><value>Çıkış yap</value></data>
+  <data name="Attendance.ChooseMember" xml:space="preserve"><value>Üye seçin</value></data>
+  <data name="Attendance.AllVisits" xml:space="preserve"><value>Tüm ziyaretler</value></data>
+  <data name="Attendance.OpenVisits" xml:space="preserve"><value>Açık ziyaretler</value></data>
+  <data name="Attendance.CompletedVisits" xml:space="preserve"><value>Tamamlananlar</value></data>
+  <data name="Attendance.Open" xml:space="preserve"><value>Açık</value></data>
+  <data name="Attendance.SelectMemberHint" xml:space="preserve"><value>Giriş ve ziyaret geçmişini görmek için üye seçin.</value></data>
+  <data name="Attendance.MemberSummary" xml:space="preserve"><value>Üye: {0}     Üyelik: {1}     Ziyaret: {2}</value></data>
+  <data name="Attendance.ActiveMember" xml:space="preserve"><value>Aktif</value></data>
+  <data name="Attendance.InactiveMember" xml:space="preserve"><value>Pasif</value></data>
+  <data name="Attendance.ValidMembership" xml:space="preserve"><value>Geçerli</value></data>
+  <data name="Attendance.InvalidMembership" xml:space="preserve"><value>Geçerli değil</value></data>
+  <data name="Attendance.NoVisit" xml:space="preserve"><value>Yok</value></data>
+  <data name="Attendance.OpenVisitAt" xml:space="preserve"><value>Açık · {0:g}</value></data>
+  <data name="Attendance.Number" xml:space="preserve"><value>Ziyaret No</value></data>
+  <data name="Attendance.CheckInAt" xml:space="preserve"><value>Giriş zamanı</value></data>
+  <data name="Attendance.CheckOutAt" xml:space="preserve"><value>Çıkış zamanı</value></data>
+  <data name="Error.MemberFullNameInvalid" xml:space="preserve"><value>Üye adı 1–120 karakter olmalıdır.</value></data>
+  <data name="Error.MemberPhoneInvalid" xml:space="preserve"><value>Telefon numarası geçerli değil.</value></data>
+  <data name="Error.MemberEmailInvalid" xml:space="preserve"><value>E-posta adresi geçerli değil.</value></data>
+  <data name="Error.MemberNotFound" xml:space="preserve"><value>Üye kaydı bulunamadı.</value></data>
+  <data name="Error.MemberHasHistory" xml:space="preserve"><value>Geçmiş kaydı bulunan üye silinemez. Üyeyi pasifleştirebilirsiniz.</value></data>
+  <data name="Error.MemberOpenVisit" xml:space="preserve"><value>Üyenin açık ziyareti var. Önce çıkış işlemini yapın.</value></data>
+  <data name="Error.PlanNameInvalid" xml:space="preserve"><value>Paket adı 1–80 karakter olmalıdır.</value></data>
+  <data name="Error.PlanNameDuplicate" xml:space="preserve"><value>Bu paket adı zaten kullanılıyor.</value></data>
+  <data name="Error.PlanNotFound" xml:space="preserve"><value>Paket kaydı bulunamadı.</value></data>
+  <data name="Error.PlanHasHistory" xml:space="preserve"><value>Geçmiş üyeliği bulunan paket silinemez. Paketi pasifleştirebilirsiniz.</value></data>
+  <data name="Error.PlanDurationInvalid" xml:space="preserve"><value>Paket süresi 1–3650 gün arasında olmalıdır.</value></data>
+  <data name="Error.PlanPriceInvalid" xml:space="preserve"><value>Paket fiyatı geçerli, sıfır veya pozitif bir tutar olmalıdır.</value></data>
+  <data name="Error.MembershipReferenceInvalid" xml:space="preserve"><value>Üye ve paket seçilmelidir.</value></data>
+  <data name="Error.MembershipMemberInactive" xml:space="preserve"><value>Pasif üyeye yeni üyelik satılamaz.</value></data>
+  <data name="Error.MembershipPlanInactive" xml:space="preserve"><value>Pasif paketle üyelik satılamaz.</value></data>
+  <data name="Error.MembershipStartInPast" xml:space="preserve"><value>Üyelik başlangıcı bugünden önce olamaz.</value></data>
+  <data name="Error.MembershipOverlap" xml:space="preserve"><value>Bu tarih aralığında üyeye ait başka bir üyelik var.</value></data>
+  <data name="Error.MembershipNotFound" xml:space="preserve"><value>Üyelik kaydı bulunamadı.</value></data>
+  <data name="Error.MembershipAlreadyCancelled" xml:space="preserve"><value>Üyelik zaten iptal edilmiş.</value></data>
+  <data name="Error.MembershipAlreadyStarted" xml:space="preserve"><value>Başlamış üyelik iptal edilemez.</value></data>
+  <data name="Error.MembershipHasPayments" xml:space="preserve"><value>Ödeme kaydı bulunan üyelik iptal edilemez.</value></data>
+  <data name="Error.MembershipHasVisits" xml:space="preserve"><value>Ziyaret kaydı bulunan üyelik iptal edilemez.</value></data>
+  <data name="Error.MembershipPlanNameInvalid" xml:space="preserve"><value>Paket adı üyelik kaydı için geçerli değil.</value></data>
+  <data name="Error.MembershipDurationInvalid" xml:space="preserve"><value>Paket süresi geçerli değil.</value></data>
+  <data name="Error.MembershipPriceInvalid" xml:space="preserve"><value>Üyelik fiyatı geçerli değil.</value></data>
+  <data name="Error.MembershipEndDateInvalid" xml:space="preserve"><value>Üyelik bitiş tarihi hesaplanamadı.</value></data>
+  <data name="Error.PaymentMembershipNotFound" xml:space="preserve"><value>Üyelik kaydı bulunamadı.</value></data>
+  <data name="Error.PaymentMembershipCancelled" xml:space="preserve"><value>İptal edilmiş üyeliğe ödeme kaydedilemez.</value></data>
+  <data name="Error.PaymentAmountInvalid" xml:space="preserve"><value>Ödeme tutarı sıfırdan büyük ve en fazla iki ondalık basamaklı olmalıdır.</value></data>
+  <data name="Error.PaymentMethodInvalid" xml:space="preserve"><value>Desteklenmeyen ödeme yöntemi.</value></data>
+  <data name="Error.PaymentExceedsBalance" xml:space="preserve"><value>Ödeme tutarı kalan bakiyeden fazla olamaz.</value></data>
+  <data name="Error.AttendanceMemberInactive" xml:space="preserve"><value>Pasif üye için giriş kaydı oluşturulamaz.</value></data>
+  <data name="Error.AttendanceMembershipRequired" xml:space="preserve"><value>Bugün geçerli üyeliği bulunan üye giriş yapabilir.</value></data>
+  <data name="Error.AttendanceOpenVisit" xml:space="preserve"><value>Üyenin zaten açık bir ziyareti var.</value></data>
+  <data name="Error.AttendanceNoOpenVisit" xml:space="preserve"><value>Kapatılacak açık ziyaret bulunamadı.</value></data>
+  <data name="Error.CheckOutBeforeCheckIn" xml:space="preserve"><value>Çıkış zamanı giriş zamanından önce olamaz.</value></data>
+  <data name="Program.MissingConnection" xml:space="preserve"><value>ConnectionStrings__GymCore ortam değişkeni ayarlı değil.</value></data>
+  <data name="Program.InvalidDatabase" xml:space="preserve"><value>Uygulama yalnızca gymcore veritabanına bağlanabilir.</value></data>
+  <data name="Program.InvalidConnection" xml:space="preserve"><value>Veritabanı bağlantı ayarı geçersiz. Bağlantı değerlerini kontrol edin.</value></data>
+  <data name="Program.ConfigTitle" xml:space="preserve"><value>GymCore AI yapılandırması</value></data>
+  <data name="Grid.EmptyData" xml:space="preserve"><value>Gösterilecek kayıt yok.</value></data>
+  <data name="Grid.GroupPanel" xml:space="preserve"><value>Gruplamak için sütun başlığını buraya sürükleyin.</value></data>
+  <data name="Grid.Find" xml:space="preserve"><value>Ara</value></data>
+  <data name="Grid.Clear" xml:space="preserve"><value>Temizle</value></data>
+  <data name="Grid.Filter" xml:space="preserve"><value>Filtrele</value></data>
+  <data name="Grid.FilterContains" xml:space="preserve"><value>İçerir</value></data>
+  <data name="Grid.FilterEquals" xml:space="preserve"><value>Eşittir</value></data>
+  <data name="Grid.FilterStartsWith" xml:space="preserve"><value>Şununla başlar</value></data>
+  <data name="Grid.FilterBlanks" xml:space="preserve"><value>Boş</value></data>
+  <data name="Grid.FilterNonBlanks" xml:space="preserve"><value>Boş değil</value></data>
+</root>
