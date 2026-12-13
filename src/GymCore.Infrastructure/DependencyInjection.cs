@@ -29,6 +29,7 @@ public static class DependencyInjection
         services.TryAddScoped<IMembershipRepository, EfMembershipRepository>();
         services.TryAddScoped<IPaymentRepository, EfPaymentRepository>();
         services.TryAddScoped<IAttendanceRepository, EfAttendanceRepository>();
+        services.TryAddScoped<IStatisticsQuery, EfStatisticsQuery>();
         return services;
     }
 }

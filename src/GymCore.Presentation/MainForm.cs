@@ -2,6 +2,7 @@ using DevExpress.XtraBars.Navigation;
 using DevExpress.XtraEditors;
 using GymCore.Presentation.Common;
 using GymCore.Presentation.Modules.Attendance;
+using GymCore.Presentation.Modules.Dashboard;
 using GymCore.Presentation.Modules.Members;
 using GymCore.Presentation.Modules.Memberships;
 using GymCore.Presentation.Modules.Payments;
@@ -199,10 +200,13 @@ public sealed class MainForm : XtraForm
             .FirstOrDefault(item => item.Tag as string == route);
         if (selected is not null)
             _navigation.SelectedElement = selected;
+        if (page is INavigationAware refreshable)
+            _ = refreshable.OnNavigatedToAsync(CancellationToken.None);
     }
 
     private Control CreatePage(string route) => route switch
     {
+        "Dashboard" => new DashboardView(_scopeFactory),
         "Members" => new MemberView(_scopeFactory),
         "Plans" => new PlanView(_scopeFactory),
         "Memberships" => new MembershipView(_scopeFactory),

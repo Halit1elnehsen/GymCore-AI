@@ -1,0 +1,75 @@
+using GymCore.Application.Abstractions;
+using GymCore.Application.Analytics;
+using GymCore.Application.Dashboard;
+using GymCore.Application.Memberships;
+
+namespace GymCore.UnitTests;
+
+public sealed class DashboardTests
+{
+    private static readonly DateOnly Today = new(2026, 12, 11);
+
+    [Fact]
+    public async Task DashboardUsesSalonLocalTodayFromClock()
+    {
+        var query = new RecordingStatisticsQuery();
+        var service = new DashboardService(query, new FixedClock(Today));
+
+        await service.GetAsync(CancellationToken.None);
+
+        Assert.Equal(Today, query.DashboardToday);
+    }
+
+    [Theory]
+    [InlineData(-1)]
+    [InlineData(365)]
+    public async Task AnalysisRejectsReverseOrLongerThan365DayRanges(int dayOffset)
+    {
+        var query = new RecordingStatisticsQuery();
+        var service = new BusinessAnalysisService(query, new FixedClock(Today));
+
+        await Assert.ThrowsAsync<ArgumentOutOfRangeException>(() =>
+            service.GetMetricsAsync(Today, Today.AddDays(dayOffset), CancellationToken.None));
+        Assert.False(query.MetricsCalled);
+    }
+
+    [Fact]
+    public async Task AnalysisAcceptsOneTo365InclusiveDaysAndUsesClockToday()
+    {
+        var query = new RecordingStatisticsQuery();
+        var service = new BusinessAnalysisService(query, new FixedClock(Today));
+
+        var metrics = await service.GetMetricsAsync(Today.AddDays(-364), Today, CancellationToken.None);
+
+        Assert.True(query.MetricsCalled);
+        Assert.Equal(Today, metrics.Today);
+        Assert.Equal(Today.AddDays(-364), metrics.From);
+        Assert.Equal(Today, metrics.ToInclusive);
+    }
+
+    private sealed class FixedClock(DateOnly today) : IClock
+    {
+        public DateTimeOffset UtcNow => new(2026, 12, 11, 12, 0, 0, TimeSpan.Zero);
+        public DateOnly Today { get; } = today;
+    }
+
+    private sealed class RecordingStatisticsQuery : IStatisticsQuery
+    {
+        public DateOnly? DashboardToday { get; private set; }
+        public bool MetricsCalled { get; private set; }
+
+        public Task<DashboardDto> GetDashboardAsync(DateOnly today, CancellationToken ct)
+        {
+            DashboardToday = today;
+            return Task.FromResult(new DashboardDto(0, 0, 0m, 0,
+                Array.Empty<MonthlyCollectionDto>(), Array.Empty<StatusCountDto>(),
+                Array.Empty<MembershipDto>(), Array.Empty<MembershipDto>()));
+        }
+
+        public Task<AnalysisMetrics> GetMetricsAsync(DateOnly today, DateOnly from, DateOnly toInclusive, CancellationToken ct)
+        {
+            MetricsCalled = true;
+            return Task.FromResult(new AnalysisMetrics(from, toInclusive, today, 0, 0, 0m, 0, 0, 0m));
+        }
+    }
+}

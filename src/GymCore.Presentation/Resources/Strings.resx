@@ -41,6 +41,19 @@
   <data name="Common.Apply" xml:space="preserve"><value>Uygula</value></data>
   <data name="Common.Search" xml:space="preserve"><value>Ara</value></data>
   <data name="Common.Clear" xml:space="preserve"><value>Temizle</value></data>
+  <data name="Dashboard.Kpi1" xml:space="preserve"><value>AKTİF ÜYE</value></data>
+  <data name="Dashboard.Kpi2" xml:space="preserve"><value>7 GÜNDE BİTECEK</value></data>
+  <data name="Dashboard.Kpi3" xml:space="preserve"><value>BU AY TAHSİLAT</value></data>
+  <data name="Dashboard.Kpi4" xml:space="preserve"><value>BUGÜNKÜ GİRİŞ</value></data>
+  <data name="Dashboard.RevenueTitle" xml:space="preserve"><value>6 Aylık Tahsilat</value></data>
+  <data name="Dashboard.StatusTitle" xml:space="preserve"><value>Üyelik Durumları</value></data>
+  <data name="Dashboard.ExpiringTitle" xml:space="preserve"><value>Yenilenecek üyelikler</value></data>
+  <data name="Dashboard.RecentTitle" xml:space="preserve"><value>Son üyelikler</value></data>
+  <data name="Dashboard.Updated" xml:space="preserve"><value>Güncellendi: {0:HH:mm}</value></data>
+  <data name="Dashboard.Status.Cancelled" xml:space="preserve"><value>İptal</value></data>
+  <data name="Dashboard.Status.Upcoming" xml:space="preserve"><value>Gelecek</value></data>
+  <data name="Dashboard.Status.Active" xml:space="preserve"><value>Aktif</value></data>
+  <data name="Dashboard.Status.Expired" xml:space="preserve"><value>Süresi dolmuş</value></data>
   <data name="Common.Confirm" xml:space="preserve"><value>Onay</value></data>
   <data name="Common.FilterAll" xml:space="preserve"><value>Tümü</value></data>
   <data name="Common.FilterActive" xml:space="preserve"><value>Aktif</value></data>
