@@ -1,0 +1,59 @@
+# T04 Sistem Testi ve Kod İnceleme Sonuçları
+
+Tarih: 13.12.2026
+İncelenen repository: https://github.com/Halit1elnehsen/GymCore-AI
+T04 başlangıç commit'i: a927f298803b39511305fb761a50bc5f2234f93f
+
+## Derleme ve testler
+
+| Komut | Sonuç |
+| --- | --- |
+| dotnet restore GymCore.sln | PASS. Projeler günceldi. |
+| dotnet build GymCore.sln -c Release --no-restore | PASS. 0 hata. DX1000 nedeniyle 1 uyarı. |
+| dotnet test tests/GymCore.UnitTests -c Release --no-restore | PASS. 54 geçti, 0 başarısız, 0 atlandı. |
+| dotnet test tests/GymCore.IntegrationTests -c Release --no-restore | PASS. 48 geçti, 0 başarısız, 0 atlandı. |
+
+Toplam 102 test geçti. Testler yalnız gymcore_test veritabanını kullanır. Fixture test veritabanı adı dışında hedefleri reddeder ve migration uygular. Demo seed testleri kendi benzersiz şemasını oluşturup yalnız bu şemayı temizler. Üretim gymcore veritabanı T04 testlerinde kullanılmadı.
+
+## GitHub temiz klon
+
+Public repository, T04-Review/clean-clone altına klonlandı ve başlangıç commit'i doğrulandı. Bu klondan aşağıdaki komutlar çalıştırıldı:
+
+    dotnet test tests/GymCore.UnitTests -c Release
+    dotnet test tests/GymCore.IntegrationTests -c Release
+
+Sonuç yine 54/54 birim ve 48/48 entegrasyon testi PASS oldu. Test fixture'ı geçerli kullanıcı kapsamındaki ConnectionStrings__GymCoreTest değişkenini okudu. Parola veya bağlantı dizesi test çıktısına yazdırılmadı.
+
+Bu temiz klon doğrulaması ayrı bir PostgreSQL veritabanı kurmadı. Testler var olan korumalı gymcore_test veritabanında yürüdü ve DemoSeedTests kendi geçici şemasında migration/seed/tekrar çalıştırma korumasını doğruladı.
+
+## Güvenlik ve mimari incelemesi
+
+- dotnet list GymCore.sln package --vulnerable --include-transitive komutu geçerli NuGet kaynaklarını denetledi; bilinen güvenlik açığı olan paket bulunmadı.
+- Mevcut GEMINI_API_KEY ve ConnectionStrings__GymCore / ConnectionStrings__GymCoreTest değerlerinin tam eşleşmesi tracked dosyalarda ve tüm Git geçmişinde aranıp bulunmadı. Genel Gemini anahtarı biçimi taraması da eşleşme vermedi. Sırlar rapora yazılmadı.
+- Domain ve WinForms sunum katmanında GymCoreDbContext, EF sorgusu veya doğrudan SQL erişimi bulunmadı. Program.cs içindeki Npgsql kullanımı bağlantı dizesini doğrular.
+- Dependency injection kayıtları, Domain/Application/Infrastructure bağımlılık yönü, parametreli veri erişimi, row lock kullanımı, Foreign Key RESTRICT kuralları ve demo seed koruması incelendi.
+- İstatistik sorguları projeksiyon kullanır ve yaklaşan/son üyelik listelerini 10 kayıtla sınırlar. İlgili membership/payment/check-in indeksleri migration ve entity configuration içinde bulunur. Gerçekçi büyük veri yüküyle performans benchmark'ı çalıştırılmadı.
+- Kod incelemesi tek uygulayıcı Codex tarafından yapıldı; bağımsız ikinci reviewer yoktur.
+
+## Ek biçim denetimi
+
+dotnet format GymCore.sln --verify-no-changes --no-restore başarısız çıktı. Kök .editorconfig CRLF isterken tracked 82 C# dosyasının 76'sı LF veya karışık satır sonu kullanıyor. Tarama 6.124 satır sonu, dört kaynak dosyasındaki 16 boşluk ve iki migration kodlaması bildirimi verdi. Kontrol kaynak kodunu değiştirmedi. Geniş ve işlevle ilgisiz otomatik biçim değişikliği uygulanmadı; bulgu release notuna eklendi.
+
+## Temiz kurulum ve uçtan uca UI
+
+T03 sırasında gerçek DevExpress WinForms uygulamasıyla üye/paket, satış, kısmi ödeme, borçlu üyede giriş/çıkış, dashboard, yeniden başlatma kalıcılığı ve gerçek Gemini analizi doğrulanmıştı. Ekran görüntüleri ve adımlar docs/verification/DEMO.md içindedir.
+
+T04 clean-clone yolundan uygulama GUI'si başlatılmadı ve yeni boş bağımsız demo veritabanı oluşturulmadı. DevExpress DX1000 uyarısı ve resmî trial lisans koşulu, yeni uygulama oluşturma/dağıtma ve tam UI release testini bloke etti. Bu kriter PASS olarak raporlanmaz. Uygun lisans doğrulanınca GUI clean-install senaryosu tekrar çalıştırılmalıdır.
+
+## DevExpress DX1000 ve release kararı
+
+Derleme tamamlandı fakat DX1000 uyarısı devam etti. DevExpress dokümantasyonu uyarıyı evaluation/trial paketleriyle ilişkilendirir ve yeniden dağıtımı yasaklar. Universal EULA §1.4, değerlendirme kullanımının uygulama/proje oluşturmak için kullanılamayacağını belirtir. Öğretim elemanının föyündeki trial önerisi vendor koşulunun yerine geçmez.
+
+v1.0.0 tag'i veya GitHub Release oluşturulmadı. Lisans hakkı doğrulaması, DevExpress UI temiz kurulum testi ve T04 format uyarısının değerlendirilmesi açık kapılardır. Kaynak repo ve test kanıtı release candidate durumundadır.
+
+## Kaynaklar
+
+- [DevExpress .NET DX1000](https://docs.devexpress.com/GeneralInformation/405494/trial-register/set-up-your-dev-express-license-key)
+- [DevExpress Universal EULA §1.4](https://www.devexpress.com/support/eulas/universal.xml)
+- docs/verification/DEMO.md, T03 uygulama içi demo ve gerçek ekran görüntüleri
+- docs/superpowers/plans/2026-12-11-gymcore-ai-master-plan.md, T04 kabul kapısı
