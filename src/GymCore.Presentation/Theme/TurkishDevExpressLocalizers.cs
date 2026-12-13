@@ -30,10 +30,10 @@ internal sealed class TurkishEditorsLocalizer : Localizer
 
     public override string GetLocalizedString(StringId id) => id.ToString() switch
     {
-        "OK" => UiText.Get("Common.Confirm"),
-        "Cancel" => UiText.Get("Common.Cancel"),
-        "Yes" => UiText.Get("Common.Yes"),
-        "No" => UiText.Get("Common.No"),
+        "OK" or nameof(StringId.XtraMessageBoxOkButtonText) => UiText.Get("Common.Confirm"),
+        "Cancel" or nameof(StringId.XtraMessageBoxCancelButtonText) => UiText.Get("Common.Cancel"),
+        "Yes" or nameof(StringId.XtraMessageBoxYesButtonText) => UiText.Get("Common.Yes"),
+        "No" or nameof(StringId.XtraMessageBoxNoButtonText) => UiText.Get("Common.No"),
         "Apply" => UiText.Get("Common.Apply"),
         "Search" => UiText.Get("Common.Search"),
         "Clear" => UiText.Get("Common.Clear"),

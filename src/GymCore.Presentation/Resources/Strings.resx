@@ -5,7 +5,7 @@
   <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
   <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
   <data name="App.Name" xml:space="preserve"><value>GymCore AI</value></data>
-  <data name="App.Tagline" xml:space="preserve"><value>Spor salonunuz, tek ekranda.</value></data>
+  <data name="App.Tagline" xml:space="preserve"><value>Salon yönetimi</value></data>
   <data name="Shell.Overview" xml:space="preserve"><value>GENEL BAKIŞ</value></data>
   <data name="Shell.Management" xml:space="preserve"><value>YÖNETİM</value></data>
   <data name="Shell.Analysis" xml:space="preserve"><value>ANALİZ</value></data>
@@ -84,7 +84,7 @@
   <data name="Plan.DeactivateConfirm" xml:space="preserve"><value>Paket geçmişi korunarak pasifleştirilsin mi?</value></data>
   <data name="Plan.DeleteConfirm" xml:space="preserve"><value>Bu paket silinsin mi? Geçmiş üyeliği olan paketler silinemez.</value></data>
   <data name="Membership.NewSale" xml:space="preserve"><value>Yeni satış</value></data>
-  <data name="Membership.Renew" xml:space="preserve"><value>Yenile</value></data>
+  <data name="Membership.Renew" xml:space="preserve"><value>Üyeliği yenile</value></data>
   <data name="Membership.CancelAction" xml:space="preserve"><value>İptal et</value></data>
   <data name="Membership.FilterUpcoming" xml:space="preserve"><value>Gelecek</value></data>
   <data name="Membership.FilterExpired" xml:space="preserve"><value>Süresi dolmuş</value></data>
@@ -188,4 +188,29 @@
   <data name="Grid.FilterStartsWith" xml:space="preserve"><value>Şununla başlar</value></data>
   <data name="Grid.FilterBlanks" xml:space="preserve"><value>Boş</value></data>
   <data name="Grid.FilterNonBlanks" xml:space="preserve"><value>Boş değil</value></data>
+  <data name="Common.RefreshList" xml:space="preserve"><value>Listeyi yenile</value></data>
+  <data name="Dashboard.LastDay" xml:space="preserve"><value>Son gün</value></data>
+  <data name="Program.SeedFlags" xml:space="preserve"><value>Örnek veri için --seed-demo ve --confirm-demo-only-data birlikte gereklidir.</value></data>
+  <data name="Program.SeedSuccess" xml:space="preserve"><value>Örnek senaryo eklendi. {0} üye, {1} paket, {2} üyelik, {3} ödeme, {4} ziyaret.</value></data>
+  <data name="Program.SeedRejected" xml:space="preserve"><value>Örnek veri eklenemedi. Yalnızca boş bir GymCore veritabanı kullanılabilir. Mevcut veriler korunur.</value></data>
+  <data name="Program.StartupError" xml:space="preserve"><value>Uygulama başlatılamadı. Yerel yapılandırmayı ve veritabanı bağlantısını kontrol edin.</value></data>
+  <data name="Analytics.From" xml:space="preserve"><value>Başlangıç</value></data>
+  <data name="Analytics.To" xml:space="preserve"><value>Bitiş</value></data>
+  <data name="Analytics.Analyze" xml:space="preserve"><value>İşletme analizini çalıştır</value></data>
+  <data name="Analytics.Today" xml:space="preserve"><value>Bugün    •    Aktif üye  {0:N0}    •    7 günde bitecek  {1:N0}    •    Açık bakiye  {2:N2} ₺</value></data>
+  <data name="Analytics.Period" xml:space="preserve"><value>Dönem    •    Yeni üyelik  {0:N0}    •    Ziyaret  {1:N0}    •    Tahsilat  {2:N2} ₺</value></data>
+  <data name="Analytics.Ready" xml:space="preserve"><value>Yalnızca aşağıdaki toplu ölçümler Gemini’ye gönderilir.</value></data>
+  <data name="Analytics.Changed" xml:space="preserve"><value>Seçili dönem için ölçümleri ve analizi yenileyin.</value></data>
+  <data name="Analytics.Pending" xml:space="preserve"><value>Gemini işletme verilerini analiz ediyor…</value></data>
+  <data name="Analytics.Success" xml:space="preserve"><value>Gemini analizi tamamlandı.</value></data>
+  <data name="Analytics.Cancelled" xml:space="preserve"><value>Analiz iptal edildi.</value></data>
+  <data name="Analytics.Date" xml:space="preserve"><value>Geçerli başlangıç ve bitiş tarihleri seçin.</value></data>
+  <data name="Analytics.Range" xml:space="preserve"><value>Tarih aralığı 1 ile 365 gün arasında olmalıdır.</value></data>
+  <data name="Analytics.Timeout" xml:space="preserve"><value>Gemini 30 saniye içinde yanıt vermedi. Bağlantıyı kontrol edip yeniden deneyin.</value></data>
+  <data name="Analytics.Error" xml:space="preserve"><value>Analiz tamamlanamadı. Bağlantıyı veya API yapılandırmasını kontrol edin.</value></data>
+  <data name="Analytics.Empty" xml:space="preserve"><value>Seçilen dönemde analiz edilecek veri yok.</value></data>
+  <data name="Analytics.Result" xml:space="preserve"><value>ÖZET&#13;&#10;{0}&#13;&#10;&#13;&#10;BULGULAR&#13;&#10;{1}&#13;&#10;&#13;&#10;ÖNERİLER&#13;&#10;{2}&#13;&#10;&#13;&#10;SINIRLILIKLAR&#13;&#10;{3}</value></data>
+  <data name="Analytics.Busy" xml:space="preserve"><value>Gemini geçici olarak yanıt veremiyor. Biraz sonra tekrar deneyin.</value></data>
+  <data name="Analytics.Limit" xml:space="preserve"><value>Gemini istek sınırına ulaşıldı. Daha sonra tekrar deneyin.</value></data>
+  <data name="Analytics.Auth" xml:space="preserve"><value>Gemini erişimi reddedildi. Yerel API anahtarı ayarını kontrol edin.</value></data>
 </root>

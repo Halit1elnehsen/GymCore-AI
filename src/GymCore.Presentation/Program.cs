@@ -24,7 +24,7 @@ internal static class Program
         var seedConfirmed = args.Contains("--confirm-demo-only-data", StringComparer.Ordinal);
         if (seedConfirmed && !seedRequested || seedRequested && !seedConfirmed)
         {
-            XtraMessageBox.Show("Örnek veri için --seed-demo ve --confirm-demo-only-data birlikte gereklidir.", "GymCore AI yapılandırması", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+            XtraMessageBox.Show(UiText.Get("Program.SeedFlags"), UiText.Get("Program.ConfigTitle"), MessageBoxButtons.OK, MessageBoxIcon.Warning);
             return 2;
         }
         var culture = CultureInfo.GetCultureInfo("tr-TR");
@@ -74,7 +74,8 @@ internal static class Program
                 using var scope = provider.CreateScope();
                 var result = scope.ServiceProvider.GetRequiredService<DemoSeeder>()
                     .SeedAsync(connection.Database ?? string.Empty, seedConfirmed, CancellationToken.None).GetAwaiter().GetResult();
-                XtraMessageBox.Show($"Örnek senaryo eklendi: {result.Members} üye, {result.Plans} paket, {result.Memberships} üyelik, {result.Payments} ödeme, {result.Visits} ziyaret.", "GymCore AI", MessageBoxButtons.OK, MessageBoxIcon.Information);
+                XtraMessageBox.Show(UiText.Format("Program.SeedSuccess", result.Members, result.Plans, result.Memberships,
+                    result.Payments, result.Visits), UiText.Get("App.Name"), MessageBoxButtons.OK, MessageBoxIcon.Information);
                 return 0;
             }
             System.Windows.Forms.Application.Run(new MainForm(provider.GetRequiredService<IServiceScopeFactory>()));
@@ -89,9 +90,10 @@ internal static class Program
                 MessageBoxIcon.Error);
             return 2;
         }
-        catch (InvalidOperationException exception)
+        catch (Exception)
         {
-            XtraMessageBox.Show(exception.Message, "GymCore AI — örnek veri", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+            XtraMessageBox.Show(UiText.Get(seedRequested ? "Program.SeedRejected" : "Program.StartupError"),
+                UiText.Get("Program.ConfigTitle"), MessageBoxButtons.OK, MessageBoxIcon.Warning);
             return 3;
         }
     }

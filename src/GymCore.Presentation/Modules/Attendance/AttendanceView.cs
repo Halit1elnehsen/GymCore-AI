@@ -10,13 +10,13 @@ using Microsoft.Extensions.DependencyInjection;
 
 namespace GymCore.Presentation.Modules.Attendance;
 
-public sealed class AttendanceView : XtraUserControl
+public sealed class AttendanceView : XtraUserControl, INavigationAware
 {
     private readonly IServiceScopeFactory _scopeFactory;
     private readonly CancellationTokenSource _lifetime = new();
     private readonly LookUpEdit _member = new();
     private readonly ComboBoxEdit _status = new();
-    private readonly LabelControl _summary = new() { Dock = DockStyle.Top, Height = 38, Padding = new Padding(8, 8, 0, 0) };
+    private readonly LabelControl _summary = new() { Dock = DockStyle.Top, AutoSizeMode = LabelAutoSizeMode.None, Height = 42, Padding = new Padding(8, 0, 8, 4) };
     private readonly GridControl _grid = new();
     private readonly GridView _gridView = new();
     private readonly SimpleButton _checkIn = new() { Text = UiText.Get("Attendance.CheckIn"), Width = 100, Height = 30 };
@@ -34,7 +34,6 @@ public sealed class AttendanceView : XtraUserControl
         _scopeFactory = scopeFactory;
         Disposed += (_, _) => _lifetime.Cancel();
         BuildLayout();
-        Load += async (_, _) => await LoadAsync(null);
         _member.EditValueChanged += async (_, _) => await LoadSelectedAsync();
         _status.SelectedIndexChanged += (_, _) => ApplyFilter();
         _checkIn.Click += async (_, _) => await CheckInAsync();
@@ -42,31 +41,30 @@ public sealed class AttendanceView : XtraUserControl
         _refresh.Click += async (_, _) => await LoadAsync(SelectedMember()?.Id);
     }
 
+    public Task OnNavigatedToAsync(CancellationToken ct) =>
+        _busy || IsDisposed ? Task.CompletedTask : LoadAsync(SelectedMember()?.Id, ct);
+
     private void BuildLayout()
     {
         Dock = DockStyle.Fill;
-        var toolbar = new FlowLayoutPanel
-        {
-            Dock = DockStyle.Top,
-            Height = 60,
-            Padding = new Padding(16, 14, 12, 8),
-            WrapContents = false,
-            BackColor = ThemeManager.Canvas
-        };
+        var toolbar = new FlowLayoutPanel { Dock = DockStyle.Top, BackColor = ThemeManager.Canvas };
+        _grid.AccessibleName = UiText.Get("Nav.Attendance");
+        _status.AccessibleName = UiText.Get("Common.Status");
+        _member.AccessibleName = UiText.Get("Common.Member");
 
-        _member.Width = 300;
+        _member.Width = 260;
         _member.Properties.NullText = UiText.Get("Attendance.ChooseMember");
         _member.Properties.ShowHeader = false;
         _member.Properties.SearchMode = DevExpress.XtraEditors.Controls.SearchMode.AutoSearch;
         _member.Properties.Columns.Add(new DevExpress.XtraEditors.Controls.LookUpColumnInfo(nameof(MemberDto.FullName), UiText.Get("Common.Member")));
-        _status.Width = 135;
+        _status.Width = 150;
         _status.Properties.Items.AddRange(new object[] { UiText.Get("Attendance.AllVisits"), UiText.Get("Attendance.OpenVisits"), UiText.Get("Attendance.CompletedVisits") });
         _status.SelectedIndex = 0;
         toolbar.Controls.AddRange(new Control[] { _member, _checkIn, _checkOut, _refresh, _status });
 
         _grid.MainView = _gridView;
         _grid.Dock = DockStyle.Fill;
-        _gridView.OptionsBehavior.Editable = false;
+        ThemeManager.ApplyToolbar(toolbar, _grid);
         ThemeManager.ApplyGrid(_gridView);
         ThemeManager.ApplyPrimaryButton(_checkIn);
         _gridView.CustomColumnDisplayText += (_, e) =>
@@ -81,16 +79,18 @@ public sealed class AttendanceView : XtraUserControl
         UpdateCommands();
     }
 
-    private async Task LoadAsync(long? selectedMemberId)
+    private async Task LoadAsync(long? selectedMemberId, CancellationToken ct = default)
     {
-        if (_loading) return;
+        if (_loading || IsDisposed || ct.IsCancellationRequested) return;
+        using var linked = CancellationTokenSource.CreateLinkedTokenSource(ct, _lifetime.Token);
         _loading = true;
         UpdateCommands();
         try
         {
             await using var scope = _scopeFactory.CreateAsyncScope();
             _members = (await scope.ServiceProvider.GetRequiredService<MemberService>()
-                .ListAsync(null, _lifetime.Token)).ToArray();
+                .ListAsync(null, linked.Token)).ToArray();
+            linked.Token.ThrowIfCancellationRequested();
             _member.Properties.DataSource = _members;
             _member.Properties.ValueMember = nameof(MemberDto.Id);
             _member.Properties.DisplayMember = nameof(MemberDto.FullName);
@@ -108,7 +108,7 @@ public sealed class AttendanceView : XtraUserControl
             }
             else
             {
-                await LoadSelectedCoreAsync(selected);
+                await LoadSelectedCoreAsync(selected, linked.Token);
             }
         }
         catch (Exception exception)
@@ -118,7 +118,7 @@ public sealed class AttendanceView : XtraUserControl
         finally
         {
             _loading = false;
-            UpdateCommands();
+            if (!IsDisposed) UpdateCommands();
         }
     }
 
@@ -141,8 +141,7 @@ public sealed class AttendanceView : XtraUserControl
         UpdateCommands();
         try
         {
-            await using var scope = _scopeFactory.CreateAsyncScope();
-            await LoadSelectedCoreAsync(member);
+            await LoadSelectedCoreAsync(member, _lifetime.Token);
         }
         catch (Exception exception)
         {
@@ -155,20 +154,22 @@ public sealed class AttendanceView : XtraUserControl
         }
     }
 
-    private async Task LoadSelectedCoreAsync(MemberDto member)
+    private async Task LoadSelectedCoreAsync(MemberDto member, CancellationToken ct)
     {
         await using var scope = _scopeFactory.CreateAsyncScope();
         var attendance = scope.ServiceProvider.GetRequiredService<AttendanceService>();
         var memberships = scope.ServiceProvider.GetRequiredService<MembershipService>();
-        _visits = (await attendance.ListAsync(member.Id, _lifetime.Token)).ToArray();
-        var valid = (await memberships.ListAsync(member.Id, _lifetime.Token))
+        var visits = await attendance.ListAsync(member.Id, ct);
+        var valid = (await memberships.ListAsync(member.Id, ct))
             .Any(item => item.Status == "Active");
+        ct.ThrowIfCancellationRequested();
+        _visits = visits.ToArray();
         var open = _visits.FirstOrDefault(item => item.CheckOutAt is null);
         _hasOpenVisit = open is not null;
         _canCheckIn = member.IsActive && valid && !_hasOpenVisit;
         var memberStatus = UiText.Get(member.IsActive ? "Attendance.ActiveMember" : "Attendance.InactiveMember");
         var membershipStatus = UiText.Get(valid ? "Attendance.ValidMembership" : "Attendance.InvalidMembership");
-        var visitStatus = open is null ? UiText.Get("Attendance.NoVisit") : UiText.Format("Attendance.OpenVisitAt", open.CheckInAt);
+        var visitStatus = open is null ? UiText.Get("Attendance.NoVisit") : UiText.Format("Attendance.OpenVisitAt", UiText.SalonTime(open.CheckInAt));
         _summary.Text = UiText.Format("Attendance.MemberSummary", memberStatus, membershipStatus, visitStatus);
         ApplyFilter();
         UpdateCommands();
@@ -240,11 +241,15 @@ public sealed class AttendanceView : XtraUserControl
         if (_gridView.Columns[nameof(VisitDto.CheckInAt)] is { } checkIn)
         {
             checkIn.Caption = UiText.Get("Attendance.CheckInAt");
+            checkIn.MinWidth = LogicalToDeviceUnits(126);
+            checkIn.DisplayFormat.FormatType = DevExpress.Utils.FormatType.DateTime;
             checkIn.DisplayFormat.FormatString = "g";
         }
         if (_gridView.Columns[nameof(VisitDto.CheckOutAt)] is { } checkOut)
         {
             checkOut.Caption = UiText.Get("Attendance.CheckOutAt");
+            checkOut.MinWidth = LogicalToDeviceUnits(126);
+            checkOut.DisplayFormat.FormatType = DevExpress.Utils.FormatType.DateTime;
             checkOut.DisplayFormat.FormatString = "g";
         }
         _gridView.BestFitColumns();

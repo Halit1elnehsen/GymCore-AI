@@ -5,6 +5,11 @@ namespace GymCore.Presentation.Common;
 
 internal static class UiText
 {
+    private static readonly TimeZoneInfo SalonZone = TimeZoneInfo.FindSystemTimeZoneById("Turkey Standard Time");
+
+    public static DateTimeOffset SalonTime(DateTimeOffset timestamp) =>
+        TimeZoneInfo.ConvertTime(timestamp, SalonZone);
+
     private static readonly ResourceManager Resources = new(
         "GymCore.Presentation.Resources.Strings",
         typeof(UiText).Assembly);

@@ -10,14 +10,14 @@ using Microsoft.Extensions.DependencyInjection;
 
 namespace GymCore.Presentation.Modules.Payments;
 
-public sealed class PaymentView : XtraUserControl
+public sealed class PaymentView : XtraUserControl, INavigationAware
 {
     private readonly IServiceScopeFactory _scopeFactory;
     private readonly CancellationTokenSource _lifetime = new();
     private readonly LookUpEdit _membership = new();
     private readonly SpinEdit _amount = new();
     private readonly ComboBoxEdit _method = new();
-    private readonly LabelControl _summary = new() { Dock = DockStyle.Top, Height = 34, Padding = new Padding(8, 8, 0, 0) };
+    private readonly LabelControl _summary = new() { Dock = DockStyle.Top, AutoSizeMode = LabelAutoSizeMode.None, Height = 42, Padding = new Padding(8, 0, 8, 4) };
     private readonly GridControl _grid = new();
     private readonly GridView _gridView = new();
     private readonly SimpleButton _record = new() { Text = UiText.Get("Payment.Record"), Width = 120, Height = 30 };
@@ -30,29 +30,29 @@ public sealed class PaymentView : XtraUserControl
         _scopeFactory = scopeFactory;
         Disposed += (_, _) => _lifetime.Cancel();
         BuildLayout();
-        Load += async (_, _) => await LoadAsync(null);
         _membership.EditValueChanged += async (_, _) => await LoadSelectedAsync();
         _record.Click += async (_, _) => await RecordAsync();
         _refresh.Click += async (_, _) => await LoadAsync(Selected()?.Id);
     }
 
+    public Task OnNavigatedToAsync(CancellationToken ct) =>
+        _busy || IsDisposed ? Task.CompletedTask : LoadAsync(Selected()?.Id, ct);
+
     private void BuildLayout()
     {
         Dock = DockStyle.Fill;
-        var toolbar = new FlowLayoutPanel
-        {
-            Dock = DockStyle.Top,
-            Height = 60,
-            Padding = new Padding(16, 14, 12, 8),
-            WrapContents = false,
-            BackColor = ThemeManager.Canvas
-        };
+        var toolbar = new FlowLayoutPanel { Dock = DockStyle.Top, BackColor = ThemeManager.Canvas };
+        _grid.AccessibleName = UiText.Get("Nav.Payments");
+        _membership.AccessibleName = UiText.Get("Payment.Membership");
+        _amount.AccessibleName = UiText.Get("Payment.Amount");
+        _method.AccessibleName = UiText.Get("Payment.Method");
 
-        _membership.Width = 300;
+        _membership.Width = 345;
+        _membership.Properties.PopupWidth = 480;
         _membership.Properties.NullText = UiText.Get("Payment.ChooseMembership");
         _membership.Properties.ShowHeader = false;
         _membership.Properties.Columns.Add(new DevExpress.XtraEditors.Controls.LookUpColumnInfo(nameof(PaymentMembershipOption.DisplayName), UiText.Get("Payment.Membership")));
-        _amount.Width = 115;
+        _amount.Width = 150;
         _amount.Properties.MinValue = 0.01m;
         _amount.Properties.MaxValue = 9_999_999_999.99m;
         _amount.Properties.Increment = 0.01m;
@@ -60,7 +60,7 @@ public sealed class PaymentView : XtraUserControl
         _amount.Properties.DisplayFormat.FormatString = "n2";
         _amount.Properties.DisplayFormat.FormatType = DevExpress.Utils.FormatType.Numeric;
         _amount.Properties.AllowNullInput = DevExpress.Utils.DefaultBoolean.False;
-        _method.Width = 135;
+        _method.Width = 145;
         _method.Properties.Items.AddRange(new object[] { UiText.Get("Payment.Cash"), UiText.Get("Payment.Card"), UiText.Get("Payment.BankTransfer") });
         _method.SelectedIndex = 0;
         toolbar.Controls.AddRange(new Control[]
@@ -74,7 +74,7 @@ public sealed class PaymentView : XtraUserControl
 
         _grid.MainView = _gridView;
         _grid.Dock = DockStyle.Fill;
-        _gridView.OptionsBehavior.Editable = false;
+        ThemeManager.ApplyToolbar(toolbar, _grid);
         ThemeManager.ApplyGrid(_gridView);
         ThemeManager.ApplyPrimaryButton(_record);
         _gridView.CustomColumnDisplayText += (_, e) =>
@@ -89,16 +89,17 @@ public sealed class PaymentView : XtraUserControl
         UpdateCommands();
     }
 
-    private async Task LoadAsync(long? selectedId)
+    private async Task LoadAsync(long? selectedId, CancellationToken ct = default)
     {
-        if (_loading) return;
+        if (_loading || IsDisposed || ct.IsCancellationRequested) return;
+        using var linked = CancellationTokenSource.CreateLinkedTokenSource(ct, _lifetime.Token);
         _loading = true;
         UpdateCommands();
         try
         {
             await using var scope = _scopeFactory.CreateAsyncScope();
             var service = scope.ServiceProvider.GetRequiredService<MembershipService>();
-            var options = (await service.ListAsync(null, _lifetime.Token))
+            var options = (await service.ListAsync(null, linked.Token))
                 .Where(item => item.Status != "Cancelled")
                 .Select(item => new PaymentMembershipOption(
                     item.Id,
@@ -107,6 +108,7 @@ public sealed class PaymentView : XtraUserControl
                     item.Balance))
                 .ToArray();
 
+            linked.Token.ThrowIfCancellationRequested();
             _membership.Properties.DataSource = options;
             _membership.Properties.ValueMember = nameof(PaymentMembershipOption.Id);
             _membership.Properties.DisplayMember = nameof(PaymentMembershipOption.DisplayName);
@@ -120,8 +122,10 @@ public sealed class PaymentView : XtraUserControl
             else
             {
                 UpdateSummary(selected);
-                _grid.DataSource = await scope.ServiceProvider.GetRequiredService<PaymentService>()
-                    .ListAsync(selected.Id, _lifetime.Token);
+                var history = await scope.ServiceProvider.GetRequiredService<PaymentService>()
+                    .ListAsync(selected.Id, linked.Token);
+                linked.Token.ThrowIfCancellationRequested();
+                _grid.DataSource = history;
             }
             SetCaptions();
         }
@@ -132,7 +136,7 @@ public sealed class PaymentView : XtraUserControl
         finally
         {
             _loading = false;
-            UpdateCommands();
+            if (!IsDisposed) UpdateCommands();
         }
     }
 
@@ -151,8 +155,10 @@ public sealed class PaymentView : XtraUserControl
         try
         {
             await using var scope = _scopeFactory.CreateAsyncScope();
-            _grid.DataSource = await scope.ServiceProvider.GetRequiredService<PaymentService>()
+            var history = await scope.ServiceProvider.GetRequiredService<PaymentService>()
                 .ListAsync(selected.Id, _lifetime.Token);
+            if (IsDisposed || Selected()?.Id != selected.Id) return;
+            _grid.DataSource = history;
             SetCaptions();
         }
         catch (Exception exception)
@@ -164,6 +170,7 @@ public sealed class PaymentView : XtraUserControl
 
     private async Task RecordAsync()
     {
+        if (_busy || _loading || IsDisposed) return;
         var selected = Selected();
         if (selected is null || _method.SelectedIndex is < 0 or > 2) return;
         var amount = _amount.Value;
@@ -173,21 +180,22 @@ public sealed class PaymentView : XtraUserControl
             return;
         }
 
-        if (XtraMessageBox.Show(
-                this,
-                UiText.Format("Payment.ConfirmRecord", amount, MethodLabel(SelectedMethod())),
-                UiText.Get("Payment.ConfirmTitle"),
-                MessageBoxButtons.YesNo,
-                MessageBoxIcon.Question) != DialogResult.Yes)
-            return;
-
+        var method = SelectedMethod();
         _busy = true;
         UpdateCommands();
         try
         {
+            if (XtraMessageBox.Show(
+                    this,
+                    UiText.Format("Payment.ConfirmRecord", amount, MethodLabel(method)),
+                    UiText.Get("Payment.ConfirmTitle"),
+                    MessageBoxButtons.YesNo,
+                    MessageBoxIcon.Question) != DialogResult.Yes)
+                return;
+
             await using var scope = _scopeFactory.CreateAsyncScope();
             await scope.ServiceProvider.GetRequiredService<PaymentService>()
-                .RecordPaymentAsync(selected.Id, amount, SelectedMethod(), _lifetime.Token);
+                .RecordPaymentAsync(selected.Id, amount, method, _lifetime.Token);
             await LoadAsync(selected.Id);
         }
         catch (Exception exception)
@@ -226,12 +234,16 @@ public sealed class PaymentView : XtraUserControl
         if (_gridView.Columns[nameof(PaymentDto.Amount)] is { } amount)
         {
             amount.Caption = UiText.Get("Payment.Amount");
+            amount.MinWidth = LogicalToDeviceUnits(115);
+            amount.DisplayFormat.FormatType = DevExpress.Utils.FormatType.Numeric;
             amount.DisplayFormat.FormatString = "n2";
         }
         if (_gridView.Columns[nameof(PaymentDto.Method)] is { } method) method.Caption = UiText.Get("Payment.Method");
         if (_gridView.Columns[nameof(PaymentDto.PaidAt)] is { } paidAt)
         {
             paidAt.Caption = UiText.Get("Payment.PaidAt");
+            paidAt.MinWidth = LogicalToDeviceUnits(126);
+            paidAt.DisplayFormat.FormatType = DevExpress.Utils.FormatType.DateTime;
             paidAt.DisplayFormat.FormatString = "g";
         }
         _gridView.BestFitColumns();

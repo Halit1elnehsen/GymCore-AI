@@ -9,7 +9,7 @@ using Microsoft.Extensions.DependencyInjection;
 
 namespace GymCore.Presentation.Modules.Memberships;
 
-public sealed class MembershipView : XtraUserControl
+public sealed class MembershipView : XtraUserControl, INavigationAware
 {
     private readonly IServiceScopeFactory _scopeFactory;
     private readonly CancellationTokenSource _lifetime = new();
@@ -19,7 +19,7 @@ public sealed class MembershipView : XtraUserControl
     private readonly SimpleButton _sell = Button(UiText.Get("Membership.NewSale"));
     private readonly SimpleButton _renew = Button(UiText.Get("Membership.Renew"));
     private readonly SimpleButton _cancel = Button(UiText.Get("Membership.CancelAction"));
-    private readonly SimpleButton _refresh = Button(UiText.Get("Common.Refresh"));
+    private readonly SimpleButton _refresh = Button(UiText.Get("Common.RefreshList"));
     private bool _loading;
     private bool _busy;
 
@@ -28,7 +28,6 @@ public sealed class MembershipView : XtraUserControl
         _scopeFactory = scopeFactory;
         Disposed += (_, _) => _lifetime.Cancel();
         BuildLayout();
-        Load += async (_, _) => await LoadAsync();
         _status.SelectedIndexChanged += async (_, _) => await LoadAsync();
         _sell.Click += async (_, _) => await SellAsync(null, null);
         _renew.Click += async (_, _) => await RenewAsync();
@@ -37,20 +36,26 @@ public sealed class MembershipView : XtraUserControl
         _gridView.FocusedRowChanged += (_, _) => UpdateCommands();
     }
 
+    public Task OnNavigatedToAsync(CancellationToken ct) =>
+        _busy || IsDisposed ? Task.CompletedTask : LoadAsync(ct);
+
     private void BuildLayout()
     {
         Dock = DockStyle.Fill;
-        var toolbar = new FlowLayoutPanel { Dock = DockStyle.Top, Height = 60, Padding = new Padding(16, 14, 12, 8), WrapContents = false, BackColor = ThemeManager.Canvas };
+        var toolbar = new FlowLayoutPanel { Dock = DockStyle.Top, BackColor = ThemeManager.Canvas };
+        _grid.AccessibleName = UiText.Get("Nav.Memberships");
+        _status.AccessibleName = UiText.Get("Common.Status");
+        _renew.Width = 136;
+        _refresh.Width = 120;
         _status.Width = 155;
         _status.Properties.Items.AddRange(new object[] { UiText.Get("Common.FilterAll"), UiText.Get("Common.FilterActive"), UiText.Get("Membership.FilterUpcoming"), UiText.Get("Membership.FilterExpired"), UiText.Get("Membership.FilterCancelled") });
         _status.SelectedIndex = 0;
         toolbar.Controls.AddRange(new Control[] { _sell, _renew, _cancel, _refresh, _status });
         _grid.MainView = _gridView;
         _grid.Dock = DockStyle.Fill;
-        _gridView.OptionsBehavior.Editable = false;
+        ThemeManager.ApplyToolbar(toolbar, _grid);
         ThemeManager.ApplyGrid(_gridView);
         ThemeManager.ApplyPrimaryButton(_sell);
-        ThemeManager.ApplyPrimaryButton(_renew);
         _gridView.CustomColumnDisplayText += (_, e) =>
         {
             if (e.Column.FieldName != nameof(MembershipDto.Status)) return;
@@ -68,16 +73,18 @@ public sealed class MembershipView : XtraUserControl
         UpdateCommands();
     }
 
-    private async Task LoadAsync()
+    private async Task LoadAsync(CancellationToken ct = default)
     {
-        if (_loading) return;
+        if (_loading || IsDisposed || ct.IsCancellationRequested) return;
+        using var linked = CancellationTokenSource.CreateLinkedTokenSource(ct, _lifetime.Token);
         _loading = true;
         UpdateCommands();
         try
         {
             await using var scope = _scopeFactory.CreateAsyncScope();
             var service = scope.ServiceProvider.GetRequiredService<MembershipService>();
-            var all = await service.ListAsync(null, _lifetime.Token);
+            var all = await service.ListAsync(null, linked.Token);
+            linked.Token.ThrowIfCancellationRequested();
             var filtered = _status.SelectedIndex switch
             {
                 1 => all.Where(item => item.Status == "Active"),
@@ -96,7 +103,7 @@ public sealed class MembershipView : XtraUserControl
         finally
         {
             _loading = false;
-            UpdateCommands();
+            if (!IsDisposed) UpdateCommands();
         }
     }
 
@@ -179,13 +186,26 @@ public sealed class MembershipView : XtraUserControl
         if (_gridView.Columns[nameof(MembershipDto.PlanId)] is { } planId) planId.Visible = false;
         if (_gridView.Columns[nameof(MembershipDto.MemberName)] is { } member) member.Caption = UiText.Get("Common.Member");
         if (_gridView.Columns[nameof(MembershipDto.PlanName)] is { } plan) plan.Caption = UiText.Get("Membership.Plan");
-        if (_gridView.Columns[nameof(MembershipDto.StartDate)] is { } start) start.Caption = UiText.Get("Membership.Start");
         if (_gridView.Columns[nameof(MembershipDto.EndDateExclusive)] is { } exclusiveEnd) exclusiveEnd.Visible = false;
-        if (_gridView.Columns[nameof(MembershipDto.LastValidDay)] is { } end) { end.Caption = UiText.Get("Membership.LastValidDay"); end.DisplayFormat.FormatString = "d"; end.DisplayFormat.FormatType = DevExpress.Utils.FormatType.DateTime; }
-        if (_gridView.Columns[nameof(MembershipDto.AgreedPrice)] is { } price) { price.Caption = UiText.Get("Membership.AgreedPrice"); price.DisplayFormat.FormatString = "n2"; }
-        if (_gridView.Columns[nameof(MembershipDto.Balance)] is { } balance) { balance.Caption = UiText.Get("Membership.Balance"); balance.DisplayFormat.FormatString = "n2"; }
-        if (_gridView.Columns[nameof(MembershipDto.Status)] is { } status) status.Caption = UiText.Get("Common.Status");
+        FormatColumn(nameof(MembershipDto.StartDate), "Membership.Start", DevExpress.Utils.FormatType.DateTime, "d", 86);
+        FormatColumn(nameof(MembershipDto.LastValidDay), "Membership.LastValidDay", DevExpress.Utils.FormatType.DateTime, "d", 86);
+        FormatColumn(nameof(MembershipDto.AgreedPrice), "Membership.AgreedPrice", DevExpress.Utils.FormatType.Numeric, "n2", 90);
+        FormatColumn(nameof(MembershipDto.Balance), "Membership.Balance", DevExpress.Utils.FormatType.Numeric, "n2", 80);
+        if (_gridView.Columns[nameof(MembershipDto.Status)] is { } status)
+        {
+            status.Caption = UiText.Get("Common.Status");
+            status.MinWidth = LogicalToDeviceUnits(86);
+        }
         _gridView.BestFitColumns();
+
+        void FormatColumn(string field, string caption, DevExpress.Utils.FormatType type, string format, int width)
+        {
+            if (_gridView.Columns[field] is not { } column) return;
+            column.Caption = UiText.Get(caption);
+            column.MinWidth = LogicalToDeviceUnits(width);
+            column.DisplayFormat.FormatType = type;
+            column.DisplayFormat.FormatString = format;
+        }
     }
 
     private void UpdateCommands()
@@ -242,12 +262,20 @@ internal sealed class MembershipSaleDialog : XtraForm
         AddField(layout, 0, UiText.Get("Common.Member"), _member);
         AddField(layout, 1, UiText.Get("Membership.Plan"), _plan);
         AddField(layout, 2, UiText.Get("Membership.Start"), _start);
-        layout.RowStyles.Add(new RowStyle(SizeType.Absolute, 42));
+        _summary.Appearance.TextOptions.WordWrap = DevExpress.Utils.WordWrap.Wrap;
+        _summary.Appearance.Options.UseTextOptions = true;
+        layout.RowStyles.Add(new RowStyle(SizeType.Absolute, 54));
         layout.Controls.Add(_summary, 0, 3);
         layout.SetColumnSpan(_summary, 2);
-        var buttons = new FlowLayoutPanel { Dock = DockStyle.Fill, FlowDirection = FlowDirection.RightToLeft };
-        var save = new SimpleButton { Text = UiText.Get("Membership.SaveSale"), DialogResult = DialogResult.OK, Width = 110 };
-        var cancel = new SimpleButton { Text = UiText.Get("Common.Cancel"), DialogResult = DialogResult.Cancel, Width = 90 };
+        var buttons = new FlowLayoutPanel
+        {
+            Dock = DockStyle.Fill,
+            FlowDirection = FlowDirection.RightToLeft,
+            TabIndex = 4,
+            Margin = Padding.Empty
+        };
+        var save = new SimpleButton { Text = UiText.Get("Membership.SaveSale"), DialogResult = DialogResult.OK, Width = 130, Height = 30, TabIndex = 0 };
+        var cancel = new SimpleButton { Text = UiText.Get("Common.Cancel"), DialogResult = DialogResult.Cancel, Width = 100, Height = 30, TabIndex = 1 };
         ThemeManager.ApplyPrimaryButton(save);
         save.Click += (_, _) =>
         {
@@ -261,6 +289,7 @@ internal sealed class MembershipSaleDialog : XtraForm
         Controls.Add(layout);
         AcceptButton = save;
         CancelButton = cancel;
+        ActiveControl = _member;
         UpdateSummary();
     }
 
@@ -293,7 +322,9 @@ internal sealed class MembershipSaleDialog : XtraForm
     private static void AddField(TableLayoutPanel layout, int row, string label, Control editor)
     {
         layout.RowStyles.Add(new RowStyle(SizeType.Absolute, 42));
-        layout.Controls.Add(new LabelControl { Text = label, Dock = DockStyle.Fill, Padding = new Padding(0, 8, 0, 0) }, 0, row);
+        layout.Controls.Add(new LabelControl { Text = label, Anchor = AnchorStyles.Left, TabStop = false }, 0, row);
+        editor.TabIndex = row;
+        editor.AccessibleName = label;
         editor.Dock = DockStyle.Fill;
         layout.Controls.Add(editor, 1, row);
     }

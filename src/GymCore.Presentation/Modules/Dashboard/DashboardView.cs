@@ -14,7 +14,7 @@ public sealed class DashboardView : XtraUserControl, INavigationAware
 {
     private readonly IServiceScopeFactory _scopeFactory;
     private readonly CancellationTokenSource _lifetime = new();
-    private readonly TableLayoutPanel _cards = new() { Dock = DockStyle.Fill, ColumnCount = 4, RowCount = 1, Padding = new Padding(0, 12, 0, 12) };
+    private readonly TableLayoutPanel _cards = new() { Dock = DockStyle.Fill, ColumnCount = 4, RowCount = 1, Padding = new Padding(0, 4, 0, 4) };
     private readonly LabelControl[] _values = new LabelControl[4];
     private readonly ChartControl _revenueChart = new() { Dock = DockStyle.Fill, BackColor = ThemeManager.Canvas };
     private readonly ChartControl _statusChart = new() { Dock = DockStyle.Fill, BackColor = ThemeManager.Canvas };
@@ -24,14 +24,20 @@ public sealed class DashboardView : XtraUserControl, INavigationAware
     private readonly GridView _recentView = new();
     private readonly LabelControl _lastUpdated = new();
     private readonly SimpleButton _refresh = new() { Text = UiText.Get("Common.Refresh"), Width = 100, Height = 34 };
+    private readonly Action<bool> _showConnectionState;
     private bool _loading;
 
-    public DashboardView(IServiceScopeFactory scopeFactory)
+    public DashboardView(IServiceScopeFactory scopeFactory, Action<bool> showConnectionState)
     {
         _scopeFactory = scopeFactory;
+        _showConnectionState = showConnectionState;
         BuildLayout();
         _refresh.Click += async (_, _) => await OnNavigatedToAsync(_lifetime.Token);
-        Disposed += (_, _) => _lifetime.Cancel();
+        Disposed += (_, _) =>
+        {
+            _lifetime.Cancel();
+            _lifetime.Dispose();
+        };
     }
 
     private void BuildLayout()
@@ -43,28 +49,30 @@ public sealed class DashboardView : XtraUserControl, INavigationAware
         for (var column = 0; column < 4; column++)
         {
             _cards.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 25));
-            var card = new PanelControl { Dock = DockStyle.Fill, Margin = new Padding(6), BorderStyle = DevExpress.XtraEditors.Controls.BorderStyles.NoBorder };
+            var card = new PanelControl { Padding = new Padding(12, 8, 8, 4), Dock = DockStyle.Fill, Margin = new Padding(6), BorderStyle = DevExpress.XtraEditors.Controls.BorderStyles.NoBorder };
             card.Appearance.BackColor = ThemeManager.Surface;
             card.Appearance.Options.UseBackColor = true;
-            var title = new LabelControl { Text = UiText.Get($"Dashboard.Kpi{column + 1}"), Location = new Point(16, 14), AutoSizeMode = LabelAutoSizeMode.None, Size = new Size(210, 22) };
+            var title = new LabelControl { Text = UiText.Get($"Dashboard.Kpi{column + 1}"), Dock = DockStyle.Top, AutoSizeMode = LabelAutoSizeMode.None, Height = 22 };
             title.Appearance.ForeColor = ThemeManager.SecondaryText;
             title.Appearance.Options.UseForeColor = true;
-            _values[column] = new LabelControl { Text = "—", Location = new Point(16, 43), AutoSizeMode = LabelAutoSizeMode.None, Size = new Size(230, 38) };
+            _values[column] = new LabelControl { Text = "—", Dock = DockStyle.Fill, AutoSizeMode = LabelAutoSizeMode.None };
             _values[column].Appearance.ForeColor = column == 1 ? ThemeManager.Accent : ThemeManager.PrimaryText;
-            _values[column].Appearance.Font = new Font("Segoe UI Semibold", 22F, FontStyle.Bold);
+            _values[column].Appearance.Font = new Font("Segoe UI Semibold", 18F, FontStyle.Bold);
             _values[column].Appearance.Options.UseForeColor = true;
             _values[column].Appearance.Options.UseFont = true;
-            card.Controls.AddRange(new Control[] { title, _values[column] });
+            card.Controls.AddRange(new Control[] { _values[column], title });
             _cards.Controls.Add(card, column, 0);
         }
 
+        _revenueChart.TabStop = false;
+        _statusChart.TabStop = false;
         var charts = new TableLayoutPanel { Dock = DockStyle.Fill, ColumnCount = 2, RowCount = 1, BackColor = ThemeManager.Canvas, Padding = new Padding(0, 0, 0, 8) };
         charts.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 62));
         charts.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 38));
         charts.Controls.Add(ChartPanel("Dashboard.RevenueTitle", _revenueChart), 0, 0);
         charts.Controls.Add(ChartPanel("Dashboard.StatusTitle", _statusChart), 1, 0);
 
-        var lists = new TableLayoutPanel { Dock = DockStyle.Fill, ColumnCount = 2, RowCount = 1, BackColor = ThemeManager.Canvas };
+        var lists = new TableLayoutPanel { TabIndex = 1, Dock = DockStyle.Fill, ColumnCount = 2, RowCount = 1, BackColor = ThemeManager.Canvas };
         lists.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 50));
         lists.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 50));
         ConfigureGrid(_expiringGrid, _expiringView);
@@ -72,7 +80,7 @@ public sealed class DashboardView : XtraUserControl, INavigationAware
         lists.Controls.Add(ChartPanel("Dashboard.ExpiringTitle", _expiringGrid), 0, 0);
         lists.Controls.Add(ChartPanel("Dashboard.RecentTitle", _recentGrid), 1, 0);
 
-        var header = new PanelControl { Dock = DockStyle.Fill, BorderStyle = DevExpress.XtraEditors.Controls.BorderStyles.NoBorder, Padding = new Padding(8, 8, 8, 0) };
+        var header = new PanelControl { TabIndex = 0, Dock = DockStyle.Fill, BorderStyle = DevExpress.XtraEditors.Controls.BorderStyles.NoBorder, Padding = new Padding(8, 8, 8, 0) };
         header.Appearance.BackColor = ThemeManager.Canvas;
         header.Appearance.Options.UseBackColor = true;
         _lastUpdated.Location = new Point(8, 10);
@@ -86,9 +94,9 @@ public sealed class DashboardView : XtraUserControl, INavigationAware
 
         var content = new TableLayoutPanel { Dock = DockStyle.Fill, ColumnCount = 1, RowCount = 4, BackColor = ThemeManager.Canvas };
         content.RowStyles.Add(new RowStyle(SizeType.Absolute, 44));
-        content.RowStyles.Add(new RowStyle(SizeType.Absolute, 116));
-        content.RowStyles.Add(new RowStyle(SizeType.Percent, 52));
-        content.RowStyles.Add(new RowStyle(SizeType.Percent, 48));
+        content.RowStyles.Add(new RowStyle(SizeType.Absolute, 102));
+        content.RowStyles.Add(new RowStyle(SizeType.Percent, 58));
+        content.RowStyles.Add(new RowStyle(SizeType.Percent, 42));
         content.Controls.Add(header, 0, 0);
         content.Controls.Add(_cards, 0, 1);
         content.Controls.Add(charts, 0, 2);
@@ -102,17 +110,23 @@ public sealed class DashboardView : XtraUserControl, INavigationAware
         if (_loading || IsDisposed) return;
         _loading = true;
         _refresh.Enabled = false;
+        _lastUpdated.Text = UiText.Get("Common.Loading");
         using var linked = CancellationTokenSource.CreateLinkedTokenSource(ct, _lifetime.Token);
         try
         {
             await using var scope = _scopeFactory.CreateAsyncScope();
             var service = scope.ServiceProvider.GetRequiredService<DashboardService>();
             var data = await service.GetAsync(linked.Token);
+            if (IsDisposed || linked.IsCancellationRequested) return;
+            _showConnectionState(true);
             Render(data);
-            _lastUpdated.Text = UiText.Format("Dashboard.Updated", DateTime.Now);
+            _lastUpdated.Text = UiText.Format("Dashboard.Updated", UiText.SalonTime(DateTimeOffset.UtcNow));
         }
+        catch (OperationCanceledException) when (linked.IsCancellationRequested) { }
         catch (Exception exception)
         {
+            if (IsDisposed) return;
+            _showConnectionState(false);
             UiErrorPresenter.Show(this, exception);
         }
         finally
@@ -165,6 +179,8 @@ public sealed class DashboardView : XtraUserControl, INavigationAware
             statuses.Points.Add(point);
         }
         statuses.Label.TextPattern = "{A}: {V}";
+        statuses.Label.TextColor = ThemeManager.Canvas;
+        statuses.Label.BackColor = ThemeManager.PrimaryText;
         statuses.LabelsVisibility = DefaultBoolean.True;
         _statusChart.Series.Add(statuses);
         _statusChart.Legend.Visibility = DefaultBoolean.False;
@@ -185,7 +201,7 @@ public sealed class DashboardView : XtraUserControl, INavigationAware
 
     private static Control ChartPanel(string titleKey, Control body)
     {
-        var panel = new PanelControl { Dock = DockStyle.Fill, Margin = new Padding(6), BorderStyle = DevExpress.XtraEditors.Controls.BorderStyles.NoBorder, Padding = new Padding(12) };
+        var panel = new PanelControl { Dock = DockStyle.Fill, Margin = new Padding(6), BorderStyle = DevExpress.XtraEditors.Controls.BorderStyles.NoBorder, Padding = new Padding(8) };
         panel.Appearance.BackColor = ThemeManager.Surface;
         panel.Appearance.Options.UseBackColor = true;
         var title = new LabelControl { Text = UiText.Get(titleKey), Dock = DockStyle.Top, Height = 30 };
@@ -213,7 +229,7 @@ public sealed class DashboardView : XtraUserControl, INavigationAware
         if (view.Columns.Count == 0) return;
         Set("MemberName", "Common.Member");
         Set("PlanName", "Membership.Plan");
-        Set("LastValidDay", "Membership.LastValidDay");
+        Set("LastValidDay", "Dashboard.LastDay");
         Set("Balance", "Membership.Balance");
         Set("Status", "Common.Status");
         foreach (var name in new[] { "Id", "MemberId", "PlanId", "StartDate", "EndDateExclusive", "AgreedPrice" })
@@ -225,7 +241,11 @@ public sealed class DashboardView : XtraUserControl, INavigationAware
             {
                 column.Caption = UiText.Get(resource);
                 if (field is "LastValidDay") column.DisplayFormat.FormatString = "dd.MM.yyyy";
-                if (field is "Balance") column.DisplayFormat.FormatString = "n2";
+                if (field is "Balance")
+                {
+                    column.DisplayFormat.FormatType = FormatType.Numeric;
+                    column.DisplayFormat.FormatString = "n2";
+                }
             }
         }
     }

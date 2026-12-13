@@ -21,6 +21,7 @@ public sealed class MainForm : XtraForm
     private readonly LabelControl _pageTitle = new();
     private readonly LabelControl _pageSubtitle = new();
     private readonly LabelControl _date = new();
+    private readonly LabelControl _connection = new() { Dock = DockStyle.Fill };
     private readonly Dictionary<string, Control> _pages = new(StringComparer.Ordinal);
 
     public MainForm(IServiceScopeFactory scopeFactory)
@@ -47,26 +48,27 @@ public sealed class MainForm : XtraForm
 
     private Control BuildSidebar()
     {
-        var sidebar = new PanelControl { Dock = DockStyle.Left, Width = 250, BorderStyle = DevExpress.XtraEditors.Controls.BorderStyles.NoBorder, Padding = new Padding(0) };
+        var sidebar = new PanelControl { Dock = DockStyle.Left, Width = 232, TabIndex = 0, BorderStyle = DevExpress.XtraEditors.Controls.BorderStyles.NoBorder, Padding = new Padding(0) };
         sidebar.Appearance.BackColor = ThemeManager.Sidebar;
         sidebar.Appearance.Options.UseBackColor = true;
 
-        var brand = new PanelControl { Dock = DockStyle.Top, Height = 96, BorderStyle = DevExpress.XtraEditors.Controls.BorderStyles.NoBorder, Padding = new Padding(20, 16, 16, 12) };
+        var brand = new PanelControl { Dock = DockStyle.Top, Height = 80, BorderStyle = DevExpress.XtraEditors.Controls.BorderStyles.NoBorder, Padding = new Padding(20, 16, 16, 12) };
         brand.Appearance.BackColor = ThemeManager.Sidebar;
         brand.Appearance.Options.UseBackColor = true;
         var mark = new LabelControl { Text = "GC", AutoSizeMode = LabelAutoSizeMode.None, Bounds = new Rectangle(20, 18, 42, 42) };
+        mark.Appearance.TextOptions.HAlignment = DevExpress.Utils.HorzAlignment.Center;
         mark.Appearance.BackColor = ThemeManager.Accent;
         mark.Appearance.ForeColor = ColorTranslator.FromHtml("#20150E");
         mark.Appearance.Font = new Font("Segoe UI Semibold", 13F, FontStyle.Bold);
         mark.Appearance.Options.UseBackColor = true;
         mark.Appearance.Options.UseForeColor = true;
         mark.Appearance.Options.UseFont = true;
-        var brandText = new LabelControl { Text = UiText.Get("App.Name"), Location = new Point(72, 18), AutoSizeMode = LabelAutoSizeMode.None, Size = new Size(160, 24) };
+        var brandText = new LabelControl { Text = UiText.Get("App.Name"), Location = new Point(68, 16), AutoSizeMode = LabelAutoSizeMode.None, Size = new Size(160, 24) };
         brandText.Appearance.ForeColor = ThemeManager.PrimaryText;
         brandText.Appearance.Font = new Font("Segoe UI Semibold", 12F, FontStyle.Bold);
         brandText.Appearance.Options.UseForeColor = true;
         brandText.Appearance.Options.UseFont = true;
-        var tagline = new LabelControl { Text = UiText.Get("App.Tagline"), Location = new Point(72, 44), AutoSizeMode = LabelAutoSizeMode.None, Size = new Size(160, 22) };
+        var tagline = new LabelControl { Text = UiText.Get("App.Tagline"), Location = new Point(68, 42), AutoSizeMode = LabelAutoSizeMode.None, Size = new Size(160, 22) };
         tagline.Appearance.ForeColor = ThemeManager.SecondaryText;
         tagline.Appearance.Font = new Font("Segoe UI", 8F);
         tagline.Appearance.Options.UseForeColor = true;
@@ -78,8 +80,10 @@ public sealed class MainForm : XtraForm
         _navigation.BorderStyle = DevExpress.XtraEditors.Controls.BorderStyles.NoBorder;
         _navigation.BackColor = ThemeManager.Sidebar;
         _navigation.ForeColor = ThemeManager.SecondaryText;
-        _navigation.GroupHeight = 38;
-        _navigation.ItemHeight = 44;
+        _navigation.TabStop = true;
+        _navigation.TabIndex = 0;
+        _navigation.GroupHeight = 32;
+        _navigation.ItemHeight = 38;
         _navigation.AllowItemSelection = true;
         _navigation.ExpandGroupOnHeaderClick = true;
         _navigation.Appearance.Item.Normal.BackColor = ThemeManager.Sidebar;
@@ -99,15 +103,13 @@ public sealed class MainForm : XtraForm
         _navigation.Appearance.Group.Normal.ForeColor = ColorTranslator.FromHtml("#8E8E8E");
         _navigation.Appearance.Group.Normal.Options.UseForeColor = true;
 
-        var footer = new PanelControl { Dock = DockStyle.Bottom, Height = 54, BorderStyle = DevExpress.XtraEditors.Controls.BorderStyles.NoBorder, Padding = new Padding(20, 16, 12, 8) };
+        var footer = new PanelControl { Dock = DockStyle.Bottom, Height = 48, BorderStyle = DevExpress.XtraEditors.Controls.BorderStyles.NoBorder, Padding = new Padding(16, 10, 8, 8) };
         footer.Appearance.BackColor = ThemeManager.Sidebar;
         footer.Appearance.Options.UseBackColor = true;
-        var connection = new LabelControl { Text = $"●  {UiText.Get("Shell.DatabaseConnected")}", Dock = DockStyle.Fill };
-        connection.Appearance.ForeColor = ThemeManager.Success;
-        connection.Appearance.Font = new Font("Segoe UI", 8.5F);
-        connection.Appearance.Options.UseForeColor = true;
-        connection.Appearance.Options.UseFont = true;
-        footer.Controls.Add(connection);
+        _connection.Text = UiText.Get("Common.Loading");
+        _connection.Appearance.Font = new Font("Segoe UI", 8.5F);
+        _connection.Appearance.Options.UseFont = true;
+        footer.Controls.Add(_connection);
         sidebar.Controls.Add(_navigation);
         sidebar.Controls.Add(footer);
         sidebar.Controls.Add(brand);
@@ -141,10 +143,10 @@ public sealed class MainForm : XtraForm
 
     private Control BuildWorkspace()
     {
-        var workspace = new PanelControl { Dock = DockStyle.Fill, BorderStyle = DevExpress.XtraEditors.Controls.BorderStyles.NoBorder, Padding = new Padding(0) };
+        var workspace = new PanelControl { TabIndex = 1, Dock = DockStyle.Fill, BorderStyle = DevExpress.XtraEditors.Controls.BorderStyles.NoBorder, Padding = new Padding(0) };
         workspace.Appearance.BackColor = ThemeManager.Canvas;
         workspace.Appearance.Options.UseBackColor = true;
-        var header = new PanelControl { Dock = DockStyle.Top, Height = 104, BorderStyle = DevExpress.XtraEditors.Controls.BorderStyles.NoBorder, Padding = new Padding(28, 18, 28, 12) };
+        var header = new PanelControl { Dock = DockStyle.Top, Height = 88, BorderStyle = DevExpress.XtraEditors.Controls.BorderStyles.NoBorder, Padding = new Padding(28, 18, 28, 12) };
         header.Appearance.BackColor = ThemeManager.Canvas;
         header.Appearance.Options.UseBackColor = true;
         _pageTitle.Location = new Point(30, 12);
@@ -168,7 +170,7 @@ public sealed class MainForm : XtraForm
 
         _contentHost.Dock = DockStyle.Fill;
         _contentHost.BorderStyle = DevExpress.XtraEditors.Controls.BorderStyles.NoBorder;
-        _contentHost.Padding = new Padding(24, 0, 24, 24);
+        _contentHost.Padding = new Padding(16, 0, 16, 16);
         _contentHost.Appearance.BackColor = ThemeManager.Canvas;
         _contentHost.Appearance.Options.UseBackColor = true;
         workspace.Controls.Add(_contentHost);
@@ -196,7 +198,7 @@ public sealed class MainForm : XtraForm
 
         _pageTitle.Text = UiText.Get($"Nav.{route}");
         _pageSubtitle.Text = UiText.Get("Shell.PageSubtitle");
-        _date.Text = DateTime.Today.ToString("dddd, d MMMM yyyy", System.Globalization.CultureInfo.CurrentCulture);
+        _date.Text = UiText.SalonTime(DateTimeOffset.UtcNow).ToString("dddd, d MMMM yyyy", System.Globalization.CultureInfo.CurrentCulture);
         var selected = _navigation.Elements.SelectMany(group => group.Elements)
             .FirstOrDefault(item => item.Tag as string == route);
         if (selected is not null)
@@ -205,9 +207,15 @@ public sealed class MainForm : XtraForm
             _ = refreshable.OnNavigatedToAsync(CancellationToken.None);
     }
 
+    private void ShowConnectionState(bool connected)
+    {
+        _connection.Text = "●  " + UiText.Get(connected ? "Shell.DatabaseConnected" : "Shell.DatabaseDisconnected");
+        _connection.Appearance.ForeColor = connected ? ThemeManager.Success : ThemeManager.Error;
+    }
+
     private Control CreatePage(string route) => route switch
     {
-        "Dashboard" => new DashboardView(_scopeFactory),
+        "Dashboard" => new DashboardView(_scopeFactory, ShowConnectionState),
         "Members" => new MemberView(_scopeFactory),
         "Plans" => new PlanView(_scopeFactory),
         "Memberships" => new MembershipView(_scopeFactory),
@@ -216,17 +224,6 @@ public sealed class MainForm : XtraForm
         "Analytics" => new AnalyticsView(_scopeFactory),
         _ => new PagePlaceholder(UiText.Get("Shell.RouteInProgress"))
     };
-
-    protected override void Dispose(bool disposing)
-    {
-        if (disposing)
-        {
-            foreach (var page in _pages.Values)
-                page.Dispose();
-            _pages.Clear();
-        }
-        base.Dispose(disposing);
-    }
 }
 
 internal sealed class PagePlaceholder : XtraUserControl

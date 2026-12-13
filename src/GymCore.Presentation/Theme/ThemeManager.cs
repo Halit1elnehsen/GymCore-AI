@@ -1,4 +1,5 @@
 using DevExpress.LookAndFeel;
+using GymCore.Presentation.Common;
 using DevExpress.XtraEditors;
 using DevExpress.XtraGrid.Views.Grid;
 using DevExpress.XtraGrid.Localization;
@@ -39,6 +40,16 @@ internal static class ThemeManager
 
     public static void ApplyGrid(GridView grid)
     {
+        grid.OptionsView.ColumnHeaderAutoHeight = DevExpress.Utils.DefaultBoolean.True;
+        grid.Appearance.HeaderPanel.TextOptions.WordWrap = DevExpress.Utils.WordWrap.Wrap;
+        grid.Appearance.HeaderPanel.Options.UseTextOptions = true;
+        grid.CustomColumnDisplayText += (_, e) =>
+        {
+            if (e.Value is DateTimeOffset timestamp)
+                e.DisplayText = UiText.SalonTime(timestamp).ToString("g");
+        };
+        grid.OptionsBehavior.Editable = false;
+        grid.OptionsNavigation.UseTabKey = false;
         grid.Appearance.HeaderPanel.BackColor = Sidebar;
         grid.Appearance.HeaderPanel.ForeColor = PrimaryText;
         grid.Appearance.HeaderPanel.Font = new Font("Segoe UI Semibold", 9F, FontStyle.Bold);
@@ -60,6 +71,18 @@ internal static class ThemeManager
         grid.BorderStyle = DevExpress.XtraEditors.Controls.BorderStyles.NoBorder;
     }
 
+    public static void ApplyToolbar(FlowLayoutPanel toolbar, Control grid)
+    {
+        toolbar.AutoSizeMode = AutoSizeMode.GrowAndShrink;
+        toolbar.AutoSize = true;
+        toolbar.Padding = new Padding(8);
+        toolbar.WrapContents = true;
+        toolbar.TabIndex = 0;
+        for (var index = 0; index < toolbar.Controls.Count; index++)
+            toolbar.Controls[index].TabIndex = index;
+        grid.TabIndex = 1;
+    }
+
     public static void ApplyPrimaryButton(SimpleButton button)
     {
         button.Appearance.BackColor = Accent;
@@ -69,5 +92,11 @@ internal static class ThemeManager
         button.Appearance.Options.UseForeColor = true;
         button.Appearance.Options.UseFont = true;
         button.LookAndFeel.UseDefaultLookAndFeel = false;
+        button.LookAndFeel.Style = LookAndFeelStyle.Flat;
+        button.ButtonStyle = BorderStyles.Simple;
+        button.AppearanceHovered.BackColor = ColorTranslator.FromHtml("#FFA65F");
+        button.AppearanceHovered.ForeColor = Canvas;
+        button.AppearancePressed.BackColor = ColorTranslator.FromHtml("#EE7724");
+        button.AppearancePressed.ForeColor = Canvas;
     }
 }

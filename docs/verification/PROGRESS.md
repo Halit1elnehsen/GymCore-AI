@@ -66,3 +66,14 @@
 - **T03.4 kapsam/kabul durumu:** Demo seeder maddesi tamamlandı. T03.4 uçtan uca demo bullet açık: dashboard ve gerçek PostgreSQL metrikleri doğrulandı; bağımsız adapter ile gerçek Gemini yanıtı alındı; ancak uygulama içinden Gemini çağrısı bu oturumda 30 saniyede zaman aşımına uğradı ve hata yönergesi gösterildi. T03.1'de 1280×720/125%, kalıcı ekran görüntüsü ve tüm formların klavye sırası da mevcut masaüstü kısıtları nedeniyle hâlâ açık. Kabul kapısı tamamlanmış olarak gösterilmiyor; Excel bonusu, temel kapı yeşil olmadığı için başlatılmadı.
 - **Gün 3 son doğrulama durumu:** `dotnet build GymCore.sln --no-restore` — PASS, 0 hata; DevExpress deneme lisansına ait DX1000 uyarısı. `dotnet test GymCore.sln --no-restore` — 35/35 birim + 47/47 PostgreSQL entegrasyon testi PASS. `git diff --check` — PASS; gizli bilgi taraması temiz. Gün 3 ana görevi bazı manuel kabul maddeleri açık olduğundan NOT GREEN; T04'e başlanmadı ve kullanıcı onayı bekleniyor.
 - **Gün 3 commit/senkronizasyonu:** `f98bd1c` dashboard, `5c9b602` Gemini, `a9c75c6` demo seeder. Her commit `origin/main`'e push edildi; bu ilerleme kaydı için ayrıca dokümantasyon commit'i oluşturulacak.
+
+### 13.12.2026 — Gün 3 kabulünün yeniden sınanması
+
+Bu kayıt, önceki ara rapordaki açık kontrolleri ve T03.3 için erken verilen tamamlanma kararını günceller. İlk testte yalnız başına başarılı olan bağdaştırıcı çağrısı, arayüzden başarı koşulunu karşılamıyordu.
+
+#### T03.1 ve T03.2 — Görünüm ve gerçek istatistikler
+
+- DevExpress ana formunda kesilen menü, grafik eksenleri, tarih etiketleri ve bakiye satırı düzeltildi. Araç çubukları sarılıyor. Liste sayfaları tekrar açılınca servis üzerinden yenileniyor. Türkçe ödeme onayında ikinci bir pencere açılmasını önleyen koruma, saatlerin İstanbul saatinde gösterimi ve klavye odağı doğrulandı.
+- Fiziksel pencere ölçüleri 1280×720 ve 1440×900, WinForms `DeviceDpi=120` (%125). Yedi görünüm iki boyutta incelendi. Önceki rapordaki 1152×720 normal pencerenin mantıksal piksel ölçüsüdür. Windows ayarları değiştirilmedi. Görünümlerin Tab sırası, iletişim kutuları, Türkçe `1.234,56 ₺` kaydı ve yeniden boyutlandırma [demo günlüğünde](DEMO.md) ayrıntılandırıldı.
+- İncelenen dosyalar `MainForm.cs`, `Theme/*`, `Common/UiText.cs`, `Resources/Strings.resx`, `Program.cs`, beş kayıt görünümü ve `DashboardView.cs`. 122 doğrudan kaynak başvurusu denetlendi, eksik veya yinelenen anahtar yok.
+- `dotnet build GymCore.sln --no-restore --verbosity quiet --no-incremental` başarılı, 0 hata, DevExpress deneme lisansı DX1000 uyarısı. `dotnet test GymCore.sln --no-build --no-restore --verbosity minimal` ile son çalışma ağacı üzerinde 54 birim ve 48 PostgreSQL testi geçti. `git diff --check` temiz.

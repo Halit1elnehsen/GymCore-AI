@@ -8,7 +8,7 @@ using Microsoft.Extensions.DependencyInjection;
 
 namespace GymCore.Presentation.Modules.Members;
 
-public sealed class MemberView : XtraUserControl
+public sealed class MemberView : XtraUserControl, INavigationAware
 {
     private readonly IServiceScopeFactory _scopeFactory;
     private readonly CancellationTokenSource _lifetime = new();
@@ -29,7 +29,6 @@ public sealed class MemberView : XtraUserControl
         _scopeFactory = scopeFactory;
         Disposed += (_, _) => _lifetime.Cancel();
         BuildLayout();
-        Load += async (_, _) => await LoadAsync();
         _search.KeyDown += async (_, e) =>
         {
             if (e.KeyCode == Keys.Enter) { e.SuppressKeyPress = true; await LoadAsync(); }
@@ -43,10 +42,16 @@ public sealed class MemberView : XtraUserControl
         _gridView.FocusedRowChanged += (_, _) => UpdateCommands();
     }
 
+    public Task OnNavigatedToAsync(CancellationToken ct) =>
+        _busy || IsDisposed ? Task.CompletedTask : LoadAsync(ct);
+
     private void BuildLayout()
     {
         Dock = DockStyle.Fill;
-        var toolbar = new FlowLayoutPanel { Dock = DockStyle.Top, Height = 60, Padding = new Padding(16, 14, 12, 8), WrapContents = false, BackColor = ThemeManager.Canvas };
+        var toolbar = new FlowLayoutPanel { Dock = DockStyle.Top, BackColor = ThemeManager.Canvas };
+        _grid.AccessibleName = UiText.Get("Nav.Members");
+        _status.AccessibleName = UiText.Get("Common.Status");
+        _search.AccessibleName = UiText.Get("Common.SearchMembers");
         _search.Width = 210;
         _search.Properties.NullValuePrompt = UiText.Get("Common.SearchMembers");
         _status.Width = 110;
@@ -55,24 +60,26 @@ public sealed class MemberView : XtraUserControl
         toolbar.Controls.AddRange(new Control[] { _add, _edit, _deactivate, _delete, _refresh, _search, _status });
         _grid.MainView = _gridView;
         _grid.Dock = DockStyle.Fill;
-        _gridView.OptionsBehavior.Editable = false;
+        ThemeManager.ApplyToolbar(toolbar, _grid);
         ThemeManager.ApplyGrid(_gridView);
         ThemeManager.ApplyPrimaryButton(_add);
-        ThemeManager.ApplyPrimaryButton(_deactivate);
         Controls.Add(_grid);
         Controls.Add(toolbar);
         UpdateCommands();
     }
 
-    private async Task LoadAsync()
+    private async Task LoadAsync(CancellationToken ct = default)
     {
-        if (_loading) return;
+        if (_loading || IsDisposed || ct.IsCancellationRequested) return;
+        using var linked = CancellationTokenSource.CreateLinkedTokenSource(ct, _lifetime.Token);
         _loading = true;
+        UpdateCommands();
         try
         {
             await using var scope = _scopeFactory.CreateAsyncScope();
             var service = scope.ServiceProvider.GetRequiredService<MemberService>();
-            var members = await service.ListAsync(_search.Text, _lifetime.Token);
+            var members = await service.ListAsync(_search.Text, linked.Token);
+            linked.Token.ThrowIfCancellationRequested();
             var filtered = _status.SelectedIndex switch
             {
                 1 => members.Where(member => member.IsActive),
@@ -89,7 +96,7 @@ public sealed class MemberView : XtraUserControl
         finally
         {
             _loading = false;
-            UpdateCommands();
+            if (!IsDisposed) UpdateCommands();
         }
     }
 
@@ -206,9 +213,15 @@ internal sealed class MemberEditDialog : XtraForm
         AddField(layout, 0, UiText.Get("Common.FullName"), _fullName);
         AddField(layout, 1, UiText.Get("Member.PhoneLabel"), _phone);
         AddField(layout, 2, UiText.Get("Member.EmailLabel"), _email);
-        var buttons = new FlowLayoutPanel { Dock = DockStyle.Fill, FlowDirection = FlowDirection.RightToLeft };
-        var save = new SimpleButton { Text = UiText.Get("Common.Save"), DialogResult = DialogResult.OK, Width = 90 };
-        var cancel = new SimpleButton { Text = UiText.Get("Common.Cancel"), DialogResult = DialogResult.Cancel, Width = 90 };
+        var buttons = new FlowLayoutPanel
+        {
+            Dock = DockStyle.Fill,
+            FlowDirection = FlowDirection.RightToLeft,
+            TabIndex = 3,
+            Margin = Padding.Empty
+        };
+        var save = new SimpleButton { Text = UiText.Get("Common.Save"), DialogResult = DialogResult.OK, Width = 100, Height = 30, TabIndex = 0 };
+        var cancel = new SimpleButton { Text = UiText.Get("Common.Cancel"), DialogResult = DialogResult.Cancel, Width = 100, Height = 30, TabIndex = 1 };
         ThemeManager.ApplyPrimaryButton(save);
         save.Click += (_, _) => Input = new MemberInput(_fullName.Text, EmptyToNull(_phone.Text), EmptyToNull(_email.Text));
         buttons.Controls.AddRange(new Control[] { cancel, save });
@@ -217,6 +230,7 @@ internal sealed class MemberEditDialog : XtraForm
         Controls.Add(layout);
         AcceptButton = save;
         CancelButton = cancel;
+        ActiveControl = _fullName;
     }
 
     public MemberInput? Input { get; private set; }
@@ -224,7 +238,9 @@ internal sealed class MemberEditDialog : XtraForm
     private static void AddField(TableLayoutPanel layout, int row, string label, Control editor)
     {
         layout.RowStyles.Add(new RowStyle(SizeType.Absolute, 42));
-        layout.Controls.Add(new LabelControl { Text = label, Dock = DockStyle.Fill, Padding = new Padding(0, 8, 0, 0) }, 0, row);
+        layout.Controls.Add(new LabelControl { Text = label, Anchor = AnchorStyles.Left, TabStop = false }, 0, row);
+        editor.TabIndex = row;
+        editor.AccessibleName = label;
         editor.Dock = DockStyle.Fill;
         layout.Controls.Add(editor, 1, row);
     }

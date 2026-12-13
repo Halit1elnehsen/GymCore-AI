@@ -8,7 +8,7 @@ using Microsoft.Extensions.DependencyInjection;
 
 namespace GymCore.Presentation.Modules.Plans;
 
-public sealed class PlanView : XtraUserControl
+public sealed class PlanView : XtraUserControl, INavigationAware
 {
     private readonly IServiceScopeFactory _scopeFactory;
     private readonly CancellationTokenSource _lifetime = new();
@@ -28,7 +28,6 @@ public sealed class PlanView : XtraUserControl
         _scopeFactory = scopeFactory;
         Disposed += (_, _) => _lifetime.Cancel();
         BuildLayout();
-        Load += async (_, _) => await LoadAsync();
         _status.SelectedIndexChanged += async (_, _) => await LoadAsync();
         _add.Click += async (_, _) => await AddPlanAsync();
         _edit.Click += async (_, _) => await EditPlanAsync();
@@ -38,35 +37,41 @@ public sealed class PlanView : XtraUserControl
         _gridView.FocusedRowChanged += (_, _) => UpdateCommands();
     }
 
+    public Task OnNavigatedToAsync(CancellationToken ct) =>
+        _busy || IsDisposed ? Task.CompletedTask : LoadAsync(ct);
+
     private void BuildLayout()
     {
         Dock = DockStyle.Fill;
-        var toolbar = new FlowLayoutPanel { Dock = DockStyle.Top, Height = 60, Padding = new Padding(16, 14, 12, 8), WrapContents = false, BackColor = ThemeManager.Canvas };
+        var toolbar = new FlowLayoutPanel { Dock = DockStyle.Top, BackColor = ThemeManager.Canvas };
+        _grid.AccessibleName = UiText.Get("Nav.Plans");
+        _status.AccessibleName = UiText.Get("Common.Status");
         _status.Width = 120;
         _status.Properties.Items.AddRange(new object[] { UiText.Get("Common.FilterAll"), UiText.Get("Common.FilterActive"), UiText.Get("Common.FilterInactive") });
         _status.SelectedIndex = 0;
         toolbar.Controls.AddRange(new Control[] { _add, _edit, _deactivate, _delete, _refresh, _status });
         _grid.MainView = _gridView;
         _grid.Dock = DockStyle.Fill;
-        _gridView.OptionsBehavior.Editable = false;
+        ThemeManager.ApplyToolbar(toolbar, _grid);
         ThemeManager.ApplyGrid(_gridView);
         ThemeManager.ApplyPrimaryButton(_add);
-        ThemeManager.ApplyPrimaryButton(_deactivate);
         Controls.Add(_grid);
         Controls.Add(toolbar);
         UpdateCommands();
     }
 
-    private async Task LoadAsync()
+    private async Task LoadAsync(CancellationToken ct = default)
     {
-        if (_loading) return;
+        if (_loading || IsDisposed || ct.IsCancellationRequested) return;
+        using var linked = CancellationTokenSource.CreateLinkedTokenSource(ct, _lifetime.Token);
         _loading = true;
         UpdateCommands();
         try
         {
             await using var scope = _scopeFactory.CreateAsyncScope();
             var service = scope.ServiceProvider.GetRequiredService<PlanService>();
-            var plans = await service.ListAsync(_lifetime.Token);
+            var plans = await service.ListAsync(linked.Token);
+            linked.Token.ThrowIfCancellationRequested();
             var filtered = _status.SelectedIndex switch
             {
                 1 => plans.Where(plan => plan.IsActive),
@@ -83,7 +88,7 @@ public sealed class PlanView : XtraUserControl
         finally
         {
             _loading = false;
-            UpdateCommands();
+            if (!IsDisposed) UpdateCommands();
         }
     }
 
@@ -145,7 +150,13 @@ public sealed class PlanView : XtraUserControl
         if (_gridView.Columns[nameof(PlanDto.Id)] is { } id) id.Caption = UiText.Get("Common.PlanNumber");
         if (_gridView.Columns[nameof(PlanDto.Name)] is { } name) name.Caption = UiText.Get("Common.PlanName");
         if (_gridView.Columns[nameof(PlanDto.DurationDays)] is { } days) days.Caption = UiText.Get("Common.DurationDays");
-        if (_gridView.Columns[nameof(PlanDto.Price)] is { } price) price.Caption = UiText.Get("Common.Price");
+        if (_gridView.Columns[nameof(PlanDto.Price)] is { } price)
+        {
+            price.Caption = UiText.Get("Common.Price");
+            price.MinWidth = LogicalToDeviceUnits(115);
+            price.DisplayFormat.FormatType = DevExpress.Utils.FormatType.Numeric;
+            price.DisplayFormat.FormatString = "n2";
+        }
         if (_gridView.Columns[nameof(PlanDto.IsActive)] is { } active) active.Caption = UiText.Get("Common.Active");
         _gridView.BestFitColumns();
     }
@@ -205,9 +216,15 @@ internal sealed class PlanEditDialog : XtraForm
         AddField(layout, 0, UiText.Get("Common.PlanName"), _name);
         AddField(layout, 1, UiText.Get("Common.DurationDays"), _duration);
         AddField(layout, 2, UiText.Get("Common.Price"), _price);
-        var buttons = new FlowLayoutPanel { Dock = DockStyle.Fill, FlowDirection = FlowDirection.RightToLeft };
-        var save = new SimpleButton { Text = UiText.Get("Common.Save"), DialogResult = DialogResult.OK, Width = 90 };
-        var cancel = new SimpleButton { Text = UiText.Get("Common.Cancel"), DialogResult = DialogResult.Cancel, Width = 90 };
+        var buttons = new FlowLayoutPanel
+        {
+            Dock = DockStyle.Fill,
+            FlowDirection = FlowDirection.RightToLeft,
+            TabIndex = 3,
+            Margin = Padding.Empty
+        };
+        var save = new SimpleButton { Text = UiText.Get("Common.Save"), DialogResult = DialogResult.OK, Width = 100, Height = 30, TabIndex = 0 };
+        var cancel = new SimpleButton { Text = UiText.Get("Common.Cancel"), DialogResult = DialogResult.Cancel, Width = 100, Height = 30, TabIndex = 1 };
         ThemeManager.ApplyPrimaryButton(save);
         save.Click += (_, _) => Input = new PlanInput(_name.Text, Convert.ToInt32(_duration.EditValue), Convert.ToDecimal(_price.EditValue));
         buttons.Controls.AddRange(new Control[] { cancel, save });
@@ -216,6 +233,7 @@ internal sealed class PlanEditDialog : XtraForm
         Controls.Add(layout);
         AcceptButton = save;
         CancelButton = cancel;
+        ActiveControl = _name;
     }
 
     public PlanInput? Input { get; private set; }
@@ -223,7 +241,9 @@ internal sealed class PlanEditDialog : XtraForm
     private static void AddField(TableLayoutPanel layout, int row, string label, Control editor)
     {
         layout.RowStyles.Add(new RowStyle(SizeType.Absolute, 42));
-        layout.Controls.Add(new LabelControl { Text = label, Dock = DockStyle.Fill, Padding = new Padding(0, 8, 0, 0) }, 0, row);
+        layout.Controls.Add(new LabelControl { Text = label, Anchor = AnchorStyles.Left, TabStop = false }, 0, row);
+        editor.TabIndex = row;
+        editor.AccessibleName = label;
         editor.Dock = DockStyle.Fill;
         layout.Controls.Add(editor, 1, row);
     }
