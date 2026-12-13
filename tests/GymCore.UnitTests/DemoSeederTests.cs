@@ -61,11 +61,15 @@ public sealed class DemoSeederTests
 
         Assert.Equal(new DemoSeedResult(3, 3, 3, 2, 1), result);
         Assert.All(members.Items, member => { Assert.StartsWith("Demo Üye", member.FullName); Assert.Null(member.Phone); Assert.Null(member.Email); });
-        Assert.Equal(new DateOnly(2026, 12, 8), memberships.Items[0].StartDate);
-        Assert.Equal(new DateOnly(2026, 12, 20), memberships.Items[1].EndDateExclusive);
-        Assert.Equal(new DateOnly(2026, 12, 16), memberships.Items[2].StartDate);
+        Assert.Equal(clock.Today, memberships.Items[0].StartDate);
+        Assert.Equal(clock.Today, memberships.Items[1].StartDate);
+        Assert.Equal(7, plans.Items[1].DurationDays);
+        Assert.Equal(clock.Today.AddDays(7), memberships.Items[1].EndDateExclusive);
+        Assert.Equal(clock.Today.AddDays(3), memberships.Items[2].StartDate);
         Assert.Equal(800m, payments.Items[0].Amount);
-        Assert.NotNull(attendance.Items.Single().CheckOutAt);
+        var visit = Assert.Single(attendance.Items);
+        Assert.Equal(clock.UtcNow, visit.CheckInAt);
+        Assert.True(visit.CheckOutAt >= visit.CheckInAt);
     }
 
     private static DemoSeedState Empty(string database) => new(database, 0, 0, 0, 0, 0);

@@ -87,3 +87,11 @@ T03.1–T03.2 düzeltmeleri ve görselleri `635fe1f` ile `origin/main` dalına g
 - Mevcut `GEMINI_MODEL` seçimi öncelikli kalır. Ayar boş olduğunda kullanılan model, bu ölçümden sonra `gemini-3.5-flash-lite` olarak sabitlendi. Ayarsız, yeni bir süreçte [ikinci başarılı canlı analiz](../screenshots/t03-default-gemini.jpg) yapıldı. HTTP 200 başlıkları 1.346 ms'de geldi. Bu süreler tekil ölçümler. Model değiştiren otomatik tekrar yok. 30 saniyelik toplam sınır, 429/5xx için en fazla tek sınırlı tekrar ve 12.000 bayt yanıt sınırı korundu.
 - `BusinessAnalysisService.cs`, `AnalyticsView.cs`, `GeminiBusinessAnalyst.cs` ve `DependencyInjection.cs` gözden geçirildi. Analiz sırasında önizleme ve istek tek sorgunun aynı nesnesini kullanıyor. Aralık 14.11.2026–13.12.2026, son gün dahil 30 gün. Ters aralık kullanıcı arayüzünden reddedildi. İptal ve zaman aşımı test edildi. [Süre aşımında](../screenshots/t03-timeout.jpg) sonuç boş. Yalnızca sayısal toplamlar ve tarihler kullanıldı. Yönlendirmeler ve HTTP istemci günlükleri kapatıldı.
 - `DashboardTests.cs` ve `GeminiResponseTests.cs` kapsamı genişletildi. Yukarıdaki 54/54 birim ve 48/48 entegrasyon sonucu son model seçimini de kapsıyor. Test yanıtları yalnız otomatik birim testlerinde kullanıldı. Ekran kanıtlarının tümü çalışan uygulamaya ait.
+
+T03.3 düzeltmeleri ve canlı kanıtlar `60b4a8c` ile gönderildi. GitHub ad çözümlemesi bir kez başarısız oldu. Uzak dal doğrulanıp aynı commit başarıyla gönderildi.
+
+#### T03.4 — Demo ve veri koruması
+
+- `DemoSeeder.cs` ile `EfDemoSeedQuery.cs` doluluk denetimi ve eklemeleri tek işlemde birleştiriyor. Bugün başlayan yedi günlük paket sayesinde geçmiş tarihli satış gerekmedi. Üretimde yalnız açıkça onaylanan boş `gymcore` kabul ediliyor.
+- `DemoSeederTests.cs` ve `DemoSeedTests.cs` ilk yüklemeyi, ikinci çalıştırmanın reddini ve satırların değişmediğini doğruladı. Gerçek PostgreSQL testi `gymcore_test` içinde kendi şemasını kullandı. Veritabanı adı eşlemesi yalnızca testte yapıldı.
+- [Elle demo ve ekran kanıtları](DEMO.md) ayrı bir test şemasında gerçekleştirildi. İki üye, iki paket, iki üyelik, iki ödeme, bir kapalı ziyaret. Uygulama yeniden açıldığında ve analiz sonrasında 969,12 ₺ tahsilat, 1.500,00 ₺ açık bakiye ve bir kapanmış ziyaret SQL toplamlarında korundu. Mevcut üye verilerine dokunulmadı. Yerel test başlatıcısı ve doğrulama şeması depoya eklenmedi.
