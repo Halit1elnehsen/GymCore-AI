@@ -9,6 +9,15 @@ namespace GymCore.Infrastructure.Analytics;
 public sealed class GeminiBusinessAnalyst : IBusinessAnalyst
 {
     private const int MaxResponseBytes = 12_000;
+    private const string DefaultModel = "gemini-3.5-flash-lite";
+    private const string Instruction = """
+        Spor salonu için kısa, Türkçe bir JSON analizi yaz. Her madde tek cümle olsun.
+        Yalnız verilen ölçüleri kullan. Bugünkü değerlerle dönem toplamlarını ayır.
+        Eğilim, neden, tahmin veya sayı uydurma. Tutarlar TL'dir.
+        summary ve limitations birer metin olmalıdır. findings ve recommendations birer metin dizisidir.
+        En fazla üç bulgu ve üç uygulanabilir öneri yaz. limitations alanında verinin sınırlarını açıkla. Önerileri kesin sonuç gibi sunma.
+        """;
+    private static readonly JsonSerializerOptions ResultOptions = new() { PropertyNameCaseInsensitive = true };
     private readonly HttpClient _http;
     private readonly string _apiKey;
     private readonly string _model;
@@ -16,7 +25,7 @@ public sealed class GeminiBusinessAnalyst : IBusinessAnalyst
 
     public GeminiBusinessAnalyst(HttpClient http)
         : this(http, Environment.GetEnvironmentVariable("GEMINI_API_KEY") ?? string.Empty,
-            Environment.GetEnvironmentVariable("GEMINI_MODEL") ?? "gemini-3.8-flash") { }
+            Environment.GetEnvironmentVariable("GEMINI_MODEL") ?? DefaultModel) { }
 
     public GeminiBusinessAnalyst(HttpClient http, string apiKey, string model)
         : this(http, apiKey, model, TimeSpan.FromSeconds(30)) { }
@@ -25,73 +34,110 @@ public sealed class GeminiBusinessAnalyst : IBusinessAnalyst
     {
         _http = http;
         _apiKey = apiKey;
-        _model = model;
+        _model = string.IsNullOrWhiteSpace(model) ? DefaultModel : model.Trim();
         _timeout = timeout;
     }
 
     public async Task<AnalysisResult> AnalyzeAsync(AnalysisMetrics metrics, CancellationToken ct)
     {
+        ct.ThrowIfCancellationRequested();
         if (string.IsNullOrWhiteSpace(_apiKey)) throw new InvalidOperationException("Gemini API anahtarı yapılandırılmamış.");
-        try { return await AnalyzeCoreAsync(metrics, ct); }
-        catch (OperationCanceledException) when (!ct.IsCancellationRequested)
+        using var deadline = CancellationTokenSource.CreateLinkedTokenSource(ct);
+        deadline.CancelAfter(_timeout);
+        try { return await AnalyzeCoreAsync(metrics, deadline.Token); }
+        catch (OperationCanceledException) when (deadline.IsCancellationRequested && !ct.IsCancellationRequested)
         { throw new TimeoutException($"Gemini isteği {_timeout.TotalSeconds:0} saniye içinde tamamlanmadı."); }
+        catch (HttpRequestException ex)
+        {
+            var message = ex.StatusCode switch
+            {
+                HttpStatusCode.Unauthorized or HttpStatusCode.Forbidden => "Gemini kimlik doğrulaması başarısız.",
+                HttpStatusCode.TooManyRequests => "Gemini istek sınırına ulaşıldı.",
+                null => "Gemini bağlantısı kurulamadı.",
+                _ => "Gemini analizi şu anda tamamlanamadı."
+            };
+            throw new HttpRequestException(message, null, ex.StatusCode);
+        }
     }
 
     private async Task<AnalysisResult> AnalyzeCoreAsync(AnalysisMetrics metrics, CancellationToken ct)
     {
-        using var deadline = CancellationTokenSource.CreateLinkedTokenSource(ct);
-        deadline.CancelAfter(_timeout);
+        var generationConfig = new Dictionary<string, object> { ["responseMimeType"] = "application/json" };
+        if (_model is DefaultModel or "gemini-3.8-flash")
+        {
+            var listSchema = new { type = "array", maxItems = 3, items = new { type = "string" } };
+            generationConfig["responseJsonSchema"] = new
+            {
+                type = "object",
+                properties = new
+                {
+                    summary = new { type = "string" },
+                    findings = listSchema,
+                    recommendations = listSchema,
+                    limitations = new { type = "string" }
+                },
+                required = new[] { "summary", "findings", "recommendations", "limitations" }
+            };
+        }
+
         var payload = JsonSerializer.Serialize(new
         {
-            systemInstruction = new { parts = new[] { new { text = "Türkçe yanıtla. Yalnız aşağıdaki doğrulanmış sayısal ölçüleri kullan. Verilmeyen değerleri uydurma. Bulgular ve öneriler gerçek değil, öneridir. Yalnız JSON döndür: summary (string), findings (en fazla 3 string), recommendations (en fazla 3 string), limitations (string)." } } },
+            systemInstruction = new { parts = new[] { new { text = Instruction } } },
             contents = new[] { new { role = "user", parts = new[] { new { text = JsonSerializer.Serialize(new
             {
                 metrics.From, metrics.ToInclusive, metrics.Today, metrics.ActiveMemberCountToday,
                 metrics.ExpiringNext7Days, metrics.CollectionsInRangeTry, metrics.VisitsInRange,
                 metrics.NewMembershipsInRange, metrics.OutstandingBalanceTodayTry
             }) } } } },
-            generationConfig = new { responseMimeType = "application/json" }
+            generationConfig
         });
 
         for (var attempt = 0; attempt < 2; attempt++)
         {
+            ct.ThrowIfCancellationRequested();
             using var request = new HttpRequestMessage(HttpMethod.Post,
                 $"https://generativelanguage.googleapis.com/v1beta/models/{Uri.EscapeDataString(_model)}:generateContent");
             request.Headers.Add("x-goog-api-key", _apiKey);
             request.Content = new StringContent(payload, Encoding.UTF8, "application/json");
-            HttpResponseMessage response;
-            try { response = await _http.SendAsync(request, HttpCompletionOption.ResponseHeadersRead, deadline.Token); }
-            catch (OperationCanceledException) when (!ct.IsCancellationRequested)
-            { throw new TimeoutException($"Gemini isteği {_timeout.TotalSeconds:0} saniye içinde tamamlanmadı."); }
-            using (response)
+            using var response = await _http.SendAsync(request, HttpCompletionOption.ResponseHeadersRead, ct);
+            ct.ThrowIfCancellationRequested();
+            if (attempt == 0 && (response.StatusCode == HttpStatusCode.TooManyRequests || (int)response.StatusCode is >= 500 and <= 599))
             {
-                if ((response.StatusCode == HttpStatusCode.TooManyRequests || (int)response.StatusCode >= 500) && attempt == 0)
+                var retry = response.Headers.RetryAfter;
+                var delay = retry?.Delta ?? (retry?.Date - DateTimeOffset.UtcNow) ?? TimeSpan.FromSeconds(1);
+                if (delay <= TimeSpan.FromSeconds(2))
                 {
-                    var delay = response.Headers.RetryAfter?.Delta ?? TimeSpan.FromMilliseconds(100);
-                    if (delay > TimeSpan.FromSeconds(2)) throw new HttpRequestException("Gemini geçici olarak kullanılamıyor.");
-                    try { await Task.Delay(delay, deadline.Token); }
-                    catch (OperationCanceledException) when (!ct.IsCancellationRequested)
-                    { throw new TimeoutException($"Gemini isteği {_timeout.TotalSeconds:0} saniye içinde tamamlanmadı."); }
+                    if (delay > TimeSpan.Zero) await Task.Delay(delay, ct);
                     continue;
                 }
-                if (!response.IsSuccessStatusCode)
-                    throw new HttpRequestException(response.StatusCode is HttpStatusCode.Unauthorized or HttpStatusCode.Forbidden
-                        ? "Gemini kimlik doğrulaması başarısız; API anahtarını kontrol edin."
-                        : "Gemini analizi şu anda tamamlanamadı.");
-                var body = await ReadLimitedAsync(response, deadline.Token);
-                try
-                {
-                    using var doc = JsonDocument.Parse(body);
-                    var text = doc.RootElement.GetProperty("candidates")[0].GetProperty("content").GetProperty("parts")[0].GetProperty("text").GetString();
-                    if (string.IsNullOrWhiteSpace(text) || text.Length > MaxResponseBytes) throw new InvalidDataException();
-                    var result = JsonSerializer.Deserialize<AnalysisResult>(text, new JsonSerializerOptions { PropertyNameCaseInsensitive = true });
-                    return Validate(result);
-                }
-                catch (Exception ex) when (ex is JsonException or KeyNotFoundException or IndexOutOfRangeException or InvalidDataException)
-                { throw new InvalidDataException("Gemini geçerli ve güvenli bir analiz yanıtı döndürmedi."); }
             }
+            response.EnsureSuccessStatusCode();
+            var body = await ReadLimitedAsync(response, ct);
+            ct.ThrowIfCancellationRequested();
+            return ParseResponse(body);
         }
         throw new HttpRequestException("Gemini analizi tamamlanamadı.");
+    }
+
+    private static AnalysisResult ParseResponse(string body)
+    {
+        try
+        {
+            using var doc = JsonDocument.Parse(body);
+            var candidate = doc.RootElement.GetProperty("candidates")[0];
+            if (candidate.GetProperty("finishReason").GetString() != "STOP") throw new InvalidDataException();
+            var parts = candidate.GetProperty("content").GetProperty("parts");
+            var text = string.Concat(parts.EnumerateArray()
+                .Where(part => !part.TryGetProperty("thought", out var thought) || !thought.GetBoolean())
+                .Select(part => part.GetProperty("text").GetString()));
+            if (string.IsNullOrWhiteSpace(text)) throw new InvalidDataException();
+            return Validate(JsonSerializer.Deserialize<AnalysisResult>(text, ResultOptions));
+        }
+        catch (Exception ex) when (ex is JsonException or KeyNotFoundException or IndexOutOfRangeException
+                                   or InvalidOperationException or InvalidDataException)
+        {
+            throw new InvalidDataException("Gemini geçerli ve tam bir analiz yanıtı döndürmedi.");
+        }
     }
 
     private static AnalysisResult Validate(AnalysisResult? result)

@@ -48,12 +48,28 @@ public sealed class DashboardTests
     }
 
     [Fact]
+    public async Task AnalysisSendsExactlyThePreviewedSnapshot()
+    {
+        var query = new RecordingStatisticsQuery { ActiveMembers = 2 };
+        var analyst = new CountingAnalyst();
+        var service = new BusinessAnalysisService(query, new FixedClock(Today), analyst);
+        AnalysisMetrics? preview = null;
+
+        await service.AnalyzeAsync(Today.AddDays(-29), Today, metrics => preview = metrics, CancellationToken.None);
+
+        Assert.Equal(1, query.MetricsCalls);
+        Assert.Equal(1, analyst.Calls);
+        Assert.NotNull(preview);
+        Assert.Same(preview, analyst.Received);
+    }
+
+    [Fact]
     public async Task EmptyMetricsDoNotCallAnalyst()
     {
         var query = new RecordingStatisticsQuery();
         var analyst = new CountingAnalyst();
         var service = new BusinessAnalysisService(query, new FixedClock(Today), analyst);
-        await Assert.ThrowsAsync<InvalidOperationException>(() => service.AnalyzeAsync(Today, Today, CancellationToken.None));
+        await Assert.ThrowsAsync<EmptyAnalysisException>(() => service.AnalyzeAsync(Today, Today, CancellationToken.None));
         Assert.Equal(0, analyst.Calls);
     }
 
@@ -72,14 +88,21 @@ public sealed class DashboardTests
     private sealed class CountingAnalyst : IBusinessAnalyst
     {
         public int Calls { get; private set; }
+        public AnalysisMetrics? Received { get; private set; }
         public Task<AnalysisResult> AnalyzeAsync(AnalysisMetrics metrics, CancellationToken ct)
-        { Calls++; return Task.FromResult(new AnalysisResult("summary", [], [], "limitations")); }
+        {
+            Received = metrics;
+            Calls++;
+            return Task.FromResult(new AnalysisResult("summary", [], [], "limitations"));
+        }
     }
 
     private sealed class RecordingStatisticsQuery : IStatisticsQuery
     {
         public DateOnly? DashboardToday { get; private set; }
-        public bool MetricsCalled { get; private set; }
+        public bool MetricsCalled => MetricsCalls != 0;
+        public int ActiveMembers { get; init; }
+        public int MetricsCalls { get; private set; }
 
         public Task<DashboardDto> GetDashboardAsync(DateOnly today, CancellationToken ct)
         {
@@ -91,8 +114,8 @@ public sealed class DashboardTests
 
         public Task<AnalysisMetrics> GetMetricsAsync(DateOnly today, DateOnly from, DateOnly toInclusive, CancellationToken ct)
         {
-            MetricsCalled = true;
-            return Task.FromResult(new AnalysisMetrics(from, toInclusive, today, 0, 0, 0m, 0, 0, 0m));
+            MetricsCalls++;
+            return Task.FromResult(new AnalysisMetrics(from, toInclusive, today, ActiveMembers, 0, 0m, 0, 0, 0m));
         }
     }
 }

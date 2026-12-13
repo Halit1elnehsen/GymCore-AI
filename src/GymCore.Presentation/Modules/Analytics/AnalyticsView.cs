@@ -1,4 +1,7 @@
+using System.Net;
+using System.Net.Http;
 using DevExpress.XtraEditors;
+using GymCore.Application.Abstractions;
 using GymCore.Application.Analytics;
 using GymCore.Presentation.Common;
 using GymCore.Presentation.Theme;
@@ -11,102 +14,173 @@ public sealed class AnalyticsView : XtraUserControl, INavigationAware
     private readonly IServiceScopeFactory _scopeFactory;
     private readonly DateEdit _from = new();
     private readonly DateEdit _to = new();
-    private readonly SimpleButton _analyze = new();
-    private readonly SimpleButton _cancel = new();
-    private readonly LabelControl _preview = new();
-    private readonly MemoEdit _output = new();
-    private readonly LabelControl _status = new();
+    private readonly SimpleButton _analyze = new() { Text = UiText.Get("Analytics.Analyze"), Size = new Size(210, 38) };
+    private readonly SimpleButton _cancel = new() { Text = UiText.Get("Common.Cancel"), Size = new Size(88, 38), Enabled = false };
+    private readonly LabelControl _preview = new() { Dock = DockStyle.Fill, Padding = new Padding(12) };
+    private readonly MemoEdit _output = new() { Dock = DockStyle.Fill, TabIndex = 1 };
+    private readonly LabelControl _status = new() { Dock = DockStyle.Fill };
     private readonly CancellationTokenSource _lifetime = new();
     private CancellationTokenSource? _request;
-    private bool _loading;
+    private bool _datesInitialized;
 
     public AnalyticsView(IServiceScopeFactory scopeFactory)
     {
         _scopeFactory = scopeFactory;
-        BackColor = ThemeManager.Canvas;
-        var root = new TableLayoutPanel { Dock = DockStyle.Fill, ColumnCount = 1, RowCount = 5, BackColor = ThemeManager.Canvas, Padding = new Padding(16) };
-        root.RowStyles.Add(new RowStyle(SizeType.Absolute, 52));
-        root.RowStyles.Add(new RowStyle(SizeType.Absolute, 76));
-        root.RowStyles.Add(new RowStyle(SizeType.Absolute, 64));
-        root.RowStyles.Add(new RowStyle(SizeType.Absolute, 105));
+        var root = new TableLayoutPanel
+        {
+            Dock = DockStyle.Fill, ColumnCount = 1, RowCount = 4, BackColor = ThemeManager.Canvas, Padding = new Padding(8)
+        };
+        root.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100));
+        root.RowStyles.Add(new RowStyle(SizeType.AutoSize));
+        root.RowStyles.Add(new RowStyle(SizeType.Absolute, 40));
+        root.RowStyles.Add(new RowStyle(SizeType.Absolute, 80));
         root.RowStyles.Add(new RowStyle(SizeType.Percent, 100));
-        var dateRow = new FlowLayoutPanel { Dock = DockStyle.Fill, WrapContents = false, BackColor = ThemeManager.Canvas, Padding = new Padding(0, 8, 0, 0) };
-        _from.Width = 160; _to.Width = 160;
-        _from.Properties.DisplayFormat.FormatString = "dd.MM.yyyy"; _from.Properties.DisplayFormat.FormatType = DevExpress.Utils.FormatType.DateTime;
-        _to.Properties.DisplayFormat.FormatString = "dd.MM.yyyy"; _to.Properties.DisplayFormat.FormatType = DevExpress.Utils.FormatType.DateTime;
-        dateRow.Controls.AddRange([new LabelControl { Text = "Başlangıç", Padding = new Padding(0, 8, 0, 0), AutoSizeMode = LabelAutoSizeMode.None, Width = 78 }, _from,
-            new LabelControl { Text = "Bitiş", Padding = new Padding(16, 8, 0, 0), AutoSizeMode = LabelAutoSizeMode.None, Width = 64 }, _to]);
-        var actions = new FlowLayoutPanel { Dock = DockStyle.Fill, BackColor = ThemeManager.Canvas };
-        _analyze.Text = "İşletme analizini çalıştır"; _analyze.Width = 210; _analyze.Height = 40; ThemeManager.ApplyPrimaryButton(_analyze);
-        _cancel.Text = "İptal"; _cancel.Width = 90; _cancel.Height = 40; _cancel.Enabled = false;
-        actions.Controls.AddRange([_analyze, _cancel]);
-        _preview.Dock = DockStyle.Fill; _preview.Padding = new Padding(12); _preview.Appearance.BackColor = ThemeManager.Surface;
-        _preview.Appearance.ForeColor = ThemeManager.PrimaryText; _preview.Appearance.Font = new Font("Segoe UI", 9.5F);
-        _preview.Appearance.Options.UseBackColor = true; _preview.Appearance.Options.UseForeColor = true; _preview.Appearance.Options.UseFont = true;
-        _status.Dock = DockStyle.Fill; _status.Appearance.ForeColor = ThemeManager.SecondaryText; _status.Appearance.Options.UseForeColor = true;
-        _output.Dock = DockStyle.Fill; _output.Properties.ReadOnly = true; _output.Properties.ScrollBars = ScrollBars.Vertical;
-        _output.Properties.Appearance.BackColor = ThemeManager.Surface; _output.Properties.Appearance.ForeColor = ThemeManager.PrimaryText;
-        _output.Properties.Appearance.Options.UseBackColor = true; _output.Properties.Appearance.Options.UseForeColor = true;
-        _analyze.Click += async (_, _) => await AnalyzeAsync();
+        var toolbar = new FlowLayoutPanel { Dock = DockStyle.Fill, AutoSize = true, TabIndex = 0 };
+        AddDateField(toolbar, _from, "Analytics.From", 0);
+        AddDateField(toolbar, _to, "Analytics.To", 1);
+        _analyze.TabIndex = 2;
+        _cancel.TabIndex = 3;
+        ThemeManager.ApplyPrimaryButton(_analyze);
+        toolbar.Controls.AddRange([_analyze, _cancel]);
+
+        _preview.Appearance.BackColor = ThemeManager.Surface;
+        _preview.Appearance.ForeColor = ThemeManager.PrimaryText;
+        _preview.Appearance.Font = new Font("Segoe UI", 10F);
+        _output.Properties.ReadOnly = true;
+        _output.Properties.ScrollBars = ScrollBars.Vertical;
+        _output.Properties.Appearance.BackColor = ThemeManager.Surface;
+        _output.Properties.Appearance.ForeColor = ThemeManager.PrimaryText;
+        _output.Properties.Appearance.Font = new Font("Segoe UI", 10F);
+        _output.AccessibleName = UiText.Get("Nav.Analytics");
+
+        _analyze.Click += async (_, _) => await LoadAnalysisAsync(true, CancellationToken.None);
         _cancel.Click += (_, _) => _request?.Cancel();
-        root.Controls.Add(dateRow, 0, 0); root.Controls.Add(actions, 0, 1); root.Controls.Add(_status, 0, 2);
-        root.Controls.Add(_preview, 0, 3); root.Controls.Add(_output, 0, 4);
+        root.Controls.Add(toolbar, 0, 0);
+        root.Controls.Add(_status, 0, 1);
+        root.Controls.Add(_preview, 0, 2);
+        root.Controls.Add(_output, 0, 3);
         Controls.Add(root);
     }
 
-    public async Task OnNavigatedToAsync(CancellationToken ct)
+    private void AddDateField(Control toolbar, DateEdit editor, string key, int index)
     {
-        if (_loading || IsDisposed) return;
-        var today = DateOnly.FromDateTime(DateTime.Today);
-        _to.DateTime = today.ToDateTime(TimeOnly.MinValue);
-        _from.DateTime = today.AddDays(-29).ToDateTime(TimeOnly.MinValue);
-        using var linked = CancellationTokenSource.CreateLinkedTokenSource(ct, _lifetime.Token);
-        try
+        var field = new FlowLayoutPanel { AutoSize = true, WrapContents = false, TabIndex = index };
+        var label = new LabelControl { Text = UiText.Get(key), Margin = new Padding(0, 10, 8, 0), TabStop = false };
+        editor.AccessibleName = label.Text;
+        editor.Width = 142;
+        editor.Margin = new Padding(0, 8, 12, 0);
+        editor.Properties.DisplayFormat.FormatType = DevExpress.Utils.FormatType.DateTime;
+        editor.Properties.DisplayFormat.FormatString = "dd.MM.yyyy";
+        editor.EditValueChanged += (_, _) =>
         {
-            await using var scope = _scopeFactory.CreateAsyncScope();
-            var service = scope.ServiceProvider.GetRequiredService<BusinessAnalysisService>();
-            var metrics = await service.GetMetricsAsync(DateOnly.FromDateTime(_from.DateTime), today, linked.Token);
-            RenderMetrics(metrics);
-            _status.Text = "Ölçüler veritabanından yüklendi. Analiz yalnız bu toplulaştırılmış değerleri kullanır.";
-        }
-        catch (Exception exception) { _status.Text = SafeMessage(exception); }
+            if (_request is not null || IsDisposed) return;
+            _preview.Text = _output.Text = string.Empty;
+            SetStatus("Analytics.Changed");
+        };
+        field.Controls.AddRange([label, editor]);
+        toolbar.Controls.Add(field);
     }
 
-    private async Task AnalyzeAsync()
+    public Task OnNavigatedToAsync(CancellationToken ct) => LoadAnalysisAsync(false, ct);
+
+    private async Task LoadAnalysisAsync(bool analyze, CancellationToken ct)
     {
-        if (_loading || !DateOnly.TryParse(_from.Text, out var from) || !DateOnly.TryParse(_to.Text, out var to))
-        { _status.Text = "Geçerli başlangıç ve bitiş tarihleri seçin."; return; }
-        _loading = true; _analyze.Enabled = false; _cancel.Enabled = true; _output.Text = string.Empty;
-        _request = CancellationTokenSource.CreateLinkedTokenSource(_lifetime.Token);
+        if (_request is not null || IsDisposed) return;
+        using var request = CancellationTokenSource.CreateLinkedTokenSource(ct, _lifetime.Token);
+        _request = request;
+        _from.Enabled = _to.Enabled = _analyze.Enabled = false;
+        _cancel.Enabled = analyze;
+        if (analyze) _cancel.Focus();
+        _preview.Text = _output.Text = string.Empty;
+        SetStatus("Common.Loading");
         try
         {
             await using var scope = _scopeFactory.CreateAsyncScope();
+            if (!_datesInitialized)
+            {
+                var today = scope.ServiceProvider.GetRequiredService<IClock>().Today;
+                _from.DateTime = today.AddDays(-29).ToDateTime(TimeOnly.MinValue);
+                _to.DateTime = today.ToDateTime(TimeOnly.MinValue);
+                _datesInitialized = true;
+            }
+            if (_from.EditValue is not DateTime start || _to.EditValue is not DateTime end)
+            {
+                SetStatus("Analytics.Date", ThemeManager.Error);
+                return;
+            }
+
+            var from = DateOnly.FromDateTime(start);
+            var to = DateOnly.FromDateTime(end);
             var service = scope.ServiceProvider.GetRequiredService<BusinessAnalysisService>();
-            var metrics = await service.GetMetricsAsync(from, to, _request.Token);
-            RenderMetrics(metrics);
-            var result = await service.AnalyzeAsync(from, to, _request.Token);
-            _output.Text = $"ÖZET\r\n{result.Summary}\r\n\r\nBULGULAR\r\n{string.Join("\r\n", result.Findings.Select(x => "• " + x))}\r\n\r\nÖNERİLER\r\n{string.Join("\r\n", result.Recommendations.Select(x => "• " + x))}\r\n\r\nSINIRLILIKLAR\r\n{result.Limitations}";
-            _status.Text = "Analiz tamamlandı.";
+            if (!analyze)
+            {
+                var metrics = await service.GetMetricsAsync(from, to, request.Token);
+                request.Token.ThrowIfCancellationRequested();
+                RenderMetrics(metrics);
+                SetStatus("Analytics.Ready");
+                return;
+            }
+
+            var result = await service.AnalyzeAsync(from, to, metrics =>
+            {
+                RenderMetrics(metrics);
+                SetStatus("Analytics.Pending", ThemeManager.Accent);
+            }, request.Token);
+            request.Token.ThrowIfCancellationRequested();
+            _output.Text = UiText.Format("Analytics.Result", result.Summary, Bullets(result.Findings),
+                Bullets(result.Recommendations), result.Limitations);
+            SetStatus("Analytics.Success", ThemeManager.Success);
         }
-        catch (OperationCanceledException) { _status.Text = "Analiz iptal edildi."; }
-        catch (Exception exception) { _status.Text = SafeMessage(exception); }
-        finally { _request.Dispose(); _request = null; _loading = false; if (!IsDisposed) { _analyze.Enabled = true; _cancel.Enabled = false; } }
+        catch (OperationCanceledException) when (request.IsCancellationRequested)
+        {
+            if (!IsDisposed) SetStatus("Analytics.Cancelled");
+        }
+        catch (Exception exception)
+        {
+            if (!IsDisposed)
+                SetStatus(exception switch
+                {
+                    EmptyAnalysisException => "Analytics.Empty",
+                    ArgumentOutOfRangeException => "Analytics.Range",
+                    TimeoutException => "Analytics.Timeout",
+                    HttpRequestException { StatusCode: HttpStatusCode.TooManyRequests } => "Analytics.Limit",
+                    HttpRequestException { StatusCode: HttpStatusCode.Unauthorized or HttpStatusCode.Forbidden } => "Analytics.Auth",
+                    HttpRequestException { StatusCode: >= HttpStatusCode.InternalServerError } => "Analytics.Busy",
+                    _ => "Analytics.Error"
+                }, ThemeManager.Error);
+        }
+        finally
+        {
+            _request = null;
+            if (!IsDisposed)
+            {
+                _from.Enabled = _to.Enabled = _analyze.Enabled = true;
+                if (_cancel.Focused) _analyze.Focus();
+                _cancel.Enabled = false;
+            }
+        }
+    }
+
+    private static string Bullets(IEnumerable<string> lines) =>
+        string.Join(Environment.NewLine, lines.Select(line => "• " + line));
+
+    private void SetStatus(string key, Color? color = null)
+    {
+        _status.Text = UiText.Get(key);
+        _status.Appearance.ForeColor = color ?? ThemeManager.SecondaryText;
     }
 
     private void RenderMetrics(AnalysisMetrics m) => _preview.Text =
-        $"SEÇİLEN DÖNEMİN GERÇEK VERİLERİ\r\nAktif üye: {m.ActiveMemberCountToday:N0}   •   7 günde bitecek: {m.ExpiringNext7Days:N0}   •   Tahsilat: {m.CollectionsInRangeTry:N2} ₺\r\nZiyaret: {m.VisitsInRange:N0}   •   Yeni üyelik: {m.NewMembershipsInRange:N0}   •   Açık bakiye: {m.OutstandingBalanceTodayTry:N2} ₺";
-
-    private static string SafeMessage(Exception exception) => exception switch
-    {
-        ArgumentOutOfRangeException => "Tarih aralığı 1 ile 365 gün arasında olmalıdır.",
-        InvalidOperationException => exception.Message,
-        TimeoutException => "Gemini yanıt vermedi. İnternet bağlantısını kontrol edip yeniden deneyin.",
-        _ => "Analiz tamamlanamadı. Bağlantıyı veya API yapılandırmasını kontrol edin."
-    };
+        UiText.Format("Analytics.Today", m.ActiveMemberCountToday, m.ExpiringNext7Days, m.OutstandingBalanceTodayTry) +
+        Environment.NewLine + UiText.Format("Analytics.Period", m.NewMembershipsInRange, m.VisitsInRange, m.CollectionsInRangeTry);
 
     protected override void Dispose(bool disposing)
     {
-        if (disposing) { _lifetime.Cancel(); _request?.Cancel(); _lifetime.Dispose(); }
+        if (disposing && !IsDisposed)
+        {
+            _lifetime.Cancel();
+            _lifetime.Dispose();
+        }
         base.Dispose(disposing);
     }
 }
