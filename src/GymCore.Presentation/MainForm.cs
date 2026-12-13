@@ -2,6 +2,7 @@ using DevExpress.XtraBars.Navigation;
 using DevExpress.XtraEditors;
 using GymCore.Presentation.Common;
 using GymCore.Presentation.Modules.Attendance;
+using GymCore.Presentation.Modules.Analytics;
 using GymCore.Presentation.Modules.Dashboard;
 using GymCore.Presentation.Modules.Members;
 using GymCore.Presentation.Modules.Memberships;
@@ -212,6 +213,7 @@ public sealed class MainForm : XtraForm
         "Memberships" => new MembershipView(_scopeFactory),
         "Payments" => new PaymentView(_scopeFactory),
         "Attendance" => new AttendanceView(_scopeFactory),
+        "Analytics" => new AnalyticsView(_scopeFactory),
         _ => new PagePlaceholder(UiText.Get("Shell.RouteInProgress"))
     };
 

@@ -26,7 +26,7 @@ public sealed class DashboardTests
     public async Task AnalysisRejectsReverseOrLongerThan365DayRanges(int dayOffset)
     {
         var query = new RecordingStatisticsQuery();
-        var service = new BusinessAnalysisService(query, new FixedClock(Today));
+        var service = new BusinessAnalysisService(query, new FixedClock(Today), new StubAnalyst());
 
         await Assert.ThrowsAsync<ArgumentOutOfRangeException>(() =>
             service.GetMetricsAsync(Today, Today.AddDays(dayOffset), CancellationToken.None));
@@ -37,7 +37,7 @@ public sealed class DashboardTests
     public async Task AnalysisAcceptsOneTo365InclusiveDaysAndUsesClockToday()
     {
         var query = new RecordingStatisticsQuery();
-        var service = new BusinessAnalysisService(query, new FixedClock(Today));
+        var service = new BusinessAnalysisService(query, new FixedClock(Today), new StubAnalyst());
 
         var metrics = await service.GetMetricsAsync(Today.AddDays(-364), Today, CancellationToken.None);
 
@@ -47,10 +47,33 @@ public sealed class DashboardTests
         Assert.Equal(Today, metrics.ToInclusive);
     }
 
+    [Fact]
+    public async Task EmptyMetricsDoNotCallAnalyst()
+    {
+        var query = new RecordingStatisticsQuery();
+        var analyst = new CountingAnalyst();
+        var service = new BusinessAnalysisService(query, new FixedClock(Today), analyst);
+        await Assert.ThrowsAsync<InvalidOperationException>(() => service.AnalyzeAsync(Today, Today, CancellationToken.None));
+        Assert.Equal(0, analyst.Calls);
+    }
+
     private sealed class FixedClock(DateOnly today) : IClock
     {
         public DateTimeOffset UtcNow => new(2026, 12, 11, 12, 0, 0, TimeSpan.Zero);
         public DateOnly Today { get; } = today;
+    }
+
+    private sealed class StubAnalyst : IBusinessAnalyst
+    {
+        public Task<AnalysisResult> AnalyzeAsync(AnalysisMetrics metrics, CancellationToken ct) =>
+            Task.FromResult(new AnalysisResult("summary", [], [], "limitations"));
+    }
+
+    private sealed class CountingAnalyst : IBusinessAnalyst
+    {
+        public int Calls { get; private set; }
+        public Task<AnalysisResult> AnalyzeAsync(AnalysisMetrics metrics, CancellationToken ct)
+        { Calls++; return Task.FromResult(new AnalysisResult("summary", [], [], "limitations")); }
     }
 
     private sealed class RecordingStatisticsQuery : IStatisticsQuery

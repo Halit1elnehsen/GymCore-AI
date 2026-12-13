@@ -16,6 +16,7 @@
   <ItemGroup>
     <ProjectReference Include="..\..\src\GymCore.Domain\GymCore.Domain.csproj" />
     <ProjectReference Include="..\..\src\GymCore.Application\GymCore.Application.csproj" />
+    <ProjectReference Include="..\..\src\GymCore.Infrastructure\GymCore.Infrastructure.csproj" />
   </ItemGroup>
   <ItemGroup><Using Include="Xunit" /></ItemGroup>
 </Project>

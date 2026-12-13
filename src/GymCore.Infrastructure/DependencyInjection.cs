@@ -1,6 +1,7 @@
 using GymCore.Application.Abstractions;
 using GymCore.Infrastructure.Persistence;
 using GymCore.Infrastructure.Persistence.Repositories;
+using GymCore.Infrastructure.Analytics;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.DependencyInjection.Extensions;
@@ -30,6 +31,9 @@ public static class DependencyInjection
         services.TryAddScoped<IPaymentRepository, EfPaymentRepository>();
         services.TryAddScoped<IAttendanceRepository, EfAttendanceRepository>();
         services.TryAddScoped<IStatisticsQuery, EfStatisticsQuery>();
+        services.AddHttpClient(nameof(GeminiBusinessAnalyst), client => client.Timeout = Timeout.InfiniteTimeSpan);
+        services.TryAddScoped<IBusinessAnalyst>(provider => new GeminiBusinessAnalyst(
+            provider.GetRequiredService<IHttpClientFactory>().CreateClient(nameof(GeminiBusinessAnalyst))));
         return services;
     }
 }

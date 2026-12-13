@@ -4,6 +4,7 @@ using GymCore.Application.Members;
 using GymCore.Application.Memberships;
 using GymCore.Application.Payments;
 using GymCore.Application.Dashboard;
+using GymCore.Application.Analytics;
 using GymCore.Infrastructure;
 using GymCore.Presentation.Common;
 using GymCore.Presentation.Theme;
@@ -55,7 +56,8 @@ internal static class Program
                 .AddScoped<MembershipService>()
                 .AddScoped<PaymentService>()
                 .AddScoped<AttendanceService>()
-                .AddScoped<DashboardService>();
+                .AddScoped<DashboardService>()
+                .AddScoped<BusinessAnalysisService>();
             using var provider = services
                 .BuildServiceProvider(new ServiceProviderOptions { ValidateOnBuild = true, ValidateScopes = true });
             System.Windows.Forms.Application.Run(new MainForm(provider.GetRequiredService<IServiceScopeFactory>()));

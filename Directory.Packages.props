@@ -6,6 +6,7 @@
     <PackageVersion Include="DevExpress.Win" Version="26.1.7" />
     <PackageVersion Include="DevExpress.Win.Charts" Version="26.1.7" />
     <PackageVersion Include="Microsoft.EntityFrameworkCore.Design" Version="10.0.16" />
+    <PackageVersion Include="Microsoft.Extensions.Http" Version="10.0.16" />
     <PackageVersion Include="Microsoft.NET.Test.Sdk" Version="17.14.1" />
     <PackageVersion Include="Npgsql.EntityFrameworkCore.PostgreSQL" Version="10.0.4" />
     <PackageVersion Include="coverlet.collector" Version="6.0.4" />
