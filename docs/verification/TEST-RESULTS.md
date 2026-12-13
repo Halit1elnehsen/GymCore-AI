@@ -57,3 +57,7 @@ v1.0.0 tag'i veya GitHub Release oluşturulmadı. Lisans hakkı doğrulaması, D
 - [DevExpress Universal EULA §1.4](https://www.devexpress.com/support/eulas/universal.xml)
 - docs/verification/DEMO.md, T03 uygulama içi demo ve gerçek ekran görüntüleri
 - docs/superpowers/plans/2026-12-11-gymcore-ai-master-plan.md, T04 kabul kapısı
+
+## Son GitHub klon doğrulaması — 13.12.2026
+
+T04 dokümantasyon commit'leri gönderildikten sonra temiz klon `origin/main` üzerinden `a927f29`'dan `19a21d6`'ya fast-forward güncellendi. Bu en güncel klondan Release yapılandırmasında yeniden çalıştırılan birim testleri 54/54, PostgreSQL entegrasyon testleri 48/48 geçti; başarısız/atlanan test yok. Bu son adım UI uygulamasını açmadı ve yeni veritabanı kurmadı; GUI clean-install kriteri DX1000/trial kapısı nedeniyle hâlâ BLOCKED.
