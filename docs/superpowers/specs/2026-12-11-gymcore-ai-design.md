@@ -1,11 +1,11 @@
 # GymCore AI — Software Design Specification
 
-**Belge:** SDS-001 | **Sürüm:** 1.0 | **Tarih:** 11.12.2026 | **Durum:** Approved v1.0
+**Belge:** SDS-001 | **Sürüm:** 1.1 | **Tarih:** 14.12.2026 | **Durum:** Approved v1.1
 **Hedef teslim:** 14.12.2026 (11–14 Aralık, dört takvim günü)
 **Konu:** Yapay zekâ destekli spor salonu üyelik takip sistemi
 **Muhatap:** Proje sahibi, Antigravity, Codex ve projeyi inceleyen geliştiriciler
 
-> Bu belge Brainstorming aşamasında hazırlanan v0.9 tasarımının onaylı v1.0 kaydıdır. Kullanıcı 11.12.2026 tarihinde tasarımı, §1.2 ve §7 işletme varsayımlarını ve dört günlük Master Planı onaylamıştır. v1.0 yalnızca sürüm ve onay durumunu kaydeder; mimari, teknoloji ve ürün kapsamı değişmemiştir. GitHub deposu oluşturuldu; uygulama kodu ve test sonuçları henüz mevcut değildir.
+> Bu belge ilk tasarımın ve işletme kararlarının onaylı v1.0 kaydı üzerine hazırlanmış 14.12.2026 tarihli v1.1 görsel güncellemesidir. Kullanıcı beyaz-mavi GymCore arayüzünü onayladı; önceki turuncu-siyah görsel kimlik bu kararla değiştirildi. Mimari, teknoloji, işlev kapsamı ve dört günlük Master Plan değişmemiştir.
 
 ## 1. Amaç, kullanıcı ve başarı ölçütü
 
@@ -22,7 +22,7 @@ Başarı: PostgreSQL üzerinde gerçek ve kalıcı verilerle çalışan, DevExpr
 | Veritabanı | PostgreSQL |
 | Veri erişimi | Entity Framework Core |
 | AI sağlayıcısı | Gemini API |
-| Görsel kimlik | Sport Black & Orange |
+| Görsel kimlik | Açık beyaz-mavi GymCore arayüzü (14.12.2026 tarihli kullanıcı onayı) |
 | Navigasyon | Modern Sidebar Dashboard |
 | Dil | Türkçe + localization altyapısı |
 | Kapsam | Professional Core + kontrollü bonuslar |
@@ -366,7 +366,7 @@ DB/connection exception durumunda rollback/dispose, güvenli log ve kullanıcıy
 
 ## 9. UI/UX tasarım sistemi
 
-Sport Black & Orange: arka plan `#121212`, sidebar `#1B1B1B`, kart `#242424`, vurgu `#FF8A34`, birincil metin `#F5F5F5`, ikincil metin `#B5B5B5`, başarı `#45C78A`, hata `#F07171`. Turuncu buton metni koyu; durum yalnız renkle anlatılmaz. Segoe UI, 8 px spacing grid; kontroller klavye ile erişilebilir; tooltip/label, focus, DPI ve 1280×720 minimum hedef, 1440×900 tasarım referansı. DevExpress skin ve palette kullanılabilirliğini kurulu sürümde doğrula; desteklenmeyen özel çizim zorlaması yok.
+Beyaz-mavi GymCore: çalışma zemini `#F3F6FB`, sidebar/kart `#FFFFFF`, vurgu `#3478F6`, hover `#2465DA`, birincil metin `#17243A`, ikincil metin `#687991`, başarı `#16856B`, hata `#CC4251`, sınır `#DCE5F0`. Seçili menü ve satırlarda açık mavi zemin, beyaz yazılı mavi birincil düğmeler kullanılır. Segoe UI, 8 px spacing grid; kontroller klavye ile erişilebilir; tooltip/label, focus, DPI ve 1280×720 minimum hedef, 1440×900 tasarım referansı. DevExpress Office2019White skin ve palette kurulu sürümde doğrulanır.
 
 ```text
 ┌─────────────────────────────────────────────────────────────────────┐

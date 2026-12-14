@@ -119,3 +119,11 @@ T03.3 düzeltmeleri ve canlı kanıtlar `60b4a8c` ile gönderildi. GitHub ad ç�
 - **T04.3 — release/handoff:** Public depo ve `origin` eşleşmesi doğrulandı. T04.1 doğrulama kaydı `60ed06a`, T04.2 rapor/sunum teslimleri `4be6680`, T04.3 kabul kaydı `19a21d6` ve final klon/doğrulama notu `4dfc958` commit'leri `origin/main` dalına gönderildi. Temiz klon `19a21d6`'ya fast-forward çekildi; en güncel kopyada 54 birim + 48 PostgreSQL entegrasyon testi tekrar geçti. v1.0.0 için gerekli lisans ve GUI clean-install kriterleri açık kaldı; final durum **BLOCKED release candidate**, v1.0.0 değil.
 - **Doküman görsel denetimi:** `GymCore_AI_Proje_Raporu.docx` Word ile PDF'e çevrildi; PDF A4, 7 sayfa. Kapak, başlıklar, ER/UML çizimleri, test tabloları ve ekran görüntüleri tüm sayfalarda taşma/kırpılma yönünden incelendi. PPTX uygulamasında PowerPoint açılışı ve canlı sunum yapılmadı; yalnız Artifact Tool render/paket doğrulaması yapıldı.
 - **Çalışma kapısı:** T04 bağımsız kalite ve teslim artefaktları doğrulandı; lisans nedeniyle release kabul kriterleri tamamlanmadı. Son klon testleri `19a21d6` üzerindeydi; `4dfc958` takip notu yalnız doğrulama/dokümantasyon güncelledi. Gün 4 sonucu BLOCKED olarak raporlanıp burada durulacak.
+
+## T04 sonrası — Beyaz-mavi arayüz yenilemesi — 14.12.2026
+
+- Kullanıcı eski turuncu-siyah tema yerine yeni beyaz-mavi tasarımın GymCore AI uygulamasının arayüzü olmasını onayladı. DevExpress WinForms, Clean Architecture, PostgreSQL/EF Core, görev kapsamı ve günlük geçmişi korundu.
+- Ortak DevExpress teması ve gerçek uygulama dashboard/sidebar/tabloları güncellendi. DB şeması, demo seed ve üye verileri değiştirilmedi.
+- Build: 0 hata, DevExpress DX1000 uyarısı. Testler: 54/54 birim ve 48/48 PostgreSQL entegrasyon; başarısız/atlanan yok.
+- Yerel uygulamada dashboard ve üye ekranı beyaz-mavi tema ve canlı PostgreSQL bağlantısıyla görsel olarak kontrol edildi. Bağlantı yalnız uygulama süreci için ayarlandı; kullanıcı/makine ortam değişkenine kaydedilmedi. Ayrıntılar `UI-REFRESH.md`.
+- Bu takip işi T04'ün engelli v1.0.0 release kararını değiştirmez. DX1000 lisans uyarısı sürmektedir.

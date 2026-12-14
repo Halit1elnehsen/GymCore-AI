@@ -8,7 +8,9 @@
 
 **Tech Stack:** Visual Studio 2026, C#/.NET 10, DevExpress WinForms, PostgreSQL, EF Core/Npgsql 10, Gemini Developer API, xUnit, GitHub.
 
-**Spec:** `docs/superpowers/specs/2026-12-11-gymcore-ai-design.md` (Approved v1.0); `docs/design/APPROVAL-AND-REFERENCES.md`; `docs/design/ER-DIAGRAM.md`.
+**Spec:** `docs/superpowers/specs/2026-12-11-gymcore-ai-design.md` (Approved v1.1, visual update 14.12.2026); `docs/design/APPROVAL-AND-REFERENCES.md`; `docs/design/ER-DIAGRAM.md`.
+
+> **Post-plan UI decision (14.12.2026):** The user approved replacing Sport Black & Orange with GymCore AI's white-and-blue visual design. The four-day schedule, architecture, technology, features and data rules remain unchanged. See the follow-up UI refresh plan for the implementation.
 
 **Takvim:** 11–14.12.2026. Günlük süreler tahmindir, kapasite ve kurulum doğrulanmadan garanti değildir. Her gün yalnızca o günün ana görevi yürütülür. Gün sonunda kabul kapısı ve PROGRESS.md tamamlanır; sonra durulur ve sonraki gün için kullanıcı onayı beklenir. Core bitmeden bonus yok.
 
@@ -23,7 +25,7 @@ Repository: `GymCore-AI`, public, default branch `main`. Use Conventional Commit
 - `net10.0` core/test, `net10.0-windows` UI; Visual Studio ve DevExpress uyumlu kesin yamaları T01.1'de doğrula; sessiz teknoloji değişimi yok.
 - PostgreSQL tek şube/tek operatör; para TRY decimal/numeric(12,2), zaman UTC, salon günü Europe/Istanbul; `DateOnly` üyelik takvimi. Üyelik exclusive end. Tasarım §6 ve §7 normatif.
 - FR-01–08 ve gerçek Gemini zorunlu; Excel export, rapor, yedekleme yalnız çekirdek yeşil ve zaman varsa; login, turnike, dondurma, SMS, çok şube kapsam dışı.
-- UI Türkçe, `.resx` kaynakları; İngilizce C# ve DB isimleri. Sport Black & Orange (`#121212`, `#1B1B1B`, `#242424`, `#FF8A34`, `#F5F5F5`), sidebar. Sade DevExpress kontrolleri ve Grid DTO binding.
+- UI Türkçe, `.resx` kaynakları; İngilizce C# ve DB isimleri. Güncel açık beyaz-mavi palet SDS-001 §9'da; sidebar. Sade DevExpress kontrolleri ve Grid DTO binding.
 - Parola, API anahtarı, bağlantı dizesi, NuGet feed key, lisans ve gerçek üye verileri GitHub'a konmaz. Ayrı test DB. Git geçmişi gerçek işlemleri yansıtır; başarısız testi başarı diye gösterme. Paket sürümlerini pinle, restore doğrula.
 - İş kuralları formda bulunmaz. Her yazma aynı scoped DbContext/transaction; üye satırını kilitle, gerekirse sonra paket. Bağımlılıklar `Presentation → Application → Domain`, `Infrastructure → Application, Domain`, yalnız composition root'ta `Presentation → Infrastructure`. Singleton DbContext yok.
 - Yeni karmaşık framework, event bus, MediatR, generic repository, microservice yok. Kullanıcının kendi öğrenmesi ve bireysel akademik dürüstlük önemli; AI yardımını raporda açıkla.
@@ -175,7 +177,7 @@ Run from repo root using PowerShell. Actual restore may require licensed DevExpr
 - **Execution status (13.12.2026)** — PASS. Verified seven real DevExpress views at 1280×720 and 1440×900 with DeviceDpi 120. [Manual checks and screenshots](../../verification/DEMO.md) record physical dimensions, logical image sizes and focus order.
 - [x] Manual checks before changes and verification after fixes — 1280×720 and 125% DPI, keyboard tab order, resizable form, Turkish chars, `1.234,56 ₺` interpretation. Identify issues. Add test for culture parsing if custom parsing used; prefer DevExpress numeric controls bound to decimal, no manual parse.
 - [x] Implement XtraForm/AccordionControl sidebar with seven routes, shared header/body, orange active selection, dark skin/palette, consistent fonts spacing (8/16/24 px), grids readable, clear row actions. Central `.resx` resource retrieval (all UI text including errors, DevExpress localization when installed); no hardcoded visible English labels except brand. Maintain focus, contrast, empty/loading/error/success states; async operations through per-use-case scope, try/catch, cancellation, finally re-enable buttons. Avoid cross-thread UI errors. Navigation refresh after mutations; dispose views safely.
-- [x] Manual check all existing views at 1280×720/125% and normal screen; no clipping, all actions reachable, keyboard and Turkish labels usable. Capture actual screenshots. Commit `style: unify Sport Black and Orange DevExpress UI`.
+- [x] T03 kapsamındaki manuel kontrol, 14.12.2026 tarihli görsel güncellemeden öncedir. Güncel beyaz-mavi palet ve canlı ekran doğrulaması `docs/verification/UI-REFRESH.md` içinde ayrı izlenir. Commit `style: unify Sport Black and Orange DevExpress UI`.
 
 ### T03.2 — Dashboard and statistics
 **Files:** IStatisticsQuery, DashboardDto/Service, EfStatisticsQuery, DashboardView, DashboardTests, DashboardQueryTests, AnalysisMetrics DTO (shared with T03.3). **Consumes:** T02.3–10. **Produces:** FR-06, metric query for AI.

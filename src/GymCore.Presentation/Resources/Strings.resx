@@ -6,9 +6,9 @@
   <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
   <data name="App.Name" xml:space="preserve"><value>GymCore AI</value></data>
   <data name="App.Tagline" xml:space="preserve"><value>Salon yönetimi</value></data>
-  <data name="Shell.Overview" xml:space="preserve"><value>GENEL BAKIŞ</value></data>
-  <data name="Shell.Management" xml:space="preserve"><value>YÖNETİM</value></data>
-  <data name="Shell.Analysis" xml:space="preserve"><value>ANALİZ</value></data>
+  <data name="Shell.Overview" xml:space="preserve"><value>Genel Bakış</value></data>
+  <data name="Shell.Management" xml:space="preserve"><value>Yönetim</value></data>
+  <data name="Shell.Analysis" xml:space="preserve"><value>Analiz</value></data>
   <data name="Nav.Dashboard" xml:space="preserve"><value>Genel Bakış</value></data>
   <data name="Nav.Members" xml:space="preserve"><value>Üyeler</value></data>
   <data name="Nav.Plans" xml:space="preserve"><value>Paketler</value></data>
@@ -41,10 +41,10 @@
   <data name="Common.Apply" xml:space="preserve"><value>Uygula</value></data>
   <data name="Common.Search" xml:space="preserve"><value>Ara</value></data>
   <data name="Common.Clear" xml:space="preserve"><value>Temizle</value></data>
-  <data name="Dashboard.Kpi1" xml:space="preserve"><value>AKTİF ÜYE</value></data>
-  <data name="Dashboard.Kpi2" xml:space="preserve"><value>7 GÜNDE BİTECEK</value></data>
-  <data name="Dashboard.Kpi3" xml:space="preserve"><value>BU AY TAHSİLAT</value></data>
-  <data name="Dashboard.Kpi4" xml:space="preserve"><value>BUGÜNKÜ GİRİŞ</value></data>
+  <data name="Dashboard.Kpi1" xml:space="preserve"><value>Aktif üye</value></data>
+  <data name="Dashboard.Kpi2" xml:space="preserve"><value>7 gün içinde bitiyor</value></data>
+  <data name="Dashboard.Kpi3" xml:space="preserve"><value>Bu ay tahsilat</value></data>
+  <data name="Dashboard.Kpi4" xml:space="preserve"><value>Bugünkü giriş</value></data>
   <data name="Dashboard.RevenueTitle" xml:space="preserve"><value>6 Aylık Tahsilat</value></data>
   <data name="Dashboard.StatusTitle" xml:space="preserve"><value>Üyelik Durumları</value></data>
   <data name="Dashboard.ExpiringTitle" xml:space="preserve"><value>Yenilenecek üyelikler</value></data>

@@ -50,8 +50,7 @@ public sealed class DashboardView : XtraUserControl, INavigationAware
         {
             _cards.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 25));
             var card = new PanelControl { Padding = new Padding(12, 8, 8, 4), Dock = DockStyle.Fill, Margin = new Padding(6), BorderStyle = DevExpress.XtraEditors.Controls.BorderStyles.NoBorder };
-            card.Appearance.BackColor = ThemeManager.Surface;
-            card.Appearance.Options.UseBackColor = true;
+            ThemeManager.ApplyCard(card);
             var title = new LabelControl { Text = UiText.Get($"Dashboard.Kpi{column + 1}"), Dock = DockStyle.Top, AutoSizeMode = LabelAutoSizeMode.None, Height = 22 };
             title.Appearance.ForeColor = ThemeManager.SecondaryText;
             title.Appearance.Options.UseForeColor = true;
@@ -172,14 +171,14 @@ public sealed class DashboardView : XtraUserControl, INavigationAware
                 {
                     "Active" => ThemeManager.Accent,
                     "Cancelled" => ThemeManager.Error,
-                    "Upcoming" => ColorTranslator.FromHtml("#6FA8DC"),
-                    _ => ColorTranslator.FromHtml("#777777")
+                    "Upcoming" => ColorTranslator.FromHtml("#74A7F8"),
+                    _ => ThemeManager.SecondaryText
                 }
             };
             statuses.Points.Add(point);
         }
         statuses.Label.TextPattern = "{A}: {V}";
-        statuses.Label.TextColor = ThemeManager.Canvas;
+        statuses.Label.TextColor = Color.White;
         statuses.Label.BackColor = ThemeManager.PrimaryText;
         statuses.LabelsVisibility = DefaultBoolean.True;
         _statusChart.Series.Add(statuses);
@@ -202,8 +201,7 @@ public sealed class DashboardView : XtraUserControl, INavigationAware
     private static Control ChartPanel(string titleKey, Control body)
     {
         var panel = new PanelControl { Dock = DockStyle.Fill, Margin = new Padding(6), BorderStyle = DevExpress.XtraEditors.Controls.BorderStyles.NoBorder, Padding = new Padding(8) };
-        panel.Appearance.BackColor = ThemeManager.Surface;
-        panel.Appearance.Options.UseBackColor = true;
+        ThemeManager.ApplyCard(panel);
         var title = new LabelControl { Text = UiText.Get(titleKey), Dock = DockStyle.Top, Height = 30 };
         title.Appearance.ForeColor = ThemeManager.PrimaryText;
         title.Appearance.Font = new Font("Segoe UI Semibold", 10F, FontStyle.Bold);

@@ -58,7 +58,7 @@ public sealed class MainForm : XtraForm
         var mark = new LabelControl { Text = "GC", AutoSizeMode = LabelAutoSizeMode.None, Bounds = new Rectangle(20, 18, 42, 42) };
         mark.Appearance.TextOptions.HAlignment = DevExpress.Utils.HorzAlignment.Center;
         mark.Appearance.BackColor = ThemeManager.Accent;
-        mark.Appearance.ForeColor = ColorTranslator.FromHtml("#20150E");
+        mark.Appearance.ForeColor = Color.White;
         mark.Appearance.Font = new Font("Segoe UI Semibold", 13F, FontStyle.Bold);
         mark.Appearance.Options.UseBackColor = true;
         mark.Appearance.Options.UseForeColor = true;
@@ -90,17 +90,17 @@ public sealed class MainForm : XtraForm
         _navigation.Appearance.Item.Normal.ForeColor = ThemeManager.SecondaryText;
         _navigation.Appearance.Item.Normal.Options.UseBackColor = true;
         _navigation.Appearance.Item.Normal.Options.UseForeColor = true;
-        _navigation.Appearance.Item.Hovered.BackColor = ColorTranslator.FromHtml("#2A2A2A");
-        _navigation.Appearance.Item.Hovered.ForeColor = ThemeManager.PrimaryText;
+        _navigation.Appearance.Item.Hovered.BackColor = ThemeManager.Hover;
+        _navigation.Appearance.Item.Hovered.ForeColor = ThemeManager.Accent;
         _navigation.Appearance.Item.Hovered.Options.UseBackColor = true;
         _navigation.Appearance.Item.Hovered.Options.UseForeColor = true;
         _navigation.Appearance.Item.Pressed.BackColor = ThemeManager.Accent;
-        _navigation.Appearance.Item.Pressed.ForeColor = ColorTranslator.FromHtml("#20150E");
+        _navigation.Appearance.Item.Pressed.ForeColor = Color.White;
         _navigation.Appearance.Item.Pressed.Options.UseBackColor = true;
         _navigation.Appearance.Item.Pressed.Options.UseForeColor = true;
         _navigation.Appearance.Group.Normal.BackColor = ThemeManager.Sidebar;
         _navigation.Appearance.Group.Normal.Options.UseBackColor = true;
-        _navigation.Appearance.Group.Normal.ForeColor = ColorTranslator.FromHtml("#8E8E8E");
+        _navigation.Appearance.Group.Normal.ForeColor = ThemeManager.SecondaryText;
         _navigation.Appearance.Group.Normal.Options.UseForeColor = true;
 
         var footer = new PanelControl { Dock = DockStyle.Bottom, Height = 48, BorderStyle = DevExpress.XtraEditors.Controls.BorderStyles.NoBorder, Padding = new Padding(16, 10, 8, 8) };
