@@ -74,5 +74,5 @@
 
 - [x] Run the non-DevExpress Release unit and PostgreSQL integration test projects; distinguish their results from a full application Release build.
 - [x] Run final package vulnerability audit and scan the exact report/README/PPTX deliverables for credential patterns; only documented placeholder values were found.
-- [ ] Stage only verified deliverables, use Conventional Commits, push `main`, and verify public GitHub files.
+- [x] Stage only verified report/docs/demo artifacts, commit with Conventional Commits, push `main`, and verify the raw README and report path on public GitHub.
 - [ ] Do not close the project while any mandatory requirement remains blocked or unverified.
