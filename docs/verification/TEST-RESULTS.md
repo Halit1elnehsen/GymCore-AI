@@ -76,3 +76,13 @@ T04 dokümantasyon commit'leri gönderildikten sonra temiz klon `origin/main` ü
 ## 21.12.2026 — Rapor yayını ve açık kalite kapıları
 
 Revize 22 sayfalı akademik rapor, kullanıcı talimatıyla `docs/report/GymCore_AI_Final_Raporu_2026-12-21.pdf` yolunda yayımlandı. Bu belge yayını, uygulamanın PDF export özelliğinin testi değildir. DevExpress lisans kararı beklemede; ürün içi PDF, Setup.exe, kurulum, güncel UI ve 1280×720/%125 DPI testleri doğrulanmadı. Bunlar tamamlanmış sayılmıyor.
+
+## 21.12.2026 — PDF rapor hizmeti doğrulaması
+
+- `dotnet test tests/GymCore.UnitTests/GymCore.UnitTests.csproj -c Release --no-restore --verbosity minimal` — 61/61 geçti; yeni rapor use case tarih aralığı/cancellation ve QuestPDF çıktısı dahil.
+- `dotnet test tests/GymCore.IntegrationTests/GymCore.IntegrationTests.csproj -c Release --no-restore --verbosity minimal` — 49/49 geçti. Test bağlantısı çalışma öncesi `gymcore_test` olarak doğrulandı; fixture migration yaptı, testler gerçek `gymcore` DB'ye bağlanmadı.
+- `dotnet list tests/GymCore.UnitTests/GymCore.UnitTests.csproj package --vulnerable --include-transitive` — QuestPDF ve test/Infrastructure bağımlılıklarında bilinen açık bulunmadı.
+- Geçici, DevExpress kullanmayan smoke uygulaması mevcut `ConnectionStrings__GymCore` hedefini DB adı `gymcore` diye doğruladı; Application hizmeti `GetMetricsAsync` okuma sorgusuyla son 30 günlük toplu ölçülerden yerel PDF üretti. Migration, seed, insert/update/delete yok. PDF strict parser ile 1 sayfa ve beklenen başlıklarla doğrulandı; dosya testten sonra temizlendi. Üye adı/telefon/e-posta sorgulanmadı.
+- Sentetik örnek PDF Poppler ile 120 DPI render edildi; Türkçe karakterler, ₺ tutarı, tablolar ve footer görsel kontrolü geçti.
+- Tam WinForms Release build çalıştırılmadı. PDF hizmetinin UI düğmesi/SaveFileDialog entegrasyonu, güncel modüllerin gerçek ekranları ve kurulum ekran görüntüleri DevExpress trial koşulu nedeniyle yapılamadı. Setup.exe ve clean install yok. Bu hizmet testi ürün kabul kriterinin tamamlandığı anlamına gelmez.
+- İlk Release test denemesinde iki projeyi aynı anda çalıştırmak `CS2012` ortak derleme dosyası kilidi oluşturdu. Ardından unit ve integration testleri sırayla tekrar koşturuldu ve yukarıdaki sonuçlarla geçti.

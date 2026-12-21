@@ -5,6 +5,7 @@
 **Ders:** YMH219 — Nesne Tabanlı Programlama
 **Öğrenci bilgisi:** Ad ve numara, kullanıcının açık GitHub yayımlama talimatıyla final PDF kapağında yer almaktadır.
 **Final PDF:** [GymCore_AI_Final_Raporu_2026-12-21.pdf](GymCore_AI_Final_Raporu_2026-12-21.pdf)
+**Uygulama PDF hizmeti:** Toplu DB metrikleriyle test edildi; WinForms UI eylemi DevExpress lisans kapısı nedeniyle bağlı değil.
 
 ## 1. Giriş
 
@@ -252,8 +253,9 @@ Görseller ve açıklamalar 13.12.2026 tarihli eski tema sürümünü anlatır; 
 
 | Kontrol | Sonuç | Sınır |
 |---|---|---|
-| Release birim testleri | 57 geçti, 0 başarısız, 0 atlandı | WinForms form davranışını ölçmez |
-| PostgreSQL entegrasyon testleri | 48 geçti, 0 başarısız, 0 atlandı | Yalnız `gymcore_test`; uygulama UI’si değil |
+| Release birim testleri | 61 geçti, 0 başarısız, 0 atlandı | WinForms form davranışını ölçmez |
+| PostgreSQL entegrasyon testleri | 49 geçti, 0 başarısız, 0 atlandı | Yalnız `gymcore_test`; uygulama UI’si değil |
+| PDF rapor hizmeti | 4 birim + 1 PostgreSQL entegrasyon testi geçti; gerçek `gymcore` salt-okunur smoke PDF üretti | UI düğmesi/SaveFileDialog bağlı değil |
 | Gemini canlı API | Sentetik ölçülerle gerçek API adapter çağrısı başarılı, 10.655 ms | UI üzerinden çağrı değil; yanıt metni loglanmadı |
 | NuGet zafiyet taraması | Bilinen açık bulunmadı | Restore edilmiş paketler |
 | Kaynak değişiklikleri whitespace | `git diff --check` temiz | Git satır sonu uyarıları sürer |
@@ -268,11 +270,11 @@ Görseller ve açıklamalar 13.12.2026 tarihli eski tema sürümünü anlatır; 
 
 - 1280×720 ve %125 DPI birleşiminde son dashboard kontrolü yapılmadı.
 - Güncel form klavye sırası ve son tasarım akışları canlı uygulamada yeniden test edilmedi.
-- Uygulamada PDF rapor üretme veya PDF’ye yazdırma özelliği bulunmadı.
+- Application/Infrastructure PDF rapor hizmeti toplu metriklerden çıktı üretiyor; WinForms UI eylemi ve son kullanıcı akışı henüz bağlı değil.
 - Setup.exe oluşturulmadı ve kurulumu test edilmedi.
 - Güncel kaynak için son Release çözüm derlemesi yapılmadı.
 - GitHub v1.0.0 tag’i ve Release’i oluşturulmadı.
-- Öğrenci bilgisi içeren final raporun kamuya açık yayımlama onayı bekliyor.
+Rapor PDF'si kullanıcının önceki açık yayımlama talimatıyla GitHub'a yüklendi; bu rapor, ürün içi PDF arayüz akışının yerine geçmez.
 
 ### 4.2. İleride değerlendirilebilecek modüller
 
@@ -284,12 +286,14 @@ Setup.exe bulunmadığı için gerçek kurulum akışı veya kurulum ekran gör�
 
 ### 5.1. Lisans engelini çözme seçenekleri
 
-1. **Üniversite/bölüm lisansı:** Bölümden bu proje için öğrenciye atanabilecek aktif WinForms geliştirici koltuğu veya DevExpress tarafından verilmiş complimentary/free hak olup olmadığını sor. Mevcut ortamda böyle bir hakkın varlığı doğrulanmadı.
-2. **Bireysel WinForms aboneliği:** DevExpress’in WinForms aboneliği geliştirici başına lisanslanır. Satın alma öncesi, trial kurulu iken başlatılan bu projenin lisans sonrası derlenmesi ve dağıtılması konusunda DevExpress’ten yazılı teyit alın. Güncel ürün/fiyat sayfası: [DevExpress WinForms](https://www.devexpress.com/Products/NET/Controls/WinForms/).
-3. **Trial geçmişine ilişkin yazılı açıklama:** EULA trial altında uygulama/proje oluşturmayı yasakladığından, sonradan lisans almanın mevcut proje için yeterli olduğu varsayılmamalıdır. DevExpress’ten bu projeyi kapsayan açık onay istenmelidir.
-4. **Trial sürümü:** Yalnız değerlendirme içindir; uygulama oluşturma veya DevExpress dosyalarını dağıtma seçeneği değildir.
+1. **Üniversite/bölüm koltuğu:** Bölümde önceden lisanslı WinForms geliştirici koltuğu varsa bu kullanıcıya yazılı ve koşullara uygun atanabilir. Böyle bir ücretsiz koltuk doğrulanmadı.
+2. **DevExpress ücretsiz hakkı:** Ürün ücretsizse EULA §1.3 ile kullanılabilir; güncel DevExpress ücretsiz ürün listesinde WinForms yok. Ayrı ücretsiz WinForms hakkı doğrulanmadı.
+3. **Trial geçmişi:** Trial/Evaluation altında uygulama veya proje oluşturma yasak; trial dosyaları dağıtılamaz. Trial geçmişi için yazılı izin yok.
+4. **Ücretli abonelik:** Kullanıcı talimatı gereği satın alınmayacak; çözüm olarak kullanılmayacak.
 
-Mevcut DX1000 trial koşulu ile ürün dağıtımı başlatılmayacaktır. Lisans anahtarı veya NuGet kimlik bilgisi repo/Setup.exe içine konmamalıdır.
+DX1000 trial koşuluyla uygulama dağıtımı başlatılmayacaktır. PDF rapor hizmeti QuestPDF 2026.9.2 Community License ile ayrıca lisanslandı; bu DevExpress WinForms için hak sağlamaz. Lisans anahtarı veya NuGet kimlik bilgisi repo/Setup.exe içine konmamalıdır.
+
+Setup aracı için WiX Toolset v6 Burn ücretsiz araç adayıdır: resmi proje, bakım ücretini gelir elde eden kullanım için şart koşar ve Burn tek `.exe` paket oluşturabilir. GymCore için WiX paketi oluşturulmadı veya test edilmedi; DevExpress hakları çözülmeden lisanssız uygulama dosyalarını paketlemeyeceğiz.
 
 Yetkili lisans ve mevcut projenin kullanımı için gerekli yazılı teyit sağlandıktan sonra şu adımların tamamı yeniden doğrulanmalıdır.
 
@@ -304,9 +308,9 @@ Parola, bağlantı dizesi, DevExpress lisans dosyası ve Gemini API anahtarı Gi
 
 ## 6. Sonuç
 
-GymCore AI’nin veri modeli, katmanlı mimarisi ve ana iş kuralları birim ve PostgreSQL entegrasyon testleriyle doğrulanmıştır. Gemini altyapı adaptörü sentetik verilerle gerçek çağrı yapmış ve yanıt şemasını başarıyla çözmüştür.
+GymCore AI’nin veri modeli, katmanlı mimarisi ve ana iş kuralları 61 birim ve 49 PostgreSQL entegrasyon testiyle doğrulanmıştır. QuestPDF rapor hizmeti gerçek `gymcore` DB'den salt-okunur toplu metrik alarak PDF üretmiş; Gemini altyapı adaptörü sentetik verilerle gerçek çağrı yapıp yanıt şemasını çözmüştür.
 
-Proje final release olarak kapanmamıştır. Uygulama içi PDF işlevi, Setup.exe, temiz kurulum, güncel UI senaryoları, 1280×720/%125 DPI kontrolü ve v1.0.0 yayını tamamlanmamıştır. DX1000 trial koşulu devam ettiği sürece paket ve ürün dağıtımı yapılamaz. Hangi maddelerin geçtiği ve hangilerinin engelli olduğu raporda açıkça ayrılmıştır.
+Proje final release olarak kapanmamıştır. Uygulama PDF hizmetinin WinForms düğmesi/SaveFileDialog bağlantısı, Setup.exe, temiz kurulum, güncel UI senaryoları, 1280×720/%125 DPI kontrolü ve v1.0.0 yayını tamamlanmamıştır. DX1000 trial koşulu devam ettiği sürece uygulama build/dağıtımı yapılamaz. Hangi maddelerin geçtiği ve hangilerinin engelli olduğu raporda açıkça ayrılmıştır.
 
 Kod ve test senaryosu geliştirme sürecinde OpenAI Codex/ChatGPT’den yardım alınmıştır. Öğrenci çözümü incelemeli, anlamalı ve teknik sunumda açıklamalıdır.
 
@@ -320,7 +324,10 @@ Kod ve test senaryosu geliştirme sürecinde OpenAI Codex/ChatGPT’den yardım 
 6. DevExpress, [WinForms redistribution and deployment](https://docs.devexpress.com/WindowsForms/15031/build-an-application/redistribution-and-deployment).
 7. DevExpress, [WinForms subscription](https://www.devexpress.com/Products/NET/Controls/WinForms/).
 8. DevExpress, [lisans anahtarı ve DX1000 açıklaması](https://docs.devexpress.com/GeneralInformation/405494/trial-register/set-up-your-dev-express-license-key).
-7. Google AI, [Gemini API belgeleri](https://ai.google.dev/gemini-api/docs).
-8. Microsoft, [Entity Framework Core belgeleri](https://learn.microsoft.com/ef/core/).
-9. PostgreSQL, [resmî belgeler](https://www.postgresql.org/docs/).
-10. GymCore AI, [GitHub repository](https://github.com/Halit1elnehsen/GymCore-AI).
+9. DevExpress, [güncel ücretsiz ürünler](https://www.devexpress.com/Products/Try/).
+10. QuestPDF, [Community lisansı](https://www.questpdf.com/license/configuration.html) ve [NuGet 2026.9.2/.NET 10](https://www.nuget.org/packages/QuestPDF/2026.9.2).
+11. WiX Toolset, [v6 bakım ücreti](https://github.com/wixtoolset/wix) ve [Burn bundle/Setup.exe](https://docs.firegiant.com/wix/).
+12. Google AI, [Gemini API belgeleri](https://ai.google.dev/gemini-api/docs).
+13. Microsoft, [Entity Framework Core belgeleri](https://learn.microsoft.com/ef/core/).
+14. PostgreSQL, [resmî belgeler](https://www.postgresql.org/docs/).
+15. GymCore AI, [GitHub repository](https://github.com/Halit1elnehsen/GymCore-AI).

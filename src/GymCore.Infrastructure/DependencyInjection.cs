@@ -2,6 +2,8 @@ using GymCore.Application.Abstractions;
 using GymCore.Infrastructure.Persistence;
 using GymCore.Infrastructure.Persistence.Repositories;
 using GymCore.Infrastructure.Analytics;
+using GymCore.Application.Reports;
+using GymCore.Infrastructure.Reports;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.DependencyInjection.Extensions;
@@ -43,6 +45,8 @@ public static class DependencyInjection
         services.TryAddScoped<IPaymentRepository, EfPaymentRepository>();
         services.TryAddScoped<IAttendanceRepository, EfAttendanceRepository>();
         services.TryAddScoped<IStatisticsQuery, EfStatisticsQuery>();
+        services.TryAddScoped<IGymReportDocumentGenerator, QuestPdfGymReportDocumentGenerator>();
+        services.TryAddScoped<GymReportService>();
         services.TryAddScoped<IDemoSeedQuery, EfDemoSeedQuery>();
         services.AddHttpClient(nameof(GeminiBusinessAnalyst), client => client.Timeout = Timeout.InfiniteTimeSpan)
             .ConfigurePrimaryHttpMessageHandler(() => new HttpClientHandler { AllowAutoRedirect = false })

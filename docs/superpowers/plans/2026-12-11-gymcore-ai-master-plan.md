@@ -259,22 +259,26 @@ Kullanıcı NTP örnek raporu ve final teslim maddelerini gözden geçirme yetki
 
 | NTP final kriteri | Durum | Kanıt / engel |
 |---|---|---|
-| Release birim testleri | PASS | 57/57 geçti |
-| PostgreSQL entegrasyon testleri | PASS | 48/48 geçti, yalnız `gymcore_test` |
+| Release birim testleri | PASS | 61/61 geçti |
+| PostgreSQL entegrasyon testleri | PASS | 49/49 geçti, yalnız `gymcore_test` |
 | Gemini API | PASS sınırlı | Adapter gerçek API’de sentetik metrikle yanıt verdi; UI akışı değil |
 | Güvenlik paketi taraması | PASS | Bilinen zafiyet yok |
 | Son DevExpress Release derlemesi | BLOCKED | Kurulu DX1000 evaluation/trial; güncel UI kaynakları için derleme yapılmadı |
 | Her modülün güncel UI testi | BLOCKED | Güncel pencere ve son arayüz kontrol edilmedi |
 | 1280×720 ve %125 DPI | NOT VERIFIED | Gerçek uygulama penceresinde ölçülmedi |
-| Uygulama PDF raporu | MISSING | Presentation/Application/Infrastructure’da PDF/export/print işlevi yok |
+| Uygulama PDF raporu | PARTIAL | Application/Infrastructure QuestPDF service, 61/49 test içinde doğrulandı ve gerçek `gymcore` salt-okunur metrikleriyle local PDF üretildi; UI düğmesi/SaveFileDialog bağlanmadı, NTP app-internal UI kriteri açık |
 | Öğrenci bilgili final rapor | PUBLISHED | 22 sayfalı PDF, kullanıcının açık yayımlama talimatıyla `docs/report/GymCore_AI_Final_Raporu_2026-12-21.pdf` yoluna yüklendi |
 | Setup.exe ve kurulum testi | BLOCKED | Trial altında DevExpress dağıtım hakkı yok; setup dosyası oluşmadı |
 | v1.0.0 GitHub Release | BLOCKED | Lisans, kurulum ve diğer kabul kriterleri açık |
 
 Birim ve entegrasyon testleri Release test projelerinde geçti. `dotnet list GymCore.sln package --vulnerable --include-transitive` bilinen zafiyet bulmadı. Gemini adapter sentetik ölçülerle 10.655 ms’de yanıt döndürdü. `git diff --check` whitespace hatası bulmadı.
 
-DevExpress trial/redistribution kısıtı için resmî [WinForms Controls EULA](https://www.devexpress.com/support/eulas/winforms-controls.xml) dikkate alındı. NTP rapor ve kurulumu tamamlandı olarak gösterilmedi. Master Plan final release kapısı BLOCKED kalır.
+DevExpress trial/redistribution kısıtı için resmî [WinForms Controls EULA](https://www.devexpress.com/support/eulas/winforms-controls.xml) dikkate alındı. PDF için ücretsiz [QuestPDF Community](https://www.questpdf.com/license/configuration.html) seçeneği kullanıldı; bu DevExpress lisansı sağlamaz. NTP UI/kurulum kriterleri tamamlandı olarak gösterilmedi. Master Plan final release kapısı BLOCKED kalır.
 
 ### Final raporun GitHub'a yayımlanması — 21.12.2026
 
 Kullanıcı, revize edilmiş 22 sayfalı final PDF'yi `docs/report/` altına yayımlamayı ve README'den bağlamayı açıkça istedi. PDF kapağındaki öğrenci adı ve numara bu yayımlama talimatı kapsamındadır. Bu belge yayını rapor teslim dosyasını sağlar; uygulamanın PDF export özelliğini, Setup.exe'yi, DevExpress dağıtım lisansını veya v1.0.0 release kabulünü tamamlamaz. Lisans konusu beklemede; uygulama release kapısı **BLOCKED** kalır.
+
+### Güncel takip — 21.12.2026
+
+QuestPDF rapor hizmeti ve iki katmanlı testleri tamamlandı. `gymcore` DB'den toplu veri PDF çıktısı doğrulandı. Ürün UI'sinde çağrı noktası yok. Ücretsiz DevExpress WinForms hakkı bulunmadığından tam solution Release build, güncel form/DPI/klavye ekran kontrolleri, gerçek kurulum görüntüleri, Setup.exe ve final release açık kalır. Ücretli lisans alınmayacak; final gate **BLOCKED**.

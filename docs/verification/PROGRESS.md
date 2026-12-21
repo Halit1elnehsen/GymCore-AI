@@ -176,3 +176,12 @@ Durum BLOCKED: DevExpress geçerli lisansı ve trial ile başlatılmış proje i
 - Rapordaki öğrenci adı ve numara yayımlama talimatıyla uyumludur. Güvenlik taramasında parola, bağlantı dizesi, Gemini API anahtarı veya DevExpress lisans dosyası/anahtarı bulunmadı.
 - DevExpress lisans kararı beklemede. Ürün içi PDF export, Setup.exe, kurulum testi, güncel UI/DPI kontrolleri ve v1.0.0 **tamamlanmadı**; final release **BLOCKED**.
 - Bu yayım işi için yalnız rapor ve ilgili dokümantasyon değişiklikleri commit edilecektir. Canlı UI'da doğrulanmamış kaynak kodu değişiklikleri bu commit'e dahil değildir; test sonucu olarak gösterilmez.
+
+## 21.12.2026 — PDF rapor hizmeti ve devam eden final engelleri
+
+- DevExpress'in güncel WinForms EULA'sı ve ücretsiz ürün listesi yeniden incelendi. Trial/Evaluation app oluşturma ve dağıtma hakkı sağlamıyor; açık ücretsiz ürün listesinde WinForms yok. Ücretli abonelik satın alınmayacak. Üniversiteye atanmış developer seat/DevExpress yazılı ücretsiz istisnası doğrulanmadı.
+- Mevcut mimaride Application `GymReportService` `IStatisticsQuery` üzerinden yalnız toplu KPI metriklerini alıyor. Infrastructure `QuestPdfGymReportDocumentGenerator`, QuestPDF 2026.9.2 Community lisansıyla Türkçe PDF oluşturuyor. UI, DB şeması/migration ve Gemini akışı değiştirilmedi. PDF kişisel üye adı, telefon, e-posta veya ödeme satırı içermez.
+- `gymcore` bağlantısı kullanılarak yalnız SELECT metrik sorgusuyla gerçek veriden bir sayfalı yerel PDF oluşturuldu; test çıktısı geçici konumdan temizlendi. `gymcore_test` integration testi ayrıca PDF header/çıktısını doğruladı. Sentetik düzen önizlemesi render edilip görsel olarak incelendi.
+- Release test projeleri: 61/61 unit, 49/49 PostgreSQL integration geçti. `dotnet list tests/GymCore.UnitTests/GymCore.UnitTests.csproj package --vulnerable --include-transitive` bilinen zafiyet bulmadı.
+- İlk unit/integration komutları eşzamanlı çalışınca ortak `obj` dosyasına kilit geldi; entegrasyon komutu hata verdi. Sırayla tekrarlanan testler temiz geçti. Bu transient concurrency hatası TEST-RESULTS'te kaydedildi.
+- UI'de rapor düğmesi/SaveFileDialog yok; tam solution Release build, bütün güncel form ekranları, kurulum ekran görüntüleri, 1280×720/%125 DPI, Setup.exe ve clean install yapılmadı. Final release **BLOCKED**. Bu eksikler tamamlandı gösterilmedi.
