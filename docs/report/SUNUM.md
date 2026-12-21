@@ -2,7 +2,7 @@
 
 **Süre:** 8 dakikalık teknik sunum + 6 dakikalık canlı demo.
 **Sunum dosyası:** `GymCore-AI-Sunum.pptx`.
-**Güncel durum:** Sunumdaki T03 uygulama ekranı ve sayısal demo 13.12.2026 tarihli arşiv kanıtıdır. Güncel UI, DevExpress’ten yazılı ücretsiz proje izni ve son Release build’i olmadığı için canlı gösterilmeye hazır değildir. Slayt 7 otomatik test sayıları ve gerçek PDF çıktısı durumu ile güncellenmiştir.
+**Güncel durum:** Önceki koyu arayüzün ekran görüntüleri sunumdan çıkarıldı. Güncel açık renkli WinForms ekran görüntüsü lisans koşullarına uygun yazılı izin ve son Release build’i olmadığı için alınmadı. Slayt 6–7 bu eksikliği açıkça belirtir; sahte veya HTML tasarımından alınmış uygulama görüntüsü kullanılmadı.
 
 ## 8 dakikalık konuşmacı planı
 
@@ -13,8 +13,8 @@
 | 3. Mimari | 90 sn | Domain iş kurallarını korur; Application servis/portları tanımlar; Infrastructure PostgreSQL/Gemini/QuestPDF adaptörlerini sağlar; Presentation DevExpress WinForms’tur. |
 | 4. PostgreSQL modeli | 60 sn | Beş ilişkili tablo. Membership satışındaki plan adı ve fiyatı snapshot’tır. Payment ve CheckIn geçmişi FK kurallarıyla korunur. |
 | 5. OOP kararları | 90 sn | `Member` kapsüllemesi, `IBusinessAnalyst` üzerinden polimorfizm, `IReadOnlyList<T>`/`Dictionary<TKey,TValue>` koleksiyonları ve DomainException eşlemesi. Kaynak örnekleri final rapor Ek C’dedir. |
-| 6. Gerçek UI arşivi | 60 sn | Ekran görüntüleri 13.12.2026 tarihli önceki tema sürümündendir. Güncel formların doğrulanmış görüntüsü değildir; bunu açık söyle. |
-| 7. Test, Gemini, PDF ve teslim kapısı | 90 sn | 61/61 unit, 49/49 PostgreSQL integration testleri; Gemini adapter’ın sentetik ölçülerle önceki gerçek API denemesi; 22.12’de gerçek DB aggregate PDF örneği. UI PDF düğmesi, güncel screenshots, final app build ve Setup lisans izni bekliyor. |
+| 6. Demo ve güncel UI kanıt durumu | 60 sn | Sentetik T03 demo günlüğü 13.12.2026 tarihli eski bir testtir. Eski ekran görüntüleri slayttan kaldırıldı; güncel açık renkli masaüstü arayüzünün gerçek görüntüsü lisans yetkisi gelene kadar eksik. |
+| 7. Test, Gemini, PDF ve teslim kapısı | 90 sn | 61/61 unit, 49/49 PostgreSQL integration testleri; Gemini adapter’ın sentetik ölçülerle gerçek API denemesi; 22.12’de gerçek DB aggregate PDF örneği. UI PDF düğmesi, güncel screenshots, final app build ve Setup lisans izni bekliyor. |
 
 ## 6 dakikalık canlı demo — yalnız yetki ve build sağlandığında
 
@@ -40,7 +40,7 @@
 
 ### İzin/build hazır değilse
 
-Canlı WinForms demosu yapılmış gibi davranma. `GymCore_Toplu_Isletme_Raporu_2026-12-22.pdf` gerçek PostgreSQL toplu verisi örneğini, Release test sonuçlarını ve lisans kapısını göster. Eski UI görsellerini yalnızca arşiv olarak tanıt. Bu yedek akış canlı uygulama demosu kabul kriterini tamamlamaz.
+Canlı WinForms demosu yapılmış gibi davranma. `GymCore_Toplu_Isletme_Raporu_2026-12-22.pdf` gerçek PostgreSQL toplu verisi örneğini, Release test sonuçlarını ve lisans kapısını göster. Eski UI görselleri final sunumda kullanılmıyor. Bu yedek akış canlı uygulama demosu kabul kriterini tamamlamaz.
 
 ## Sunum sonunda verilebilecek kısa yanıtlar
 

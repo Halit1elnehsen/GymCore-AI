@@ -229,15 +229,7 @@ Clean Architecture ve Modular Monolith kullanılır. Presentation DevExpress Win
 
 ### 3.2. Modüller ve ekran görüntüleri
 
-Depodaki ekran görüntüleri gerçek uygulamadan 13.12.2026 tarihinde alınmıştır. Bunlar sonradan yapılan açık gri/mor arayüz yenilemesinden önceki koyu Sport Black & Orange görünümüdür. Güncel arayüzün ekran akışları ve 1280×720, %125 DPI birleşimi bu final görevde doğrulanmamıştır.
-
-- [Dashboard](../screenshots/t03-normal-dashboard.jpg)
-- [Üyeler](../screenshots/t03-normal-members.jpg)
-- [Paketler](../screenshots/t03-normal-plans.jpg)
-- [Üyelikler](../screenshots/t03-normal-memberships.jpg)
-- [Ödemeler](../screenshots/t03-normal-payments.jpg)
-- [Giriş ve çıkış](../screenshots/t03-normal-attendance.jpg)
-- [Gemini AI](../screenshots/t03-normal-gemini.jpg)
+Önceki koyu Sport Black & Orange arayüzün ekran görüntüleri final PDF ve PowerPoint’ten çıkarıldı. Arşiv dosyaları `docs/screenshots/` altında kalır, ancak güncel arayüz kanıtı değildir. Açık gri/mor GymCore AI Windows masaüstü uygulamasının güncel gerçek görüntüleri DevExpress için yazılı proje yetkisi gelmediğinden alınmadı. HTML tasarımından veya üretilmiş görsellerden uygulama ekranı eklenmedi. Güncel ekran akışları ile 1280×720 ve %125 DPI birleşimi doğrulanmamıştır.
 
 #### Form açıklamaları
 
@@ -249,21 +241,21 @@ Depodaki ekran görüntüleri gerçek uygulamadan 13.12.2026 tarihinde alınmı�
 - **Giriş/çıkış:** Üye seçimi, geçerli üyelik kontrolü, giriş kaydı, açık ziyareti kapatma ve tüm/açık/tamamlanmış ziyaret filtrelerini sağlar. Üyelik geçerliyse borç tek başına girişi engellemez.
 - **Gemini AI analizi:** Tarih aralığı ve operatöre gösterilen toplu metrik önizlemesini kullanır, analizi başlatma/iptal etme ve sonucu gösterme akışlarını sağlar. Gerçek ad, telefon ve e-posta Gemini’ye gönderilmez.
 
-Bu yedi ana görünüm 13.12.2026 tarihli gerçek DevExpress uygulamasından alınmış arşiv görüntüleridir. Sonraki arayüz değişikliklerini veya bugün çalışan UI’yi kanıtlamaz. `MainForm`, `MemberEditDialog`, `PlanEditDialog` ve `MembershipSaleDialog` için güncel ekran görüntüsü yoktur. Güncel bütün formlar ve modal pencereler, yazılı DevExpress ücretsiz kullanım izni sağlanıncaya kadar doğrulanmamış olarak kalır.
+Tüm güncel form ve modal ekran görüntüleri bu raporda eksiktir. Kaynak kod ve servis testleri form açıklamalarını destekler, ancak görsel kanıt yerine geçmez. Her forma ait güncel görüntü ve canlı form kontrolü yazılı DevExpress ücretsiz proje yetkisi sağlandıktan sonra yapılmalıdır.
 
 | Form / pencere | Kaynak kod türü | Ekran kanıtı |
 |---|---|---|
-| `MainForm` | DevExpress `XtraForm` | Yalnız eski kabuk görüntüsü; güncel değil |
-| `DashboardView` | DevExpress `XtraUserControl` | 13.12.2026 arşiv görüntüsü |
-| `MemberView` | DevExpress `XtraUserControl` | 13.12.2026 arşiv görüntüsü |
-| `MemberEditDialog` | DevExpress `XtraForm` | Görüntü alınmadı |
-| `PlanView` | DevExpress `XtraUserControl` | 13.12.2026 arşiv görüntüsü |
-| `PlanEditDialog` | DevExpress `XtraForm` | Görüntü alınmadı |
-| `MembershipView` | DevExpress `XtraUserControl` | 13.12.2026 arşiv görüntüsü |
-| `MembershipSaleDialog` | DevExpress `XtraForm` | Görüntü alınmadı |
-| `PaymentView` | DevExpress `XtraUserControl` | 13.12.2026 arşiv görüntüsü |
-| `AttendanceView` | DevExpress `XtraUserControl` | 13.12.2026 arşiv görüntüsü |
-| `AnalyticsView` | DevExpress `XtraUserControl` | 13.12.2026 arşiv görüntüsü |
+| `MainForm` | DevExpress `XtraForm` | Güncel gerçek görüntü alınmadı |
+| `DashboardView` | DevExpress `XtraUserControl` | Güncel gerçek görüntü alınmadı |
+| `MemberView` | DevExpress `XtraUserControl` | Güncel gerçek görüntü alınmadı |
+| `MemberEditDialog` | DevExpress `XtraForm` | Güncel gerçek görüntü alınmadı |
+| `PlanView` | DevExpress `XtraUserControl` | Güncel gerçek görüntü alınmadı |
+| `PlanEditDialog` | DevExpress `XtraForm` | Güncel gerçek görüntü alınmadı |
+| `MembershipView` | DevExpress `XtraUserControl` | Güncel gerçek görüntü alınmadı |
+| `MembershipSaleDialog` | DevExpress `XtraForm` | Güncel gerçek görüntü alınmadı |
+| `PaymentView` | DevExpress `XtraUserControl` | Güncel gerçek görüntü alınmadı |
+| `AttendanceView` | DevExpress `XtraUserControl` | Güncel gerçek görüntü alınmadı |
+| `AnalyticsView` | DevExpress `XtraUserControl` | Güncel gerçek görüntü alınmadı |
 
 Yeni ekran görüntüsü üretmek için trial lisanslı WinForms uygulamasını açmadım. Bu rapor eski ekranları güncelmiş gibi sunmaz.
 
@@ -396,7 +388,7 @@ Rubrik için öğretim elemanı puanı tahmin edilmemiştir. İşlevsellik, OOP,
 | 2.2 GANT/Gantt iş akışı | Gantt görseli | PASS |
 | 2.3 İşlevsel ve 2.4 işlevsel olmayan ihtiyaçlar | Gereksinim tablosu | PASS |
 | 2.5 Class, Activity, Use Case, Sequence, Interaction UML | Beş ayrı diyagram | PASS |
-| 3.1 Her modül/form resmi ve açıklaması | Form envanteri ve açıklamalar; yedi eski tema arşiv görüntüsü | Kısmi; güncel ekranlar ve üç modal görüntüsü eksik |
+| 3.1 Her modül/form resmi ve açıklaması | Form envanteri ve açıklamalar; önceki tema görüntüleri final PDF’ye alınmadı | Kısmi; tüm güncel gerçek form görüntüleri eksik |
 | 3.2 ER diyagramı | Beş tablo ve ilişkileri | PASS |
 | 3.3 PDF çıktı/rapor | Gerçek aggregate PDF örneği ve sayfa görüntüsü | Backend output PASS; uygulama içi düğme/akış lisans iznine bağlı |
 | 4.1 Planlanan eksikler, 4.2 zenginleştirme fikirleri | Bölüm 4 | PASS; açık maddeler saklanmadı |

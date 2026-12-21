@@ -58,10 +58,10 @@ Son otomatik testte 61/61 birim ve 49/49 PostgreSQL entegrasyon testi geçti. In
 
 ## Ekran görüntüleri ve belgeler
 
-- [T03 gerçek uygulama ekran görüntüleri](docs/screenshots/) 13.12.2026 tarihli koyu önceki temayı gösterir.
+- [T03 ekran görüntüsü arşivi](docs/screenshots/) yalnızca tarihli eski tema kanıtıdır; bu görseller final PDF ve PowerPoint’ten çıkarıldı.
 - [Final rapor (PDF)](docs/report/GymCore_AI_Final_Raporu_2026-12-22.pdf) — föy/şablon uygunluk matrisleri ve gerçek PDF çıktı örneği içerir; UI/Setup açıkları doğrulanmış engel olarak kalır.
 - PDF rapor hizmeti gerçek `gymcore` DB’den toplu metrikleri yerel olarak üretir; UI’den çağırma ve form ekran görüntüleri lisans kapısı nedeniyle beklemede.
-- [Sunum dosyası (.pptx)](docs/report/GymCore-AI-Sunum.pptx) — yedi slayt; arşiv arayüzü güncel UI diye sunulmaz.
+- [Sunum dosyası (.pptx)](docs/report/GymCore-AI-Sunum.pptx) — yedi slayt; eski arayüz görüntüleri çıkarıldı, güncel gerçek ekran görüntülerinin eksikliği belirtiliyor.
 - [Sunum konuşma akışı ve 6 dakikalık demo senaryosu](docs/report/SUNUM.md) — izin/build önkoşulları ve sentetik demo akışı.
 - [WiX Toolset v6 Burn](https://github.com/wixtoolset/wix) ücretsiz kurulum aracı adayıdır; GymCore Setup.exe ve temiz kurulum testi DevExpress uygulama dağıtım hakkı doğrulanana kadar yapılmadı.
 - [Raporun metin sürümü](docs/report/REPORT.md) — rapor içeriği ve kaynaklar; uygulama release durumu BLOCKED.
