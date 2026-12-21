@@ -1,11 +1,12 @@
 # GymCore AI Proje Raporu
 
-**Durum:** Final teslim değerlendirmesi. Uygulama release’i henüz yayımlanmamıştır.
-**Tarih:** 21.12.2026
+**Durum:** Son teslim denetimi. Uygulama release’i henüz yayımlanmamıştır.
+**Tarih:** 22.12.2026
 **Ders:** YMH219 — Nesne Tabanlı Programlama
 **Öğrenci bilgisi:** Ad ve numara, kullanıcının açık GitHub yayımlama talimatıyla final PDF kapağında yer almaktadır.
-**Final PDF:** [GymCore_AI_Final_Raporu_2026-12-21.pdf](GymCore_AI_Final_Raporu_2026-12-21.pdf)
-**Uygulama PDF hizmeti:** Toplu DB metrikleriyle test edildi; WinForms UI eylemi DevExpress lisans kapısı nedeniyle bağlı değil.
+**Final PDF:** [GymCore_AI_Final_Raporu_2026-12-22.pdf](GymCore_AI_Final_Raporu_2026-12-22.pdf)
+**Gerçek çıktı örneği:** [PostgreSQL toplu metrik PDF’si](examples/GymCore_Toplu_Isletme_Raporu_2026-12-22.pdf), 22.12.2026 tarihli 30 günlük salt-okunur veri kesiti.
+**Uygulama PDF hizmeti:** Application/Infrastructure hizmeti gerçek PostgreSQL verisinden PDF üretiyor ve örnek çıktı eklendi; DevExpress WinForms düğmesi/SaveFileDialog yazılı ücretsiz lisans iznine kadar bağlı değil.
 
 ## 1. Giriş
 
@@ -30,6 +31,7 @@ Proje C# nesne tabanlı programlama kavramlarını gerçek bir masaüstü iş ak
 | Veritabanı | PostgreSQL 18.7, UTF-8, ICU tr-TR |
 | Veri erişimi | EF Core 10.0.16, Npgsql provider 10.0.4 |
 | Yapay zekâ | Gemini Developer API, `gemini-3.5-flash-lite` varsayılanı |
+| PDF raporu | QuestPDF 2026.9.2 Community |
 | Test | xUnit 2.9.3 |
 | Sürüm kontrolü | GitHub, Conventional Commits |
 
@@ -247,7 +249,23 @@ Depodaki ekran görüntüleri gerçek uygulamadan 13.12.2026 tarihinde alınmı�
 - **Giriş/çıkış:** Üye seçimi, geçerli üyelik kontrolü, giriş kaydı, açık ziyareti kapatma ve tüm/açık/tamamlanmış ziyaret filtrelerini sağlar. Üyelik geçerliyse borç tek başına girişi engellemez.
 - **Gemini AI analizi:** Tarih aralığı ve operatöre gösterilen toplu metrik önizlemesini kullanır, analizi başlatma/iptal etme ve sonucu gösterme akışlarını sağlar. Gerçek ad, telefon ve e-posta Gemini’ye gönderilmez.
 
-Görseller ve açıklamalar 13.12.2026 tarihli eski tema sürümünü anlatır; güncel açık gri/mor UI kanıtı değildir.
+Bu yedi ana görünüm 13.12.2026 tarihli gerçek DevExpress uygulamasından alınmış arşiv görüntüleridir. Sonraki arayüz değişikliklerini veya bugün çalışan UI’yi kanıtlamaz. `MainForm`, `MemberEditDialog`, `PlanEditDialog` ve `MembershipSaleDialog` için güncel ekran görüntüsü yoktur. Güncel bütün formlar ve modal pencereler, yazılı DevExpress ücretsiz kullanım izni sağlanıncaya kadar doğrulanmamış olarak kalır.
+
+| Form / pencere | Kaynak kod türü | Ekran kanıtı |
+|---|---|---|
+| `MainForm` | DevExpress `XtraForm` | Yalnız eski kabuk görüntüsü; güncel değil |
+| `DashboardView` | DevExpress `XtraUserControl` | 13.12.2026 arşiv görüntüsü |
+| `MemberView` | DevExpress `XtraUserControl` | 13.12.2026 arşiv görüntüsü |
+| `MemberEditDialog` | DevExpress `XtraForm` | Görüntü alınmadı |
+| `PlanView` | DevExpress `XtraUserControl` | 13.12.2026 arşiv görüntüsü |
+| `PlanEditDialog` | DevExpress `XtraForm` | Görüntü alınmadı |
+| `MembershipView` | DevExpress `XtraUserControl` | 13.12.2026 arşiv görüntüsü |
+| `MembershipSaleDialog` | DevExpress `XtraForm` | Görüntü alınmadı |
+| `PaymentView` | DevExpress `XtraUserControl` | 13.12.2026 arşiv görüntüsü |
+| `AttendanceView` | DevExpress `XtraUserControl` | 13.12.2026 arşiv görüntüsü |
+| `AnalyticsView` | DevExpress `XtraUserControl` | 13.12.2026 arşiv görüntüsü |
+
+Yeni ekran görüntüsü üretmek için trial lisanslı WinForms uygulamasını açmadım. Bu rapor eski ekranları güncelmiş gibi sunmaz.
 
 ### 3.3. Test ve kalite
 
@@ -262,7 +280,7 @@ Görseller ve açıklamalar 13.12.2026 tarihli eski tema sürümünü anlatır; 
 | Final Release çözüm derlemesi | Çalıştırılmadı | DevExpress trial koşulu |
 | Son uygulama UI testi | Yapılmadı | Güncel DevExpress dağıtım lisansı yok |
 
-Önceki T04 kaydında Release derlemesi 0 hata ve DX1000 uyarısıyla tamamlanmıştı. Bu kayıt sonradan değişen kodun güncel Release derlemesi değildir.
+Önceki T04 kaydında Release derlemesi 0 hata ve DX1000 uyarısıyla tamamlanmıştı. Bu kayıt sonradan değişen kodun güncel Release derlemesi değildir. Birim ve entegrasyon test projeleri UI assembly’sini derlemez.
 
 ## 4. Öngörülen eksiklikler
 
@@ -280,20 +298,34 @@ Rapor PDF'si kullanıcının önceki açık yayımlama talimatıyla GitHub'a yü
 
 Login/roller, turnike, çok şube, iade, otomatik tahsilat ve web/mobil istemci ilk sürüm kapsamı dışındadır. Bunlar mevcut teslimde eklenmemiştir.
 
+### 4.3. Karşılaşılan zorluklar ve çözümler
+
+| Zorluk | Uygulanan çözüm | Son durum |
+|---|---|---|
+| PostgreSQL kümesi `C` locale ile başlatıldı; Windows bölge ayarını değiştirmek Türkçe sıralama için uygun değildi. | İşletim sistemi ayarları korunarak veritabanları UTF-8 ve ICU `tr-TR` ile oluşturuldu; EF Core/Npgsql ve Türkçe arama/sıralama testleri yapıldı. | Çözüldü |
+| Üretim verisiyle test yapılması silme/değiştirme riski taşıyordu. | Entegrasyon fixture’ı `gymcore_test` dışında çalışmayı reddediyor. Gerçek PDF örneği PostgreSQL salt-okunur transaction içinde yalnız toplu metriklerle üretildi. | Çözüldü; üye/ödeme ayrıntısı dışarı çıkarılmadı |
+| İlk Gemini modeli uygulama analizinde gecikme ve HTTP 503 verdi. | Gerçek model listesi ve `generateContent` desteği kontrol edildi; varsayılan `gemini-3.5-flash-lite` seçildi. Başarılı API denemeleri sentetik toplu ölçülerle kaydedildi. | Adapter düzeyinde çözüldü; güncel UI akışı tekrar doğrulanmadı |
+| Birim ve entegrasyon derlemeleri aynı anda başlatıldığında ortak `obj` çıktısı kilitlendi. | Komutlar sırayla yeniden çalıştırıldı; 61 birim ve 49 PostgreSQL entegrasyon testi geçti. | Çözüldü |
+| Ders föyü trial sürümünü tam işlevli ve 30 gün ücretsiz diye anlatırken güncel DevExpress EULA trial ile uygulama/proje oluşturmayı ve dağıtmayı yasaklıyor. | Ücretli satın alma yapılmadı; trial ile UI kodu/build/kurulum/screenshot işlemi durduruldu. Kullanıcı üniversite veya DevExpress’ten yazılı ücretsiz izin alacağını bildirdi. | Yazılı izin bekleniyor; UI/Setup kapısı açık |
+| PDF üretim servisi testli olsa da kullanıcı arayüzünden çağrılamıyor. | Gerçek DB çıktısı backend service ile üretildi ve bu rapora örnek olarak eklendi. | Rapor dosyası hazır; UI düğmesi lisans iznine bağlı |
+| Güncel form ekranları ve kurulum görüntüsü için uygulamanın tekrar çalıştırılması gerekiyor. | Eski ekranlar arşiv olarak işaretlendi; sahte ekran veya ölçüm kullanılmadı. | Güncel form görüntüleri, DPI testi ve kurulum izne kadar bekliyor |
+
 ## 5. Proje teslimi ve kurulum
 
-Setup.exe bulunmadığı için gerçek kurulum akışı veya kurulum ekran görüntüsü yoktur. DevExpress WinForms trial/Evaluation kullanım koşulları uygulama oluşturma ve DevExpress dosyalarını dağıtma izni sağlamıyor. Dağıtım dokümanı da DevExpress kullanan uygulama için geçerli lisans istiyor. Bu nedenle paketleme, temiz kurulum ve final release adımları engelli durumdadır ([WinForms Controls EULA](https://www.devexpress.com/support/eulas/winforms-controls.xml), [redistribution and deployment](https://docs.devexpress.com/WindowsForms/15031/build-an-application/redistribution-and-deployment)).
+Setup.exe bulunmadığı için gerçek kurulum akışı veya kurulum ekran görüntüsü yoktur. DevExpress WinForms trial/Evaluation kullanım koşulları uygulama oluşturma ve DevExpress dosyalarını dağıtma izni sağlamıyor. Dağıtım dokümanı da DevExpress kullanan uygulama için geçerli lisans istiyor. Bu nedenle paketleme, temiz kurulum ve final release adımları bekliyor ([WinForms Controls EULA](https://www.devexpress.com/support/eulas/winforms-controls.xml), [redistribution and deployment](https://docs.devexpress.com/WindowsForms/15031/build-an-application/redistribution-and-deployment)).
 
 ### 5.1. Lisans engelini çözme seçenekleri
 
-1. **Üniversite/bölüm koltuğu:** Bölümde önceden lisanslı WinForms geliştirici koltuğu varsa bu kullanıcıya yazılı ve koşullara uygun atanabilir. Böyle bir ücretsiz koltuk doğrulanmadı.
+1. **Üniversite/bölüm koltuğu:** Bölümde önceden lisanslı WinForms geliştirici koltuğu varsa bu kullanıcıya yazılı ve koşullara uygun atanabilir. Kullanıcı bu yolu araştırıyor; atama henüz doğrulanmadı.
 2. **DevExpress ücretsiz hakkı:** Ürün ücretsizse EULA §1.3 ile kullanılabilir; güncel DevExpress ücretsiz ürün listesinde WinForms yok. Ayrı ücretsiz WinForms hakkı doğrulanmadı.
 3. **Trial geçmişi:** Trial/Evaluation altında uygulama veya proje oluşturma yasak; trial dosyaları dağıtılamaz. Trial geçmişi için yazılı izin yok.
 4. **Ücretli abonelik:** Kullanıcı talimatı gereği satın alınmayacak; çözüm olarak kullanılmayacak.
 
+Güncel EULA’nın §1.2.1 tanımı, DevExpress kullanan kaynak kodu veya tasarım varlığını bir AI aracına oluşturan/değiştiren talimat veren kişiyi de geliştirici sayar. Bu nedenle yazılı ücretsiz yetki veya kullanıcıya atanmış uygun lisans doğrulanmadan DevExpress UI kaynaklarında, uygulama varlıklarında, tam build’de ya da dağıtım paketinde çalışma yapılmaz. Trial/Evaluation için §1.4 uygulama oluşturmayı ve trial dosyalarını dağıtmayı yasaklar; §6 dağıtım koşullarını düzenler.
+
 DX1000 trial koşuluyla uygulama dağıtımı başlatılmayacaktır. PDF rapor hizmeti QuestPDF 2026.9.2 Community License ile ayrıca lisanslandı; bu DevExpress WinForms için hak sağlamaz. Lisans anahtarı veya NuGet kimlik bilgisi repo/Setup.exe içine konmamalıdır.
 
-Setup aracı için WiX Toolset v6 Burn ücretsiz araç adayıdır: resmi proje, bakım ücretini gelir elde eden kullanım için şart koşar ve Burn tek `.exe` paket oluşturabilir. GymCore için WiX paketi oluşturulmadı veya test edilmedi; DevExpress hakları çözülmeden lisanssız uygulama dosyalarını paketlemeyeceğiz.
+WiX Toolset v6 Burn, tek `.exe` bootstrapper üretebilen bir kurulum aracı adayıdır. Resmî proje bakım ücreti koşullarını belirtir; bu GymCore için lisans uygunluğunu veya DevExpress dağıtım hakkını tek başına çözmez. Paket oluşturulmadı veya test edilmedi. Yetkili DevExpress uygulama çıktısı olmadan sahte/eksik Setup.exe oluşturulmayacaktır.
 
 Yetkili lisans ve mevcut projenin kullanımı için gerekli yazılı teyit sağlandıktan sonra şu adımların tamamı yeniden doğrulanmalıdır.
 
@@ -309,6 +341,8 @@ Parola, bağlantı dizesi, DevExpress lisans dosyası ve Gemini API anahtarı Gi
 ## 6. Sonuç
 
 GymCore AI’nin veri modeli, katmanlı mimarisi ve ana iş kuralları 61 birim ve 49 PostgreSQL entegrasyon testiyle doğrulanmıştır. QuestPDF rapor hizmeti gerçek `gymcore` DB'den salt-okunur toplu metrik alarak PDF üretmiş; Gemini altyapı adaptörü sentetik verilerle gerçek çağrı yapıp yanıt şemasını çözmüştür.
+
+Spor salonu yönetimi konusu, üye, üyelik, tahsilat ve giriş-çıkış gibi günlük işlemleri tek iş akışında ilişkilendirdiği ve ilişkisel veri modeli ile iş kurallarını somut biçimde gösterebildiği için seçilmiştir. Proje kapsamı, kullanıcının onayladığı tek şube/tek operatör işletme senaryosuna uygundur.
 
 Proje final release olarak kapanmamıştır. Uygulama PDF hizmetinin WinForms düğmesi/SaveFileDialog bağlantısı, Setup.exe, temiz kurulum, güncel UI senaryoları, 1280×720/%125 DPI kontrolü ve v1.0.0 yayını tamamlanmamıştır. DX1000 trial koşulu devam ettiği sürece uygulama build/dağıtımı yapılamaz. Hangi maddelerin geçtiği ve hangilerinin engelli olduğu raporda açıkça ayrılmıştır.
 
@@ -331,3 +365,117 @@ Kod ve test senaryosu geliştirme sürecinde OpenAI Codex/ChatGPT’den yardım 
 13. Microsoft, [Entity Framework Core belgeleri](https://learn.microsoft.com/ef/core/).
 14. PostgreSQL, [resmî belgeler](https://www.postgresql.org/docs/).
 15. GymCore AI, [GitHub repository](https://github.com/Halit1elnehsen/GymCore-AI).
+
+## Ek A. İlk dönem proje föyü uygunluk matrisi
+
+| Föy maddesi | Kanıt | Son durum |
+|---|---|---|
+| Bireysel C# Windows Forms projesi; Visual Studio 2026 | C#/.NET 10 WinForms kaynakları ve mevcut Visual Studio ortamı | Kaynak mevcut; son UI/Release derlemesi yapılmadı |
+| DevExpress arayüzü zorunlu | `MainForm`, modül görünümleri ve dialogs DevExpress `XtraForm`/`XtraUserControl` kullanıyor | Kaynak mevcut; yazılı ücretsiz lisans ve dağıtım izni bekleniyor |
+| Access dışı veritabanı | PostgreSQL 18, EF Core/Npgsql; beş ilişkili iş tablosu | PASS; test DB ve gerçek DB salt-okunur PDF örneği doğrulandı |
+| GitHub ve süreç içi commit geçmişi | Public `GymCore-AI`, `main`, README ve Conventional Commits | PASS; gizli bilgi taraması temiz |
+| Yapay zekâ desteği zorunlu | Gemini Business Analyst adapter, sentetik metriklerle canlı API denemesi | Adapter kanıtı mevcut; güncel UI canlı testi bekliyor |
+| Sınıf/nesne ve kapsülleme | `Member` factory, private setters, private validation/mutation | PASS; Ek C kod alıntıları |
+| Kalıtım ve/veya polimorfizm | DevExpress form inheritance ve `IBusinessAnalyst` interface polymorphism | PASS; Ek C |
+| Interface/abstract, generic collections, exceptions, layers | Application ports, `IReadOnlyList<T>`/`IReadOnlyDictionary<TKey,TValue>`, `DomainException`, Clean Architecture | PASS; Ek C |
+| İlişkili tablolarda CRUD, doğrulama ve Türkçe hata | PostgreSQL integration tests, Domain/Application validation, `UiErrorPresenter` | Veri/servis testleri PASS; güncel form akışı tekrar doğrulanmadı |
+| Rapor ve teslimler | Akademik rapor, gerçek metrik PDF örneği, sunum/demo dosyaları, GitHub | Rapor ve PDF örneği hazır; DevExpress UI/Setup kanıtları blocked |
+
+Föy §2.2, trial kurulumunu tam işlevli ve 30 günlük değerlendirme seçeneği olarak anlatır. Güncel DevExpress WinForms EULA §1.4 ise trial altında uygulama/proje oluşturmayı, dağıtım maddeleri de trial dosyalarının dağıtımını yasaklar. Bu çatışmayı öğretim föyü vendor EULA’sının yerine geçiyormuş gibi yorumlamadık. Kullanıcı üniversite veya DevExpress’ten bu proje için ücretsiz yazılı izin alacağını bildirmiştir; izin henüz teslim edilmedi.
+
+Rubrik için öğretim elemanı puanı tahmin edilmemiştir. İşlevsellik, OOP, DB, DevExpress, GitHub, rapor, sunum ve AI satırlarının kanıt/sınırı yukarıda ayrı gösterilmiştir.
+
+## Ek B. Son rapor şablonu uygunluk matrisi
+
+| NTP-Rapor Dosyası şablon maddesi | Rapordaki bölüm/kanıt | Son durum |
+|---|---|---|
+| Kapak, öğrenci, proje adı | Kapak sayfası | PASS |
+| Önsöz ve teşekkür | Önsöz sayfası | PASS |
+| 1.1 Tanıtım, 1.2 Amaç, 1.3 Kapsam, 1.4 Teknolojiler | Bölüm 1 | PASS |
+| 2.1 Kullanıcılar | Bölüm 2.1 | PASS |
+| 2.2 GANT/Gantt iş akışı | Gantt görseli | PASS |
+| 2.3 İşlevsel ve 2.4 işlevsel olmayan ihtiyaçlar | Gereksinim tablosu | PASS |
+| 2.5 Class, Activity, Use Case, Sequence, Interaction UML | Beş ayrı diyagram | PASS |
+| 3.1 Her modül/form resmi ve açıklaması | Form envanteri ve açıklamalar; yedi eski tema arşiv görüntüsü | Kısmi; güncel ekranlar ve üç modal görüntüsü eksik |
+| 3.2 ER diyagramı | Beş tablo ve ilişkileri | PASS |
+| 3.3 PDF çıktı/rapor | Gerçek aggregate PDF örneği ve sayfa görüntüsü | Backend output PASS; uygulama içi düğme/akış lisans iznine bağlı |
+| 4.1 Planlanan eksikler, 4.2 zenginleştirme fikirleri | Bölüm 4 | PASS; açık maddeler saklanmadı |
+| Zorluklar ve çözümler | Bölüm 4.3 | PASS; her madde için çözüm ve durum yazıldı |
+| 5. Setup.exe ve adımların resimleri | Bölüm 5 | BLOCKED; paket ve gerçek kurulum görüntüsü yok |
+| 6. Genel değerlendirme, artı/eksi, tercih sebebi, kişisel katkı | Bölüm 6 | PASS |
+| 7. Kaynaklar | Bölüm 7 | PASS |
+
+## Ek C. OOP kavramları gerçek kodda
+
+Örnekler projedeki gerçek koddan alınmıştır. Kod blokları yalnız açıklamayı kısa tutmak için çevresindeki bağımlılıkları göstermeyen alıntılardır.
+
+**Sınıf, nesne ve kapsülleme — `src/GymCore.Domain/Members/Member.cs`:**
+
+```csharp
+public string FullName { get; private set; } = string.Empty;
+
+public static Member Create(string fullName, string? phone, string? email, DateTimeOffset now)
+{
+    ValidateFullName(fullName);
+    var member = new Member { CreatedAt = now.ToUniversalTime(), IsActive = true };
+    member.SetContact(fullName, phone, email);
+    return member;
+}
+
+public void UpdateContact(string fullName, string? phone, string? email) =>
+    SetContact(fullName, phone, email);
+```
+
+`Member` bir sınıftır; `Create` ile oluşan değer nesnedir. Property dışarıdan yalnız okunur. Değişiklik ve doğrulama `SetContact`/validation metotlarından geçer.
+
+**Interface ve çalışma zamanı polimorfizmi — `IBusinessAnalyst`, `BusinessAnalysisService` ve `GeminiBusinessAnalyst`:**
+
+```csharp
+public interface IBusinessAnalyst
+{
+    Task<AnalysisResult> AnalyzeAsync(AnalysisMetrics metrics, CancellationToken ct);
+}
+
+public sealed class GeminiBusinessAnalyst : IBusinessAnalyst
+```
+
+Yukarıdaki bildirimler gerçek kaynak satırlarıdır. `BusinessAnalysisService` yapıcısı `IBusinessAnalyst analyst` alır ve `return await analyst.AnalyzeAsync(metrics, ct);` ile interface portunu çağırır. DI, `GeminiBusinessAnalyst` uygulamasını bağlar. Domain veya Application Gemini HTTP sınıfına doğrudan bağlanmaz.
+
+**Generic koleksiyonlar ve değişmez DTO — `BusinessAnalysisDtos.cs`:**
+
+```csharp
+public sealed record AnalysisResult(
+    string Summary,
+    IReadOnlyList<string> Findings,
+    IReadOnlyList<string> Recommendations,
+    string Limitations);
+```
+
+DTO bulgu ve öneri listelerini `IReadOnlyList<T>` üzerinden taşır. Ayrıca UI hata anahtarları `IReadOnlyDictionary<string, string>`/`Dictionary<string, string>` ile eşlenir.
+
+**İstisna yönetimi — `Member.cs` ve `UiErrorPresenter.cs`:**
+
+```csharp
+catch (FormatException)
+{
+    throw new DomainException("member.email.invalid");
+}
+```
+
+Domain kararlı bir hata anahtarı üretir; WinForms `UiErrorPresenter` içindeki `IReadOnlyDictionary<string, string>` eşlemesi bunu yerelleştirilmiş metne bağlar. Teknik ayrıntılar kullanıcıya stack trace olarak gösterilmez.
+
+**Kalıtım:** `MainForm : XtraForm` ve `AnalyticsView : XtraUserControl, INavigationAware` DevExpress taban sınıflarını kullanır. Uygulama kendi Domain hiyerarşisini zorlamak yerine iş davranışındaki polimorfizm için portları tercih eder.
+
+## Ek D. Gerçek PDF çıktı örneği
+
+Örnek dosya: [GymCore_Toplu_Isletme_Raporu_2026-12-22.pdf](examples/GymCore_Toplu_Isletme_Raporu_2026-12-22.pdf). `gymcore` bağlantısı kontrol edildi; `SET TRANSACTION READ ONLY` ile başlatılmış Npgsql transaction içinde `GymReportService` çalıştırıldı. Tarih aralığı 22.11.2026–22.12.2026’dır. PDF strict parser ile bir sayfa olarak açıldı; başlık, dönem, KPI alanları ve Türkçe para karakterleri doğrulandı. E-posta, telefon, üye adı, ödeme satırı, parola, bağlantı dizesi ve Gemini anahtarı içermez.
+
+![Gerçek PostgreSQL toplu metrik PDF çıktısı](examples/GymCore_Toplu_Isletme_Raporu_2026-12-22-preview.png)
+
+Bu çıktı Application/Infrastructure rapor servisinden üretilmiştir. DevExpress WinForms arayüzünde PDF düğmesi henüz yoktur; bu nedenle çıktı NTP şablonundaki “uygulama içi PDF” maddesini tek başına tamamlanmış yapmaz.
+
+## Ek E. Sunum ve canlı demo senaryosu
+
+Sunum konuşmacı akışı ve zaman planı [SUNUM.md](SUNUM.md) içindedir. Gerçek UI demosu yalnız geçerli ücretsiz DevExpress izni, güncel Release build’i ve ayrı bir boş demo veritabanı hazır olduğunda yapılmalıdır. Mevcut kullanıcının `gymcore` veritabanı demo CRUD/test için kullanılmaz.
+
+Canlı demo hedef akışı: 1) sentetik üye ekle; 2) paket seçip üyelik sat; 3) kısmi ödeme yap ve kalan borcu göster; 4) üyeliği geçerli borçlu üyeye giriş/çıkış kaydet; 5) dashboard’u yenile; 6) Gemini önizlemesinde yalnız toplu KPI’ları doğrula ve canlı analizi çalıştır; 7) rapor düğmesi izinli build’e eklendikten sonra PDF’yi kaydet, dönemi/KPI’ları kontrol et; 8) demo veritabanını gerçek `gymcore`’a dokunmadan temizle. API anahtarı gösterilmez. İzin veya build yoksa adımlar “canlı test yapıldı” diye anlatılmaz; yalnız otomatik test ve burada sunulan gerçek PDF örneği gösterilir.

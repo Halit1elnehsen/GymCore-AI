@@ -1,19 +1,52 @@
-# GymCore AI Sunum İçeriği
+# GymCore AI Sunum ve Canlı Demo Akışı
 
-Bu yedi slaytlık PowerPoint, dönem projesi föyünün istediği proje amacı, mimari, veri modeli, nesne yönelimli yapı, canlı uygulama, yapay zekâ sonucu ve doğrulama bilgilerini kapsar. Gerçek DevExpress WinForms ekran görüntüleri sentetik demo kayıtlarıyla hazırlanmıştır. Öğrenci numarası sunumda yer almaz.
+**Süre:** 8 dakikalık teknik sunum + 6 dakikalık canlı demo.
+**Sunum dosyası:** `GymCore-AI-Sunum.pptx`.
+**Güncel durum:** Sunumdaki T03 uygulama ekranı ve sayısal demo 13.12.2026 tarihli arşiv kanıtıdır. Güncel UI, DevExpress’ten yazılı ücretsiz proje izni ve son Release build’i olmadığı için canlı gösterilmeye hazır değildir. Slayt 7 otomatik test sayıları ve gerçek PDF çıktısı durumu ile güncellenmiştir.
 
-| Slayt | İçerik |
-| --- | --- |
-| 1 | GymCore AI ve ders başlığı |
-| 2 | Amaç, kapsam ve onaylı işletme kuralları |
-| 3 | Presentation, Application, Domain ve Infrastructure katmanları |
-| 4 | PostgreSQL ER modeli ve beş tablo |
-| 5 | Üye, paket, üyelik, tahsilat ve ziyaret sınıf ilişkileri; interface tabanlı polimorfizm |
-| 6 | Gerçek uygulama dashboard ekranı ve sentetik demo metrikleri |
-| 7 | Uygulama içindeki gerçek Gemini analizi, test sonuçları ve DevExpress release kapısı |
+## 8 dakikalık konuşmacı planı
 
-Slayt dosyası: [GymCore-AI-Sunum.pptx](GymCore-AI-Sunum.pptx).
+| Slayt | Süre | Anlatım |
+|---|---:|---|
+| 1. GymCore AI | 30 sn | Spor salonu operatörünün üye, üyelik, ödeme ve giriş-çıkış kayıtlarını yöneten C# masaüstü uygulaması. Proje bireysel ve tek şube/tek operatör kapsamındadır. |
+| 2. Amaç ve kapsam | 60 sn | Kısmi ödeme/borç, tarih çakışmasız üyelik ve geçmiş koruması. Uygulama içi login/rol, turnike ve çoklu şube ilk sürümde yoktur. |
+| 3. Mimari | 90 sn | Domain iş kurallarını korur; Application servis/portları tanımlar; Infrastructure PostgreSQL/Gemini/QuestPDF adaptörlerini sağlar; Presentation DevExpress WinForms’tur. |
+| 4. PostgreSQL modeli | 60 sn | Beş ilişkili tablo. Membership satışındaki plan adı ve fiyatı snapshot’tır. Payment ve CheckIn geçmişi FK kurallarıyla korunur. |
+| 5. OOP kararları | 90 sn | `Member` kapsüllemesi, `IBusinessAnalyst` üzerinden polimorfizm, `IReadOnlyList<T>`/`Dictionary<TKey,TValue>` koleksiyonları ve DomainException eşlemesi. Kaynak örnekleri final rapor Ek C’dedir. |
+| 6. Gerçek UI arşivi | 60 sn | Ekran görüntüleri 13.12.2026 tarihli önceki tema sürümündendir. Güncel formların doğrulanmış görüntüsü değildir; bunu açık söyle. |
+| 7. Test, Gemini, PDF ve teslim kapısı | 90 sn | 61/61 unit, 49/49 PostgreSQL integration testleri; Gemini adapter’ın sentetik ölçülerle önceki gerçek API denemesi; 22.12’de gerçek DB aggregate PDF örneği. UI PDF düğmesi, güncel screenshots, final app build ve Setup lisans izni bekliyor. |
 
-Sunumda Gemini’nin gerçek modeli, başarılı HTTP sonucu ve kayıttaki süre belirtilir. Önceki zaman aşımı ve DevExpress DX1000 uyarısı da gizlenmez. Bu sunumda ölçülmüş yeni bir canlı demo süresi iddia edilmez; önceki gerçek UI demosu [DEMO.md](../verification/DEMO.md) içinde tarihlidir.
+## 6 dakikalık canlı demo — yalnız yetki ve build sağlandığında
 
-Yapay zekâ desteği sunumda ve raporda açıklanmıştır. Kod ve belgeler geliştirilirken OpenAI Codex/ChatGPT kullanılmıştır.
+### Önkoşullar
+
+1. DevExpress’ten veya üniversiteden bu proje için geçerli, ücretsiz yazılı geliştirme/dağıtım izni alınmış olmalı.
+2. Güncel DevExpress Release build’i derlenip test edilmiş olmalı.
+3. Ayrı, boş bir demo PostgreSQL ortamı ve yalnız sentetik seed verisi hazırlanmalı. Mevcut `gymcore` DB’sine CRUD, seed veya temizleme yapılmamalı.
+4. Gemini anahtarı yerel kullanıcı ortamında olmalı; terminal/ekran paylaşımında değer gösterilmemeli.
+5. Ekran çözünürlüğü/DPI ayarı kaydedilmiş olmalı. Bu senaryo 1280×720/%125 DPI testi yapılmış olduğunu varsaymaz.
+
+### Gösterim sırası
+
+1. **Dashboard (30 sn):** Test DB bağlantısını ve sentetik başlangıç göstergelerini aç.
+2. **Üye/paket (45 sn):** `Demo Üye 01` gibi sentetik kayıt oluştur; paket süresi/fiyatını göster.
+3. **Üyelik (45 sn):** Üyeliği sat; başlangıç/bitiş ve satış fiyatı snapshot’ını göster.
+4. **Ödeme/borç (45 sn):** Tam tutardan küçük bir kısmi ödeme kaydet; kalan bakiyeyi doğrula.
+5. **Giriş/çıkış (45 sn):** Geçerli üyeliği olan, borcu bulunan demo üyeyi içeri al; sonra çıkışı kaydet.
+6. **Dashboard (30 sn):** Ziyaret/tahsilat göstergelerini yenile.
+7. **Gemini (60 sn):** Gönderilecek toplu metrik önizlemesini oku; kişisel alan olmadığını göster; gerçek API analizini başlat ve sonucu/limitations metnini anlat.
+8. **PDF (45 sn):** Yalnız UI eylemi izinli Release build’e bağlandıktan sonra raporu kaydet; dönem ve toplam KPI’ları kontrol et. Üye/iletişim/ödeme satırı bulunmadığını göster.
+9. **Kapanış (15 sn):** İşlem sonrası verileri kapat ve ayrı demo ortamını öğretmenle kararlaştırılan yöntemle bırak/temizle. Gerçek DB’ye dokunma.
+
+### İzin/build hazır değilse
+
+Canlı WinForms demosu yapılmış gibi davranma. `GymCore_Toplu_Isletme_Raporu_2026-12-22.pdf` gerçek PostgreSQL toplu verisi örneğini, Release test sonuçlarını ve lisans kapısını göster. Eski UI görsellerini yalnızca arşiv olarak tanıt. Bu yedek akış canlı uygulama demosu kabul kriterini tamamlamaz.
+
+## Sunum sonunda verilebilecek kısa yanıtlar
+
+- **Neden PostgreSQL?** Access dışı, ilişkisel FK/constraint ve transaction destekli bir DB; Npgsql/EF Core ile kullanılıyor.
+- **Neden katmanlı mimari?** Formlar iş kuralı veya SQL taşımaz; Application test edilebilir use-case ve portları tutar.
+- **Gemini’ye ne gönderiliyor?** Onaylı toplu sayılar ve dönem; üye adı, telefon, e-posta veya ödeme satırı değil.
+- **Neden Setup.exe yok?** Güncel DevExpress trial koşulu uygulama oluşturma ve trial dosyası dağıtımını yasaklıyor. Ücretli satın alma yok; kullanıcı ücretsiz yazılı yetkiyi talep ediyor. Yazılı onaydan sonra paket ve test tamamlanacak.
+
+Öğrenci teknik kararları kendi sözleriyle açıklamalı ve Codex/ChatGPT yardımı raporda beyan edilmelidir.

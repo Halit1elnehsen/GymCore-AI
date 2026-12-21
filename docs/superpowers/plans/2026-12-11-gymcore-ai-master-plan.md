@@ -266,7 +266,7 @@ Kullanıcı NTP örnek raporu ve final teslim maddelerini gözden geçirme yetki
 | Son DevExpress Release derlemesi | BLOCKED | Kurulu DX1000 evaluation/trial; güncel UI kaynakları için derleme yapılmadı |
 | Her modülün güncel UI testi | BLOCKED | Güncel pencere ve son arayüz kontrol edilmedi |
 | 1280×720 ve %125 DPI | NOT VERIFIED | Gerçek uygulama penceresinde ölçülmedi |
-| Uygulama PDF raporu | PARTIAL | Application/Infrastructure QuestPDF service, 61/49 test içinde doğrulandı ve gerçek `gymcore` salt-okunur metrikleriyle local PDF üretildi; UI düğmesi/SaveFileDialog bağlanmadı, NTP app-internal UI kriteri açık |
+| Uygulama PDF raporu | PARTIAL | Application/Infrastructure QuestPDF service, 61/49 test içinde doğrulandı ve gerçek `gymcore` salt-okunur metrikleriyle örnek PDF üretildi; `docs/report/examples/` altında teslim edildi; UI düğmesi/SaveFileDialog bağlanmadı |
 | Öğrenci bilgili final rapor | PUBLISHED | 22 sayfalı PDF, kullanıcının açık yayımlama talimatıyla `docs/report/GymCore_AI_Final_Raporu_2026-12-21.pdf` yoluna yüklendi |
 | Setup.exe ve kurulum testi | BLOCKED | Trial altında DevExpress dağıtım hakkı yok; setup dosyası oluşmadı |
 | v1.0.0 GitHub Release | BLOCKED | Lisans, kurulum ve diğer kabul kriterleri açık |
@@ -282,3 +282,15 @@ Kullanıcı, revize edilmiş 22 sayfalı final PDF'yi `docs/report/` altına yay
 ### Güncel takip — 21.12.2026
 
 QuestPDF rapor hizmeti ve iki katmanlı testleri tamamlandı. `gymcore` DB'den toplu veri PDF çıktısı doğrulandı. Ürün UI'sinde çağrı noktası yok. Ücretsiz DevExpress WinForms hakkı bulunmadığından tam solution Release build, güncel form/DPI/klavye ekran kontrolleri, gerçek kurulum görüntüleri, Setup.exe ve final release açık kalır. Ücretli lisans alınmayacak; final gate **BLOCKED**.
+
+### Güncel takip — 22.12.2026
+
+İlk dönem proje föyü ve NTP-Rapor şablonu tekrar madde madde incelendi. Föy ve rapor şablonu için uygunluk matrisi, kaynak koda dayalı OOP örnekleri, karşılaşılan zorluk/çözüm tablosu ve demo senaryosu rapora eklendi. Application/Infrastructure PDF servisi `gymcore` üzerinde salt-okunur transaction ile gerçek toplu metriklerden örnek dosya üretti; `docs/report/examples/GymCore_Toplu_Isletme_Raporu_2026-12-22.pdf`. Bu, uygulama UI akışının tamamlandığı anlamına gelmez.
+
+Kullanıcı üniversite/DevExpress’ten ücretsiz yazılı izin alacağını bildirdi. Yazı henüz teslim edilmedi; UI değişikliği, güncel form ekran görüntüleri, tam WinForms Release build, DPI kontrolü, Setup.exe ve temiz kurulum beklemede. Eski deck’in test sayıları güncellendi ve eski UI slaytı arşiv diye etiketlendi. Final release gate **BLOCKED**.
+
+### Final rapor kanıtı ve test tekrarları — 22.12.2026
+
+İlk dönem föyü ve NTP rapor şablonu için madde bazlı uygunluk matrisi final rapora işlendi. Final akademik PDF 29 sayfa olarak üretildi, strict parser ile kontrol edildi ve 29 sayfanın tamamı render edilip yerleşim açısından incelendi. Ek C’de gerçek `Member`, `IBusinessAnalyst` ve Gemini adaptörü kod bildirimleri ile interface portunun tüketimi açıklandı; bölüm 6’ya proje konu seçimi gerekçesi eklendi. Gerçek PostgreSQL aggregate PDF örneği rapora yerleştirildi.
+
+Release test projeleri yeniden sırayla çalıştırıldı: unit 61/61, `gymcore_test` integration 49/49. Çözümün tümü için WinForms Release derlemesi, PDF UI düğmesi, güncel form/DPI testi ve Setup.exe hâlâ çalıştırılmadı; bunlar için kullanıcı DevExpress’ten/üniversiteden yazılı ücretsiz izin bekliyor. Bu takip kaynak mimarisini veya proje kapsamını değiştirmez.

@@ -43,7 +43,7 @@ Ek dotnet format doğrulaması başarılı olmadı: .editorconfig CRLF isterken 
 
 ## 21.12.2026 — Final rapor ve lisans dağıtım kapısı
 
-Kurulu `DevExpress_License.txt` ile son derlemede DX1000 evaluation/trial uyarısı görülmüştür. Güncel [DevExpress WinForms Controls EULA](https://www.devexpress.com/support/eulas/winforms-controls.xml) §1.4 değerlendirme lisansı altında uygulama oluşturmayı yasaklar. §7 evaluation/trial ürün dosyalarının yeniden dağıtımını yasaklar. Bu sebeple final Release derlemesi, Setup.exe üretimi, temiz kurulum ve v1.0.0 yayını bu ortamda başlatılmadı.
+Kurulu `DevExpress_License.txt` ile son derlemede DX1000 evaluation/trial uyarısı görülmüştür. Güncel [DevExpress WinForms Controls EULA](https://www.devexpress.com/support/eulas/winforms-controls.xml) §1.4 trial altında uygulama oluşturmayı ve trial dosyalarının dağıtımını yasaklar; §6 dağıtımı yalnızca izin verilen koşullara bağlar. §1.2.1, kaynak kodu veya tasarım varlıklarını bir AI aracına oluşturan/değiştiren talimat veren kişiyi de geliştirici olarak tanımlar. Yazılı ücretsiz yetki gelmeden DevExpress kullanan kaynak veya tasarım varlığı üzerinde çalışma, tam Release derlemesi, Setup.exe, temiz kurulum ve v1.0.0 yayını başlatılmadı.
 
 T03 canlı Gemini analizi ve DevExpress arayüz görüntüleri daha eski çalışma kanıtlarıdır. 21.12.2026 tarihinde gerçek Gemini API adapter’ı sentetik ölçülerle ayrıca doğrulandı. Yeni UI ile Gemini akışı bu turda doğrulanmadı. Anahtar, parola ve connection string çıktı veya rapora yazılmadı.
 

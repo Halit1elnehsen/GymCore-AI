@@ -53,3 +53,13 @@ Görünür ve etkin alanların sırası form üzerinde denetlendi. Tab, Shift+Ta
 ## Gemini gözlemleri
 
 [İlk ölçümdeki görünüm](../screenshots/t03-baseline.jpg) ve [zaman aşımı](../screenshots/t03-timeout.jpg) geçmiş denemelerdir. Başarılı son doğrulama [güncel varsayılan modelin ekranındadır](../screenshots/t03-default-gemini.jpg). [Önizleme](../screenshots/t03-normal-preview.jpg) PostgreSQL verisinden hesaplanır. Model yanıtı veritabanına yazılmaz. HTTP süreleri, model seçimi ve önceki 503 yanıtlarının incelemesi [ilerleme günlüğündedir](PROGRESS.md).
+
+## 22.12.2026 — Son teslim için canlı demo senaryosu
+
+Bu bölüm, `docs/report/SUNUM.md` içindeki 6 dakikalık canlı demo akışını tekrarlar. Henüz çalıştırılmış bir demo değildir. Önce DevExpress için üniversite/DevExpress’ten bu proje kapsamında yazılı ücretsiz geliştirme ve dağıtım izni alınması, sonra güncel app Release build’inin test edilmesi gerekir.
+
+- Gerçek `gymcore` DB’si kullanılmayacak; ayrı boş ve sentetik demo ortamı hazırlanacak.
+- Senaryo sırası: Dashboard → sentetik üye/paket → üyelik satışı/snapshot → kısmi ödeme/kalan borç → borçlu ama üyeliği geçerli üyede giriş-çıkış → dashboard yenileme → toplu metrik önizleme ve gerçek Gemini → UI PDF eylemi yalnız izinli build’de.
+- `GEMINI_API_KEY` ekranda/terminalde gösterilmeyecek; kişisel üye veya ödeme satırı AI çağrısına gönderilmeyecek.
+- Her adım öncesi/sonrası aynı demo DB’de expected value kontrol edilecek. Temizleme yalnız o geçici DB için ve kullanıcı/öğretmen onayı olan yönergeyle yapılacak.
+- İzin veya son build yoksa bu adımlar “canlı demo geçti” diye kaydedilmeyecek. Şu anki yedek anlatım, gerçek aggregate PDF örneği ve otomatik test raporudur; bunlar canlı UI demosunun yerine geçmez.

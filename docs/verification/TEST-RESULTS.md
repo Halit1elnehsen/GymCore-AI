@@ -67,7 +67,7 @@ T04 dokümantasyon commit'leri gönderildikten sonra temiz klon `origin/main` ü
 - Release konfigürasyonunda 57/57 birim ve 48/48 PostgreSQL entegrasyon testi geçti. Integration fixture yalnız `gymcore_test` bağlantısını kabul etti.
 - `dotnet list GymCore.sln package --vulnerable --include-transitive` bilinen zafiyet bulmadı. `git diff --check` temiz.
 - Güncel GeminiBusinessAnalyst adapter’ı sentetik `AnalysisMetrics` ile gerçek API çağrısında 10.655 ms’de doğrulanmış model yanıtı çözdü. Bu kontrol UI’den yapılmadı; istek ve yanıt metni kaydedilmedi.
-- Final uygulama UI derlemesi/başlatma yapılmadı. DX1000 trial lisansı için WinForms EULA §1.4 uygulama oluşturmayı; §7 DevExpress dosyalarının trial ile dağıtılmasını yasaklıyor. Bu nedenle Setup.exe, temiz kurulum ve v1.0.0 release oluşturulmadı.
+- Final uygulama UI derlemesi/başlatma yapılmadı. WinForms EULA §1.4 trial ile uygulama oluşturmayı ve trial dosyalarını dağıtmayı; §6 dağıtımı yalnız izinli koşullarda yapmayı şart koşuyor. Bu nedenle Setup.exe, temiz kurulum ve v1.0.0 release oluşturulmadı.
 - Güncel UI’nin tüm formları, klavye sırası ve 1280×720/%125 DPI birleşimi doğrulanmadı. 13.12.2026 screenshots eski temayı gösteriyor.
 - Uygulama içinde PDF export/print/report kodu bulunmadı. Akademik final rapor PDF’si bu ürün özelliğinin yerine geçmez.
 - Öğrenci bilgili 22 sayfalık final rapor yerel `outputs` klasöründe hazırlandı. Öğrenci adı/numarası herkese açık depoya gönderilmeden önce kullanıcı onayı bekliyor.
@@ -86,3 +86,23 @@ Revize 22 sayfalı akademik rapor, kullanıcı talimatıyla `docs/report/GymCore
 - Sentetik örnek PDF Poppler ile 120 DPI render edildi; Türkçe karakterler, ₺ tutarı, tablolar ve footer görsel kontrolü geçti.
 - Tam WinForms Release build çalıştırılmadı. PDF hizmetinin UI düğmesi/SaveFileDialog entegrasyonu, güncel modüllerin gerçek ekranları ve kurulum ekran görüntüleri DevExpress trial koşulu nedeniyle yapılamadı. Setup.exe ve clean install yok. Bu hizmet testi ürün kabul kriterinin tamamlandığı anlamına gelmez.
 - İlk Release test denemesinde iki projeyi aynı anda çalıştırmak `CS2012` ortak derleme dosyası kilidi oluşturdu. Ardından unit ve integration testleri sırayla tekrar koşturuldu ve yukarıdaki sonuçlarla geçti.
+
+## 22.12.2026 — Gerçek PostgreSQL PDF örneği
+
+- `ConnectionStrings__GymCore` hedefi C# connection builder ile `gymcore` olarak doğrulandı; bağlantı değeri/parola yazdırılmadı.
+- Smoke uygulaması .NET 10 / Release modunda yalnız Domain, Application ve Infrastructure’ı derledi. PostgreSQL bağlantısı açıldı; `SET TRANSACTION READ ONLY` ile 30 günlük toplu metriklerden `GymReportService` PDF üretti. INSERT/UPDATE/DELETE/migration/seed yok.
+- `docs/report/examples/GymCore_Toplu_Isletme_Raporu_2026-12-22.pdf` pypdf strict parser’da 1 sayfa açıldı. Dönem, başlık, KPI alanları, Türkçe metin ve para tutarı kontrol edildi; e-posta/telefon/key/connection string desenleri bulunmadı. `pdftoppm` ile 140 DPI render edildi ve görsel olarak incelendi.
+- Bu kanıt Application/Infrastructure PDF service kapsamındadır. PDF düğmesi/SaveFileDialog WinForms’e bağlanmadı; gerçek UI flow kabul kriteri açık.
+- Önceki 21.12 kaydındaki “çıktı geçici dosyadan temizlendi” ifadesi o günkü smoke içindir. 22.12 örnek PDF rapora eklendi ve teslim edilmek üzere hazırlanmaktadır.
+
+## 22.12.2026 — Final teslim artefaktı ve son tekrarlar
+
+- Akademik rapor 29 sayfa; `pypdf.PdfReader(strict=True)` 29 sayfayı açtı. Metin çıkarımında bozuk replacement karakter yok. 29 sayfanın tamamı render edilip görsel akış açısından incelendi; Ek C, D, E ve F sayfaları yüksek çözünürlükte ayrıca kontrol edildi. İçindekilerde sayfa 25–29 eşleşmeleri doğrulandı.
+- Önceki 21.12 tarihli 22 sayfalık PDF, yeni 29 sayfalık nihai nüshanın karışmaması için Git çalışma kopyasında kaldırıldı; README güncel rapor yoluna bakıyor.
+- `dotnet test tests/GymCore.UnitTests/GymCore.UnitTests.csproj -c Release --no-restore --verbosity minimal` — yeniden çalıştırma 61 geçti, 0 başarısız, 0 atlandı.
+- `dotnet test tests/GymCore.IntegrationTests/GymCore.IntegrationTests.csproj -c Release --no-restore --verbosity minimal` — yeniden çalıştırma 49 geçti, 0 başarısız, 0 atlandı. Bu fixture yalnız `gymcore_test` kullanır; `gymcore` üretim DB’sine bağlanmaz.
+- `dotnet list GymCore.sln package --vulnerable --include-transitive` — Domain, Application, Infrastructure, Presentation ve iki test projesinde bilinen zafiyetli paket yok.
+- Teslim README/rapor/PDF/PPTX içeriğinde API-key, gerçek connection string veya parola eşleşmesi bulunmadı. README’deki `Password=<yerel-parola>` örnekleri yer tutucudur, gerçek kimlik bilgisi değildir.
+- Sunum PPTX ZIP integrity ve 7 slayt metin envanteri doğrulandı. PowerPoint uygulamasında etkinleştirme uyarısı ve kullanıcı girdi algısı nedeniyle gerçek uygulama içi görsel kontrol yapılamadı; slayt görünümü PowerPoint’te test edildi olarak bildirilmez.
+- Metin dosyaları için `git diff --cached --check` tekrarında boşluk hatası yok; serialized PDF’nin ASCII stream sonları binary çıktı olduğu için PDF dosyası hariç tutuldu. Git çalışma kopyası CRLF uyarıları kontrolü etkilemedi.
+- **Kapsam sınırı:** Çözümün WinForms Release derlemesi, app UI PDF eylemi, güncel tüm form görüntüleri, modül canlı testi, DPI, Setup.exe ve temiz kurulum yapılmadı. Kullanıcının beklediği ücretsiz DevExpress yazılı izni henüz yok; bu teslim kapıları açık kaldı.

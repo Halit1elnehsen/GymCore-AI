@@ -4,9 +4,9 @@ GymCore AI, tek şubeli bir spor salonunun üyelerini, paketlerini, üyelik sat�
 
 ## Final teslim durumu
 
-Final release **beklemede**. DevExpress kullanmayan Release test projelerinde 61 birim testi ve 49 PostgreSQL entegrasyon testi geçti. QuestPDF rapor hizmeti `gymcore` DB’den yalnız toplu metrik okuyarak yerel PDF oluşturdu. Gemini adaptörü sentetik metriklerle gerçek API çağrısında başarılı sonuç verdi.
+Final release **beklemede**. DevExpress kullanmayan Release test projelerinde 61 birim testi ve 49 PostgreSQL entegrasyon testi geçti. QuestPDF rapor hizmeti gerçek `gymcore` verisinden toplu metrik PDF’si üretti; örnek [rapor çıktısı](docs/report/examples/GymCore_Toplu_Isletme_Raporu_2026-12-22.pdf) olarak eklendi. Gemini adaptörü sentetik metriklerle gerçek API çağrısında başarılı sonuç verdi.
 
-DX1000 uyarısı DevExpress trial lisansının kurulu olduğunu gösteriyor. Resmî WinForms EULA’sındaki trial koşulları uygulama oluşturmayı ve DevExpress dosyalarının dağıtımını yasaklıyor. PDF rapor use case’i ve Infrastructure generator’ı test edildi; DevExpress formunda PDF düğmesi henüz bağlanmadı. Son UI ekranları, 1280×720 ve %125 DPI testi, Setup.exe kurulumu, tam Release çözüm derlemesi ve v1.0.0 GitHub Release tamamlanmadı. Açık/kapalı maddelerin listesi [final raporda](docs/report/REPORT.md) ve [ilerleme kaydında](docs/verification/PROGRESS.md) tutulur.
+DX1000 uyarısı DevExpress trial lisansının kurulu olduğunu gösteriyor. Güncel WinForms EULA trial koşulları uygulama oluşturmayı ve DevExpress dosyalarının dağıtımını yasaklıyor. Kullanıcı bu proje için üniversite/DevExpress’ten yazılı ücretsiz izin alıyor. İzin gelmeden PDF düğmesi, güncel UI screenshots, tam Release çözüm derlemesi, Setup.exe/kurulum testleri ve 1280×720/%125 DPI doğrulaması yapılmayacak. Açık maddeler [final raporda](docs/report/REPORT.md) gösterilmiştir.
 
 ## Özellikler
 
@@ -59,8 +59,10 @@ Son otomatik testte 61/61 birim ve 49/49 PostgreSQL entegrasyon testi geçti. In
 ## Ekran görüntüleri ve belgeler
 
 - [T03 gerçek uygulama ekran görüntüleri](docs/screenshots/) 13.12.2026 tarihli koyu önceki temayı gösterir.
-- [Final rapor (PDF)](docs/report/GymCore_AI_Final_Raporu_2026-12-21.pdf) — öğrenci adı ve numarası, kullanıcının açık GitHub yayımlama talimatıyla PDF kapağında yer alır.
+- [Final rapor (PDF)](docs/report/GymCore_AI_Final_Raporu_2026-12-22.pdf) — föy/şablon uygunluk matrisleri ve gerçek PDF çıktı örneği içerir; UI/Setup açıkları doğrulanmış engel olarak kalır.
 - PDF rapor hizmeti gerçek `gymcore` DB’den toplu metrikleri yerel olarak üretir; UI’den çağırma ve form ekran görüntüleri lisans kapısı nedeniyle beklemede.
+- [Sunum dosyası (.pptx)](docs/report/GymCore-AI-Sunum.pptx) — yedi slayt; arşiv arayüzü güncel UI diye sunulmaz.
+- [Sunum konuşma akışı ve 6 dakikalık demo senaryosu](docs/report/SUNUM.md) — izin/build önkoşulları ve sentetik demo akışı.
 - [WiX Toolset v6 Burn](https://github.com/wixtoolset/wix) ücretsiz kurulum aracı adayıdır; GymCore Setup.exe ve temiz kurulum testi DevExpress uygulama dağıtım hakkı doğrulanana kadar yapılmadı.
 - [Raporun metin sürümü](docs/report/REPORT.md) — rapor içeriği ve kaynaklar; uygulama release durumu BLOCKED.
 - [ER diyagramı](docs/design/ER-DIAGRAM.md)
