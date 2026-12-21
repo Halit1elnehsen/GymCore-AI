@@ -127,3 +127,52 @@ T03.3 düzeltmeleri ve canlı kanıtlar `60b4a8c` ile gönderildi. GitHub ad ç�
 - Build: 0 hata, DevExpress DX1000 uyarısı. Testler: 54/54 birim ve 48/48 PostgreSQL entegrasyon; başarısız/atlanan yok.
 - Yerel uygulamada dashboard ve üye ekranı beyaz-mavi tema ve canlı PostgreSQL bağlantısıyla görsel olarak kontrol edildi. Bağlantı yalnız uygulama süreci için ayarlandı; kullanıcı/makine ortam değişkenine kaydedilmedi. Ayrıntılar `UI-REFRESH.md`.
 - Bu takip işi T04'ün engelli v1.0.0 release kararını değiştirmez. DX1000 lisans uyarısı sürmektedir.
+
+## T04 sonrası — Ironpulse PDF referansına uyarlama — 14.12.2026
+
+- Kullanıcının gönderdiği tek sayfalık Ironpulse PDF'i görsel referans olarak incelendi. Açık gri zemin, beyaz kartlar, mor vurgu, KPI satırı, geniş grafik/AI paneli ve alt yenileme/hızlı giriş bölümleri hedef alındı. DevExpress WinForms ve Clean Architecture korundu.
+- `ThemeManager` mor palete geçirildi. Dashboard dört KPI, son 7 günün gerçek giriş grafiği, gelir grafiği seçimi, çizgi/sütun seçimi, Gemini analiz kartı, gerçek yenileme listesi, hızlı check-in ve son girişleri içeriyor. Sidebar yoğun saat dağılımını son 30 günün gerçek girişlerinden hesaplıyor. PDF'deki örnek isimler ve sayılar kullanılmadı.
+- Dashboard sorgusu yalnızca sınırlı dönem verilerini (son 7 gün/son 30 gün) ve son dört girişi taşıyacak biçimde genişletildi. Kullanıcı verisi değişikliği, seed, silme veya migration çalıştırılmadı.
+- `dotnet build GymCore.sln --no-restore -p:BaseOutputPath=tmp/build/bin/` — 0 hata; DX1000 deneme lisansı uyarısı. Birim testleri 57/57, PostgreSQL entegrasyon testleri 48/48 geçti. `git diff --check` temiz.
+- **Açık doğrulama:** Güncel uygulama penceresi çalıştırılırken `ConnectionStrings__GymCore` bu ortamda ayarlı olmadığı için yapılandırma uyarısı verdi. `ConnectionStrings__GymCoreTest` mevcuttur fakat uygulama bunu otomatik kullanmaz. Kalıcı ortam değişkeni değiştirilmedi; yeni dashboard'un canlı uygulama görüntüsü ve etkileşimleri bu nedenle doğrulanmadı. Kod ve otomatik testler hazır; görsel kabul ve GitHub push beklemede.
+- Bu UI takibi T04 release durumunu değiştirmez; `v1.0.0` oluşturulmadı.
+
+## NTP rapor formatı ve final teslim denemesi — 21.12.2026
+
+Kullanıcının yeni final teslim yetkisiyle `NTP-Rapor Dosyası.pdf` ve Master Plan yeniden incelendi. NTP örneği kapak, önsöz, giriş, proje planı ve Gantt, kullanıcılar, işlevsel ihtiyaçlar, Class/Activity/Use Case/Sequence/Interaction UML, modül/form görselleri, ER, PDF çıktısı, eksikler, Setup.exe ve resimli kurulum aşamalarını istiyor.
+
+### Final kontroller
+
+- `dotnet test tests/GymCore.UnitTests/GymCore.UnitTests.csproj -c Release --no-restore --verbosity minimal` — 57 geçti, 0 başarısız, 0 atlandı.
+- `dotnet test tests/GymCore.IntegrationTests/GymCore.IntegrationTests.csproj -c Release --no-restore --verbosity minimal` — 48 geçti, 0 başarısız, 0 atlandı. Fixture yalnız `gymcore_test` veritabanı adını kabul etti. PostgreSQL 18 servisi çalışıyordu.
+- `dotnet list GymCore.sln package --vulnerable --include-transitive` — bütün projelerde bilinen zafiyetli paket bulunmadı.
+- `git diff --check` — whitespace hatası yok. Git satır sonu uyarıları mevcut.
+- Gemini altyapı adaptörü, yerel ortam değişkenindeki anahtarla yalnız sentetik toplu ölçüler göndererek gerçek API’ye çağrı yaptı. Doğrulanmış yanıt 10.655 ms’de çözüldü. API anahtarı ve yanıt metni loglanmadı. Bu, uygulama içi UI testi değildir.
+- Kod aramasında uygulama içi PDF üretme/yazdırma işlevi bulunmadı.
+- `v1.0.0` yerel tag’i ve uzak tag doğrulaması yok. Setup.exe artefaktı bulunmadı.
+
+### Engelli ve doğrulanmamış maddeler
+
+- Güncel UI için son Release derlemesi çalıştırılmadı. Kurulu DevExpress lisans dosyası DX1000 evaluation/trial uyarısı verir. Güncel resmî WinForms EULA, trial altında uygulama oluşturmayı ve DevExpress dosyalarını dağıtmayı yasaklıyor. Bu nedenle Setup.exe üretimi, kurulum testi ve GitHub Release yapılmadı.
+- Güncel uygulama penceresi test edilmedi. T03 ekran görüntüleri 13.12.2026 tarihli, önceki koyu Sport Black & Orange tasarımıdır. Açık gri/mor yenileme bu final kontrolde görsel olarak test edilmedi.
+- 1280×720 ve %125 DPI birleşimi doğrulanmadı. Klavye sırası ve bütün form etkileşimleri son arayüzde tekrar test edilmedi.
+- Uygulama içi PDF rapor çıktısı yoktur. Hazırlanan akademik PDF rapor, bu uygulama özelliğinin kanıtı değildir.
+- Final PDF 22 sayfalı yerel teslim nüshası olarak hazırlandı ve görsel olarak render edildi. Kapakta daha önce yerel rapor için onaylanmış `Halid Elnehsen, 250541617` bulunuyor. Bu bilgiler kamuya açık hedefe yüklenmedi. GitHub’a rapor yüklemesi için kullanıcıdan açık yayımlama onayı gerekir.
+
+### Final kapı
+
+Birim/entegrasyon testleri, canlı sentetik Gemini API çağrısı ve paket zafiyet kontrolü geçti. NTP’nin ürün PDF çıktısı, güncel UI/DPI testi, DevExpress dağıtım lisansı, Setup.exe kurulumu, yayımlama onaylı rapor ve v1.0.0 koşulları karşılanmadı. Final sürüm **BLOCKED**, proje kapatılmadı. Mevcut kaynak değişiklikleri ve önceki kullanıcı düzenlemeleri korundu. Bu kayıt eklenirken commit veya push yapılmadı.
+
+
+## 21.12.2026 — Final rapor revizyonu
+
+Kullanıcı isteğiyle PDF raporun Class ve Use Case diyagramları kaynak koddaki entity/port/adapter yapısına göre düzeltildi; içerik sayfalarına numaralar eklendi ve 7 ekran/formun açıklamaları tamamlandı. DevExpress lisans seçenekleri (üniversite/bölüm yetkisi, per-developer WinForms aboneliği, trial geçmişi için yazılı teyit, trial kısıtı) rapora eklendi. PDF 22 sayfa olarak çıkarıldı; içindekiler sayfa eşleşmesi ve 22 sayfanın tamamı Poppler ile render edilip görsel olarak incelendi; PDF metin çıkarımında bozuk karakter bulunmadı.
+
+Durum BLOCKED: DevExpress geçerli lisansı ve trial ile başlatılmış proje için gerekli yazılı teyit yok. Ürün içi PDF akışı, Setup.exe, güncel uygulama ekranları ve son kabul testleri yapılmadı. Bunlar tamamlandı olarak işaretlenmedi. Öğrenci bilgili PDF'nin yerel kopyası ve PDF yayınının ilerleme durumu aşağıdaki kayıtta güncellenmiştir.
+
+## 21.12.2026 — Revize final raporun yayımlanması
+
+- Kullanıcının açık talimatıyla 22 sayfalı revize final rapor `docs/report/GymCore_AI_Final_Raporu_2026-12-21.pdf` yoluna eklendi; README ve `REPORT.md` içinden bağlantı verildi.
+- Rapordaki öğrenci adı ve numara yayımlama talimatıyla uyumludur. Güvenlik taramasında parola, bağlantı dizesi, Gemini API anahtarı veya DevExpress lisans dosyası/anahtarı bulunmadı.
+- DevExpress lisans kararı beklemede. Ürün içi PDF export, Setup.exe, kurulum testi, güncel UI/DPI kontrolleri ve v1.0.0 **tamamlanmadı**; final release **BLOCKED**.
+- Bu yayım işi için yalnız rapor ve ilgili dokümantasyon değişiklikleri commit edilecektir. Canlı UI'da doğrulanmamış kaynak kodu değişiklikleri bu commit'e dahil değildir; test sonucu olarak gösterilmez.

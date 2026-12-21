@@ -252,3 +252,29 @@ Run from repo root using PowerShell. Actual restore may require licensed DevExpr
 - Source spec and separate ER included; core FR-01–08 map T02.2–12; Specification test IDs remain T01–T13 and are distinct from implementation subtask IDs in this plan. Check dates, fields, FK and API contract before first implementation. SQL scripts, exact package patches and API model are verified locally, not fabricated. `UK lower(name)` denotes functional unique index, not a column. Plan names and method contracts deliberately fixed; add non-breaking local helpers if needed. Report/sunum content and GitHub access are user environment deliverables, not generated software yet.
 - The user approved the v0.9 business assumptions and this plan on 2026-12-11. The task hierarchy was reorganized into four day-level tasks without changing architecture, technologies, features, or acceptance scope. Development is authorized for Day 1 only until its gate passes; later days require fresh user approval. If a conflict is found, explain and amend design first. No independent runtime review or tests performed by planning assistant.
 - References: uploaded dönem proje föyü (s.1–4), brainstorming PDFs, `https://github.com/obra/superpowers/blob/main/skills/writing-plans/SKILL.md`, `https://sporsis.com/` (feature inspiration only), technical sources in spec.
+
+## Final teslim yeniden kontrolü — 21.12.2026
+
+Kullanıcı NTP örnek raporu ve final teslim maddelerini gözden geçirme yetkisi verdi. Ek NTP gereksinimleri arasında uygulama PDF çıktısı ve Setup.exe bulunur.
+
+| NTP final kriteri | Durum | Kanıt / engel |
+|---|---|---|
+| Release birim testleri | PASS | 57/57 geçti |
+| PostgreSQL entegrasyon testleri | PASS | 48/48 geçti, yalnız `gymcore_test` |
+| Gemini API | PASS sınırlı | Adapter gerçek API’de sentetik metrikle yanıt verdi; UI akışı değil |
+| Güvenlik paketi taraması | PASS | Bilinen zafiyet yok |
+| Son DevExpress Release derlemesi | BLOCKED | Kurulu DX1000 evaluation/trial; güncel UI kaynakları için derleme yapılmadı |
+| Her modülün güncel UI testi | BLOCKED | Güncel pencere ve son arayüz kontrol edilmedi |
+| 1280×720 ve %125 DPI | NOT VERIFIED | Gerçek uygulama penceresinde ölçülmedi |
+| Uygulama PDF raporu | MISSING | Presentation/Application/Infrastructure’da PDF/export/print işlevi yok |
+| Öğrenci bilgili final rapor | PUBLISHED | 22 sayfalı PDF, kullanıcının açık yayımlama talimatıyla `docs/report/GymCore_AI_Final_Raporu_2026-12-21.pdf` yoluna yüklendi |
+| Setup.exe ve kurulum testi | BLOCKED | Trial altında DevExpress dağıtım hakkı yok; setup dosyası oluşmadı |
+| v1.0.0 GitHub Release | BLOCKED | Lisans, kurulum ve diğer kabul kriterleri açık |
+
+Birim ve entegrasyon testleri Release test projelerinde geçti. `dotnet list GymCore.sln package --vulnerable --include-transitive` bilinen zafiyet bulmadı. Gemini adapter sentetik ölçülerle 10.655 ms’de yanıt döndürdü. `git diff --check` whitespace hatası bulmadı.
+
+DevExpress trial/redistribution kısıtı için resmî [WinForms Controls EULA](https://www.devexpress.com/support/eulas/winforms-controls.xml) dikkate alındı. NTP rapor ve kurulumu tamamlandı olarak gösterilmedi. Master Plan final release kapısı BLOCKED kalır.
+
+### Final raporun GitHub'a yayımlanması — 21.12.2026
+
+Kullanıcı, revize edilmiş 22 sayfalı final PDF'yi `docs/report/` altına yayımlamayı ve README'den bağlamayı açıkça istedi. PDF kapağındaki öğrenci adı ve numara bu yayımlama talimatı kapsamındadır. Bu belge yayını rapor teslim dosyasını sağlar; uygulamanın PDF export özelliğini, Setup.exe'yi, DevExpress dağıtım lisansını veya v1.0.0 release kabulünü tamamlamaz. Lisans konusu beklemede; uygulama release kapısı **BLOCKED** kalır.

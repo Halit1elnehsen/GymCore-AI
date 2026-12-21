@@ -61,3 +61,18 @@ v1.0.0 tag'i veya GitHub Release oluşturulmadı. Lisans hakkı doğrulaması, D
 ## Son GitHub klon doğrulaması — 13.12.2026
 
 T04 dokümantasyon commit'leri gönderildikten sonra temiz klon `origin/main` üzerinden `a927f29`'dan `19a21d6`'ya fast-forward güncellendi. Bu en güncel klondan Release yapılandırmasında yeniden çalıştırılan birim testleri 54/54, PostgreSQL entegrasyon testleri 48/48 geçti; başarısız/atlanan test yok. Bu son adım UI uygulamasını açmadı ve yeni veritabanı kurmadı; GUI clean-install kriteri DX1000/trial kapısı nedeniyle hâlâ BLOCKED.
+
+## 21.12.2026 — Final teslim kontrolü
+
+- Release konfigürasyonunda 57/57 birim ve 48/48 PostgreSQL entegrasyon testi geçti. Integration fixture yalnız `gymcore_test` bağlantısını kabul etti.
+- `dotnet list GymCore.sln package --vulnerable --include-transitive` bilinen zafiyet bulmadı. `git diff --check` temiz.
+- Güncel GeminiBusinessAnalyst adapter’ı sentetik `AnalysisMetrics` ile gerçek API çağrısında 10.655 ms’de doğrulanmış model yanıtı çözdü. Bu kontrol UI’den yapılmadı; istek ve yanıt metni kaydedilmedi.
+- Final uygulama UI derlemesi/başlatma yapılmadı. DX1000 trial lisansı için WinForms EULA §1.4 uygulama oluşturmayı; §7 DevExpress dosyalarının trial ile dağıtılmasını yasaklıyor. Bu nedenle Setup.exe, temiz kurulum ve v1.0.0 release oluşturulmadı.
+- Güncel UI’nin tüm formları, klavye sırası ve 1280×720/%125 DPI birleşimi doğrulanmadı. 13.12.2026 screenshots eski temayı gösteriyor.
+- Uygulama içinde PDF export/print/report kodu bulunmadı. Akademik final rapor PDF’si bu ürün özelliğinin yerine geçmez.
+- Öğrenci bilgili 22 sayfalık final rapor yerel `outputs` klasöründe hazırlandı. Öğrenci adı/numarası herkese açık depoya gönderilmeden önce kullanıcı onayı bekliyor.
+- Release kabul kapısı BLOCKED kaldı. Doğrulanmayan kriterler tamamlandı gösterilmedi.
+
+## 21.12.2026 — Rapor yayını ve açık kalite kapıları
+
+Revize 22 sayfalı akademik rapor, kullanıcı talimatıyla `docs/report/GymCore_AI_Final_Raporu_2026-12-21.pdf` yolunda yayımlandı. Bu belge yayını, uygulamanın PDF export özelliğinin testi değildir. DevExpress lisans kararı beklemede; ürün içi PDF, Setup.exe, kurulum, güncel UI ve 1280×720/%125 DPI testleri doğrulanmadı. Bunlar tamamlanmış sayılmıyor.
