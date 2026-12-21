@@ -67,4 +67,4 @@
 
 - [x] Doğrulanmış 61/49 test sayılarını, PDF hizmeti kapsamını ve lisans/Setup/UI açıklarını ekle; eski ekranları yeni UI kanıtı gibi sunma.
 - [x] Akademik PDF’yi yeniden üretip her sayfayı render ederek Türkçe karakter, sayfa numarası, metin taşması ve başlık/tabloları gözden geçir.
-- [ ] Yalnız doğrulanmış kod/test ve doküman değişikliklerini Conventional Commit ile commit/push et; lisans bloklu dosyaları başarı olarak etiketleme.
+- [x] Yalnız doğrulanmış kod/test ve doküman değişikliklerini Conventional Commit ile commit/push et; lisans bloklu dosyaları başarı olarak etiketleme. `feat(report): add aggregate PDF generation` commit’i `main` dalına push edildi; diğer açık UI dosyaları dahil edilmedi.
