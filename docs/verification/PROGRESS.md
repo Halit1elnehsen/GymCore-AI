@@ -232,3 +232,11 @@ Yayın öncesi kontrolde değişen 9 C# dosyası SDK Roslyn parser ile 0 sözdiz
 - Final PDF 440402 bayt, 30 sayfa; SHA-256 `84266fe596f73402fae81a4f2d76eed8fa4b14a79b586a0501c239b0e4dc7706`. Kaynak yayınından sonra çalışma kopyasında bekleyen değişiklik yoktu; bu takip kaydı ayrıca commit edilir.
 - İzlenen dosya ağacında DLL/EXE/PDB/NuGet paketi, lisans dosyası, özel feed, log veya dump bulunmadı. PPTX'in yedi slaytı ve tek ER diyagramı görseli korundu; uygulama ekran görüntüsü içermez.
 - Bu kaynak yayını T04 kapısını kapatmaz: güncel canlı UI, klavye/DPI, son WinForms build, PDF UI eylemi, Setup.exe ve dağıtım lisansı hâlâ açık.
+
+## Resmî uygulama ikonu — 22.12.2026
+
+Kullanıcının sağladığı `GymCore-AI.ico` proje Resources klasörüne birebir eklendi (156090 bayt; 7 boyut: 16–256 px). Ortak MSBuild ikon yolu, Presentation `ApplicationIcon`/gömülü kaynak, ortak form `Icon`/`ShowIcon` bağlantısı ve ilerideki WiX/Burn/MSI ikon include'ları hazırlandı. Mevcut masaüstü kısayolunun IconLocation değeri güncellendi; açtığı exe ve çalışma dizini korundu. Tema/yerleşim/iş kuralları değiştirilmedi.
+
+Dosya hash'i ve tüm ICO kareleri doğrulandı. MSBuild property/item değerlendirmesi doğru kaynak yolunu verdi. DevExpress içermeyen geçici .NET WinForms probe'u gerçek ortak ikon yardımcısını linkleyerek derledi/çalıştırdı: iki form, büyük/küçük ikon handle'ı, ShowIcon/ShowInTaskbar, tekrar dispose PASS. Probe EXE'nin 7 native ikon kaynağı orijinal karelerle aynı hash'e sahip. WiX include XML/yol bağlantısı PASS. Ayrıntı: [APP-ICON.md](APP-ICON.md).
+
+Gerçek GymCore EXE/DevExpress uygulaması yeniden derlenmedi veya başlatılmadı; gerçek başlık/görev çubuğu görünümü doğrulanmadı. Setup.exe/paket projesi henüz yok; yalnız ikon hazırlığı tamamlandı. Lisans/dağıtım ve T04 açık kapıları kapanmaz. Yalnız doğrulanmış kaynak/config/ICO/belgeler commit/push kapsamındadır.

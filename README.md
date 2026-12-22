@@ -41,6 +41,10 @@ Clean Architecture + Modular Monolith. DevExpress WinForms Presentation, use-cas
 
 DevExpress lisans dosyasını, NuGet kimlik doğrulamasını, bağlantı dizesini veya Gemini anahtarını Git’e eklemeyin.
 
+## Resmî uygulama simgesi
+
+Kullanıcının sağladığı [GymCore-AI.ico](src/GymCore.Presentation/Resources/GymCore-AI.ico) resmî simgedir. EXE için `ApplicationIcon`, başlık/görev çubuğu için ortak form simgesi aynı dosyaya bağlıdır. Windows masaüstündeki mevcut kısayolun ikon bağlantısı yerelde güncellendi. [Setup ikon hazırlığı](packaging/windows/README.md) ve [doğrulama kaydı](docs/verification/APP-ICON.md) mevcuttur. Gerçek GymCore EXE'si yeniden derlenmedi; mevcut dosyanın başlık/görev çubuğu simgesi değişmiş olarak sunulmaz. Setup.exe henüz yoktur; paket ve kurulum doğrulaması açık kalır.
+
 ## Yerel yapılandırma
 
 PowerShell’de bağlantı ve anahtarları yalnızca geçerli kullanıcı oturumuna ayarlayın. Değerleri gerçek makineye göre girin ve buraya veya repoya yazmayın.

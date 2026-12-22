@@ -36,6 +36,7 @@ internal static class ThemeManager
 
     public static void ApplyForm(XtraForm form)
     {
+        ApplicationBranding.Apply(form);
         form.Appearance.BackColor = Canvas;
         form.Appearance.ForeColor = PrimaryText;
         form.LookAndFeel.UseDefaultLookAndFeel = false;

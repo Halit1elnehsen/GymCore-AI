@@ -1,0 +1,5 @@
+<Project>
+  <PropertyGroup>
+    <GymCoreIconPath>$(MSBuildThisFileDirectory)..\src\GymCore.Presentation\Resources\GymCore-AI.ico</GymCoreIconPath>
+  </PropertyGroup>
+</Project>
