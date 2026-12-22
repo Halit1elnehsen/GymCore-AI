@@ -29,6 +29,10 @@ public sealed class DashboardQueryTests(PostgresFixture fixture)
         Assert.All(dashboard.MonthlySeries, month => Assert.Equal(0m, month.Amount));
         Assert.Empty(dashboard.ExpiringMemberships);
         Assert.Empty(dashboard.RecentMemberships);
+        Assert.Equal(7, dashboard.WeeklyVisits.Count);
+        Assert.All(dashboard.WeeklyVisits, day => Assert.Equal(0, day.Count));
+        Assert.Empty(dashboard.RecentVisits);
+        Assert.Equal(0, dashboard.PeakVisitWindow.TotalVisits);
     }
 
     [Fact]
@@ -99,6 +103,8 @@ public sealed class DashboardQueryTests(PostgresFixture fixture)
 
             var dashboard = await new EfStatisticsQuery(fixture.CreateContext()).GetDashboardAsync(Today, CancellationToken.None);
             Assert.Equal(2, dashboard.TodayVisits);
+            Assert.Contains(dashboard.WeeklyVisits, day => day.Date == Today && day.Count >= 2);
+            Assert.Contains(dashboard.RecentVisits, visit => visit.MemberName.StartsWith("VisitDates ", StringComparison.Ordinal));
         }
         finally
         {

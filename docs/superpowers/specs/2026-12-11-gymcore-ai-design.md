@@ -489,3 +489,7 @@ Antigravity ana geliştirme; Codex bağımsız review/test/ayrı dosya kapsamlı
 - Gemini API geçiş: https://ai.google.dev/gemini-api/docs/migrate-to-interactions
 
 **Belge sonu — onay bekleniyor.**
+
+## Mevcut görsel kaynak kararı — 22.12.2026 eşitleme kaydı
+
+14.12 tarihli beyaz-mavi kararın ardından kullanıcı mor Ironpulse referansını istedi. Güncel yerel kaynaklar açık gri `#F5F6FA`, beyaz yüzey ve mor `#604AE1` paletini uygular. Bu ek önceki beyaz-mavi renk tablosunu güncel görsel kaynak açısından tamamlar. Clean Architecture, Windows masaüstü DevExpress WinForms, PostgreSQL/EF Core ve Gemini korunur. Görsel kaynakların yayımlanması güncel canlı UI/DPI kabulü veya DevExpress dağıtım yetkisi anlamına gelmez.

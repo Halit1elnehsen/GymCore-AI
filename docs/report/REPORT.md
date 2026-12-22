@@ -8,6 +8,16 @@
 **Gerçek çıktı örneği:** [PostgreSQL toplu metrik PDF’si](examples/GymCore_Toplu_Isletme_Raporu_2026-12-22.pdf), 22.12.2026 tarihli 30 günlük salt-okunur veri kesiti.
 **Uygulama PDF hizmeti:** Application/Infrastructure hizmeti gerçek PostgreSQL verisinden PDF üretiyor ve örnek çıktı eklendi; DevExpress WinForms düğmesi/SaveFileDialog yazılı ücretsiz lisans iznine kadar bağlı değil.
 
+## Kaynak sürümü eşitleme notu — 22.12.2026
+
+Güncel kaynak hedefi açık gri-mor Windows masaüstü arayüzüdür: `#F5F6FA` zemin, beyaz yüzey ve `#604AE1` vurgu. Yerelde bekleyen Presentation, Dashboard DTO ve PostgreSQL sorgu değişiklikleri birlikte incelendi. Dört KPI, haftalık ziyaret ve altı aylık tahsilat grafikleri, Gemini kartı, yenileme listesi, hızlı giriş, son dört ziyaret ve son 30 günlük yoğun saat göstergesi kaynakta mevcuttur. Yeni tablo veya migration eklenmedi.
+
+Release test projeleri bu çalışma sırasında yeniden çalıştırıldı: 61/61 birim ve 49/49 PostgreSQL entegrasyon testi geçti; atlanan test yok. Bunlar WinForms arayüzünü derlemez veya görsel olarak doğrulamaz. Dashboard kapanışında aynı `CancellationTokenSource` iki ayrı noktadan dispose ediliyordu; yinelenen olay işleyicisi kaldırıldı, temizlik mevcut `Dispose(bool)` sahibinde bırakıldı. Bu düzeltmenin canlı uygulama kapanış testi yapılmadı.
+
+Sol menü grupları hâlâ `Expanded = true`, `Enabled = false` ayarlıdır; kullanıcının açılır/kapanır menü isteği çözülmüş değildir. Güncel UI/klavye, 1280×720/%125 DPI ve uygulama içi PDF, Setup.exe, temiz kurulum, v1.0.0 kapıları açık kalır. Bu yayın yalnız projeye ait kaynakları ve belgeleri içerir; DevExpress DLL/EXE/NuGet paketleri, lisans dosyaları, özel feed ve yerel yapılandırma dağıtılmaz. Ayrıntılar: [kaynak inceleme kaydı](../verification/SOURCE-SYNC.md).
+
+Eski T03 ekranları [tarihli arşive](../screenshots/archive/2026-12-13-black-orange/) taşındı. Final PDF'nin 30. sayfasındaki kaynak eşitleme eki bu son durumu kaydeder; önceki bölümlerdeki test/teslim kayıtlarının kapsamını genişletmez.
+
 ## 1. Giriş
 
 ### 1.1. Projenin tanıtılması
@@ -229,11 +239,11 @@ Clean Architecture ve Modular Monolith kullanılır. Presentation DevExpress Win
 
 ### 3.2. Modüller ve ekran görüntüleri
 
-Önceki koyu Sport Black & Orange arayüzün ekran görüntüleri final PDF ve PowerPoint’ten çıkarıldı. Arşiv dosyaları `docs/screenshots/` altında kalır, ancak güncel arayüz kanıtı değildir. Açık gri/mor GymCore AI Windows masaüstü uygulamasının güncel gerçek görüntüleri DevExpress için yazılı proje yetkisi gelmediğinden alınmadı. HTML tasarımından veya üretilmiş görsellerden uygulama ekranı eklenmedi. Güncel ekran akışları ile 1280×720 ve %125 DPI birleşimi doğrulanmamıştır.
+Önceki koyu Sport Black & Orange arayüzün ekran görüntüleri final PDF ve PowerPoint’ten çıkarıldı. Arşiv dosyaları `docs/screenshots/archive/2026-12-13-black-orange/` altında saklanır, ancak güncel arayüz kanıtı değildir. Açık gri/mor GymCore AI Windows masaüstü uygulamasının güncel gerçek görüntüleri DevExpress için yazılı proje yetkisi gelmediğinden alınmadı. HTML tasarımından veya üretilmiş görsellerden uygulama ekranı eklenmedi. Güncel ekran akışları ile 1280×720 ve %125 DPI birleşimi doğrulanmamıştır.
 
 #### Form açıklamaları
 
-- **Dashboard:** Üye, geçerli üyelik, tahsilat ve ziyaret gibi işletme göstergelerini, yaklaşan yenilemeleri ve modüllere geçişi sunar.
+- **Dashboard:** Aktif üye, bugünkü giriş, süresi yaklaşan üyelik ve aylık tahsilat KPI’larını; haftalık ziyaret/altı aylık tahsilat grafiğini, yenileme listesini, hızlı girişi ve son ziyaretleri sunar. Gemini kartındaki veritabanı özeti gerçek AI cevabı olarak sunulmaz; AI çağrısı kullanıcı eylemiyle başlar.
 - **Üye yönetimi:** Üyeleri tablo halinde listeler, ad/iletişim bilgisine göre arar ve durum filtresi sağlar; ekleme, düzenleme ve pasifleştirme akışlarını başlatır. İlişkili geçmiş veri katmanı kurallarıyla korunur.
 - **Paket yönetimi:** Üyelik planlarını ad, süre ve ücretle yönetir. Satış anındaki plan adı ve fiyatı üyelik kaydında snapshot olarak saklanır.
 - **Üyelik yönetimi:** Satış, yenileme ve koşullu iptal işlemlerini sağlar; aktif, başlayacak, süresi dolmuş ve iptal edilmiş üyelikleri filtreler. Tarih çakışması ve iptal şartları servis/domain kurallarıyla denetlenir.

@@ -45,6 +45,8 @@ public sealed class MemberView : XtraUserControl, INavigationAware
     public Task OnNavigatedToAsync(CancellationToken ct) =>
         _busy || IsDisposed ? Task.CompletedTask : LoadAsync(ct);
 
+    public Task OpenAddMemberAsync() => AddMemberAsync();
+
     private void BuildLayout()
     {
         Dock = DockStyle.Fill;

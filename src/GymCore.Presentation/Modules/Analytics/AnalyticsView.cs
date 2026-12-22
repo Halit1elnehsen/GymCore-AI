@@ -20,6 +20,7 @@ public sealed class AnalyticsView : XtraUserControl, INavigationAware
     private readonly CancellationTokenSource _lifetime = new();
     private CancellationTokenSource? _request;
     private bool _datesInitialized;
+    private bool _analyzeAfterCurrentRequest;
 
     public AnalyticsView(IServiceScopeFactory scopeFactory)
     {
@@ -80,6 +81,16 @@ public sealed class AnalyticsView : XtraUserControl, INavigationAware
     }
 
     public Task OnNavigatedToAsync(CancellationToken ct) => LoadAnalysisAsync(false, ct);
+
+    public Task RunAnalysisAsync()
+    {
+        if (_request is not null)
+        {
+            _analyzeAfterCurrentRequest = true;
+            return Task.CompletedTask;
+        }
+        return LoadAnalysisAsync(true, CancellationToken.None);
+    }
 
     private async Task LoadAnalysisAsync(bool analyze, CancellationToken ct)
     {
@@ -150,12 +161,16 @@ public sealed class AnalyticsView : XtraUserControl, INavigationAware
         finally
         {
             _request = null;
+            var runQueuedAnalysis = _analyzeAfterCurrentRequest;
+            _analyzeAfterCurrentRequest = false;
             if (!IsDisposed)
             {
                 _from.Enabled = _to.Enabled = _analyze.Enabled = true;
                 if (_cancel.Focused) _analyze.Focus();
                 _cancel.Enabled = false;
             }
+            if (runQueuedAnalysis && !IsDisposed)
+                await LoadAnalysisAsync(true, _lifetime.Token);
         }
     }
 

@@ -2,11 +2,17 @@
 
 GymCore AI, tek şubeli bir spor salonunun üyelerini, paketlerini, üyelik satışlarını, tahsilatları, giriş-çıkış kayıtlarını ve dashboard istatistiklerini yöneten C# Windows Forms uygulamasıdır. PostgreSQL ve EF Core veri katmanını sağlar. Gemini Business Analyst yalnızca onaylanan toplu ölçüleri analiz eder.
 
+## Güncel kaynak sürümü — açık gri-mor arayüz
+
+`main`, yerelde bekleyen açık gri-mor Windows masaüstü arayüz kaynaklarını içerir. `ThemeManager` zemini `#F5F6FA`, yüzeyleri beyaz, vurguyu `#604AE1` olarak tanımlar. Dashboard dört KPI, haftalık ziyaret/altı aylık tahsilat grafiği, Gemini kartı, yenileme listesi, hızlı giriş ve son ziyaretleri içerir. Yoğun saat göstergesi son 30 günlük ziyaretlerden hesaplanır. Clean Architecture, PostgreSQL ve DevExpress WinForms korunur.
+
+Bu, kaynak kodu eşitlemesidir. Güncel UI için tam Release derlemesi, canlı bütün form/klavye testleri ve 1280×720/%125 DPI birleşimi doğrulanmış değildir. Sol menü grupları kaynakta açık ve devre dışıdır; başlığa tıklayarak açma/kapama isteği henüz uygulanmadı. [İnceleme ve doğrulama sınırları](docs/verification/SOURCE-SYNC.md).
+
 ## Final teslim durumu
 
 Final release **beklemede**. DevExpress kullanmayan Release test projelerinde 61 birim testi ve 49 PostgreSQL entegrasyon testi geçti. QuestPDF rapor hizmeti gerçek `gymcore` verisinden toplu metrik PDF’si üretti; örnek [rapor çıktısı](docs/report/examples/GymCore_Toplu_Isletme_Raporu_2026-12-22.pdf) olarak eklendi. Gemini adaptörü sentetik metriklerle gerçek API çağrısında başarılı sonuç verdi.
 
-DX1000 uyarısı DevExpress trial lisansının kurulu olduğunu gösteriyor. Güncel WinForms EULA trial koşulları uygulama oluşturmayı ve DevExpress dosyalarının dağıtımını yasaklıyor. Kullanıcı bu proje için üniversite/DevExpress’ten yazılı ücretsiz izin alıyor. İzin gelmeden PDF düğmesi, güncel UI screenshots, tam Release çözüm derlemesi, Setup.exe/kurulum testleri ve 1280×720/%125 DPI doğrulaması yapılmayacak. Açık maddeler [final raporda](docs/report/REPORT.md) gösterilmiştir.
+DX1000 uyarısı DevExpress trial lisansının kurulu olduğunu gösteriyor. Güncel WinForms EULA trial koşulları uygulama oluşturmayı ve DevExpress dosyalarının dağıtımını yasaklıyor. Kullanıcı bu proje için üniversite/DevExpress’ten yazılı ücretsiz izin alıyor. PDF düğmesi, eksiksiz güncel form görüntüleri, tam Release çözüm derlemesi, Setup.exe/kurulum testleri ve 1280×720/%125 DPI doğrulaması açık kalır. Bu kaynak yayını DevExpress dağıtım hakkı veya ürün release onayı sağlamaz. Açık maddeler [final raporda](docs/report/REPORT.md) gösterilmiştir.
 
 ## Özellikler
 
@@ -54,11 +60,11 @@ dotnet test tests/GymCore.UnitTests/GymCore.UnitTests.csproj -c Release --no-res
 dotnet test tests/GymCore.IntegrationTests/GymCore.IntegrationTests.csproj -c Release --no-restore
 ```
 
-Son otomatik testte 61/61 birim ve 49/49 PostgreSQL entegrasyon testi geçti. Integration fixture yalnız `gymcore_test` veritabanını kabul eder. Tam çözüm/WinForms Release derlemesi lisans koşulu nedeniyle bu kontrolde çalıştırılmadı.
+22.12.2026 kaynak eşitleme kontrolünde 61/61 birim ve 49/49 PostgreSQL entegrasyon testi geçti. Integration fixture yalnız `gymcore_test` veritabanını kabul eder. Tam çözüm/WinForms Release derlemesi lisans koşulu nedeniyle bu kontrolde çalıştırılmadı.
 
 ## Ekran görüntüleri ve belgeler
 
-- [T03 ekran görüntüsü arşivi](docs/screenshots/) yalnızca tarihli eski tema kanıtıdır; bu görseller final PDF ve PowerPoint’ten çıkarıldı.
+- [T03 ekran görüntüsü arşivi](docs/screenshots/archive/2026-12-13-black-orange/) yalnızca tarihli eski tema kanıtıdır; bu görseller final PDF ve PowerPoint’ten çıkarıldı.
 - [Final rapor (PDF)](docs/report/GymCore_AI_Final_Raporu_2026-12-22.pdf) — föy/şablon uygunluk matrisleri ve gerçek PDF çıktı örneği içerir; UI/Setup açıkları doğrulanmış engel olarak kalır.
 - PDF rapor hizmeti gerçek `gymcore` DB’den toplu metrikleri yerel olarak üretir; UI’den çağırma ve form ekran görüntüleri lisans kapısı nedeniyle beklemede.
 - [Sunum dosyası (.pptx)](docs/report/GymCore-AI-Sunum.pptx) — yedi slayt; eski arayüz görüntüleri çıkarıldı, güncel gerçek ekran görüntülerinin eksikliği belirtiliyor.

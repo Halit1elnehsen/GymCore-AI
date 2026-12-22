@@ -1,5 +1,6 @@
 using DevExpress.XtraBars.Navigation;
 using DevExpress.XtraEditors;
+using GymCore.Application.Dashboard;
 using GymCore.Presentation.Common;
 using GymCore.Presentation.Modules.Attendance;
 using GymCore.Presentation.Modules.Analytics;
@@ -22,6 +23,9 @@ public sealed class MainForm : XtraForm
     private readonly LabelControl _pageSubtitle = new();
     private readonly LabelControl _date = new();
     private readonly LabelControl _connection = new() { Dock = DockStyle.Fill };
+    private readonly LabelControl _peakHours = new();
+    private readonly LabelControl _peakDetail = new();
+    private readonly PanelControl[] _peakSegments = new PanelControl[24];
     private readonly Dictionary<string, Control> _pages = new(StringComparer.Ordinal);
 
     public MainForm(IServiceScopeFactory scopeFactory)
@@ -52,23 +56,20 @@ public sealed class MainForm : XtraForm
         sidebar.Appearance.BackColor = ThemeManager.Sidebar;
         sidebar.Appearance.Options.UseBackColor = true;
 
-        var brand = new PanelControl { Dock = DockStyle.Top, Height = 80, BorderStyle = DevExpress.XtraEditors.Controls.BorderStyles.NoBorder, Padding = new Padding(20, 16, 16, 12) };
+        var brand = new PanelControl { Dock = DockStyle.Top, Height = 90, BorderStyle = DevExpress.XtraEditors.Controls.BorderStyles.NoBorder, Padding = new Padding(20, 16, 16, 12) };
         brand.Appearance.BackColor = ThemeManager.Sidebar;
         brand.Appearance.Options.UseBackColor = true;
-        var mark = new LabelControl { Text = "GC", AutoSizeMode = LabelAutoSizeMode.None, Bounds = new Rectangle(20, 18, 42, 42) };
-        mark.Appearance.TextOptions.HAlignment = DevExpress.Utils.HorzAlignment.Center;
-        mark.Appearance.BackColor = ThemeManager.Accent;
-        mark.Appearance.ForeColor = Color.White;
-        mark.Appearance.Font = new Font("Segoe UI Semibold", 13F, FontStyle.Bold);
-        mark.Appearance.Options.UseBackColor = true;
+        var mark = new LabelControl { Text = "///", AutoSizeMode = LabelAutoSizeMode.None, Bounds = new Rectangle(18, 17, 44, 42) };
+        mark.Appearance.ForeColor = ThemeManager.Accent;
+        mark.Appearance.Font = new Font("Segoe UI Semibold", 21F, FontStyle.Bold);
         mark.Appearance.Options.UseForeColor = true;
         mark.Appearance.Options.UseFont = true;
-        var brandText = new LabelControl { Text = UiText.Get("App.Name"), Location = new Point(68, 16), AutoSizeMode = LabelAutoSizeMode.None, Size = new Size(160, 24) };
+        var brandText = new LabelControl { Text = "GymCore AI", Location = new Point(65, 18), AutoSizeMode = LabelAutoSizeMode.None, Size = new Size(150, 25) };
         brandText.Appearance.ForeColor = ThemeManager.PrimaryText;
         brandText.Appearance.Font = new Font("Segoe UI Semibold", 12F, FontStyle.Bold);
         brandText.Appearance.Options.UseForeColor = true;
         brandText.Appearance.Options.UseFont = true;
-        var tagline = new LabelControl { Text = UiText.Get("App.Tagline"), Location = new Point(68, 42), AutoSizeMode = LabelAutoSizeMode.None, Size = new Size(160, 22) };
+        var tagline = new LabelControl { Text = "Salon yönetimi", Location = new Point(66, 44), AutoSizeMode = LabelAutoSizeMode.None, Size = new Size(150, 22) };
         tagline.Appearance.ForeColor = ThemeManager.SecondaryText;
         tagline.Appearance.Font = new Font("Segoe UI", 8F);
         tagline.Appearance.Options.UseForeColor = true;
@@ -103,13 +104,72 @@ public sealed class MainForm : XtraForm
         _navigation.Appearance.Group.Normal.ForeColor = ThemeManager.SecondaryText;
         _navigation.Appearance.Group.Normal.Options.UseForeColor = true;
 
-        var footer = new PanelControl { Dock = DockStyle.Bottom, Height = 48, BorderStyle = DevExpress.XtraEditors.Controls.BorderStyles.NoBorder, Padding = new Padding(16, 10, 8, 8) };
-        footer.Appearance.BackColor = ThemeManager.Sidebar;
-        footer.Appearance.Options.UseBackColor = true;
+        var footer = new TableLayoutPanel { Dock = DockStyle.Bottom, Height = 244, ColumnCount = 1, RowCount = 3, Padding = new Padding(16, 0, 16, 8), BackColor = ThemeManager.Sidebar };
+        footer.RowStyles.Add(new RowStyle(SizeType.Absolute, 140));
+        footer.RowStyles.Add(new RowStyle(SizeType.Absolute, 58));
+        footer.RowStyles.Add(new RowStyle(SizeType.Percent, 100));
+        var peak = new PanelControl { Dock = DockStyle.Fill, Padding = new Padding(12, 10, 10, 6), BorderStyle = DevExpress.XtraEditors.Controls.BorderStyles.NoBorder };
+        peak.Appearance.BackColor = ThemeManager.Soft;
+        peak.Appearance.Options.UseBackColor = true;
+        var peakTitle = new LabelControl { Text = "Yoğun saatler", Dock = DockStyle.Top, Height = 20 };
+        peakTitle.Appearance.ForeColor = ThemeManager.SecondaryText;
+        peakTitle.Appearance.Font = new Font("Segoe UI Semibold", 8.5F, FontStyle.Bold);
+        peakTitle.Appearance.Options.UseForeColor = true;
+        peakTitle.Appearance.Options.UseFont = true;
+        _peakHours.Text = "Veri bekleniyor";
+        _peakHours.Dock = DockStyle.Top;
+        _peakHours.Height = 28;
+        _peakHours.Appearance.ForeColor = ThemeManager.PrimaryText;
+        _peakHours.Appearance.Font = new Font("Segoe UI Semibold", 12F, FontStyle.Bold);
+        _peakHours.Appearance.Options.UseForeColor = true;
+        _peakHours.Appearance.Options.UseFont = true;
+        var meter = new FlowLayoutPanel { Dock = DockStyle.Top, Height = 15, WrapContents = false, Margin = Padding.Empty, Padding = Padding.Empty };
+        for (var index = 0; index < _peakSegments.Length; index++)
+        {
+            var segment = new PanelControl { Width = 5, Height = 12, Margin = new Padding(1, 1, 1, 0), BorderStyle = DevExpress.XtraEditors.Controls.BorderStyles.NoBorder };
+            segment.Appearance.BackColor = ThemeManager.Border;
+            segment.Appearance.Options.UseBackColor = true;
+            _peakSegments[index] = segment;
+            meter.Controls.Add(segment);
+        }
+        _peakDetail.Text = "Son 30 günde ziyaret verisi yok";
+        _peakDetail.Dock = DockStyle.Top;
+        _peakDetail.Height = 22;
+        _peakDetail.Appearance.ForeColor = ThemeManager.SecondaryText;
+        _peakDetail.Appearance.Font = new Font("Segoe UI", 8F);
+        _peakDetail.Appearance.Options.UseForeColor = true;
+        _peakDetail.Appearance.Options.UseFont = true;
+        peak.Controls.AddRange([_peakDetail, meter, _peakHours, peakTitle]);
+
+        var profile = new PanelControl { Dock = DockStyle.Fill, BorderStyle = DevExpress.XtraEditors.Controls.BorderStyles.NoBorder, Padding = new Padding(2, 8, 2, 2) };
+        profile.Appearance.BackColor = ThemeManager.Sidebar;
+        profile.Appearance.Options.UseBackColor = true;
+        var avatar = new LabelControl { Text = "GC", AutoSizeMode = LabelAutoSizeMode.None, Bounds = new Rectangle(2, 9, 36, 36) };
+        avatar.Appearance.TextOptions.HAlignment = DevExpress.Utils.HorzAlignment.Center;
+        avatar.Appearance.TextOptions.VAlignment = DevExpress.Utils.VertAlignment.Center;
+        avatar.Appearance.BackColor = ThemeManager.AiSurface;
+        avatar.Appearance.ForeColor = Color.White;
+        avatar.Appearance.Font = new Font("Segoe UI Semibold", 9F, FontStyle.Bold);
+        avatar.Appearance.Options.UseBackColor = true;
+        avatar.Appearance.Options.UseForeColor = true;
+        avatar.Appearance.Options.UseFont = true;
+        var profileName = new LabelControl { Text = "GymCore AI", Location = new Point(48, 8), AutoSizeMode = LabelAutoSizeMode.None, Size = new Size(145, 19) };
+        profileName.Appearance.ForeColor = ThemeManager.PrimaryText;
+        profileName.Appearance.Font = new Font("Segoe UI Semibold", 8.5F, FontStyle.Bold);
+        profileName.Appearance.Options.UseForeColor = true;
+        profileName.Appearance.Options.UseFont = true;
+        var profileRole = new LabelControl { Text = "Salon yönetimi", Location = new Point(48, 28), AutoSizeMode = LabelAutoSizeMode.None, Size = new Size(145, 19) };
+        profileRole.Appearance.ForeColor = ThemeManager.SecondaryText;
+        profileRole.Appearance.Font = new Font("Segoe UI", 8F);
+        profileRole.Appearance.Options.UseForeColor = true;
+        profileRole.Appearance.Options.UseFont = true;
+        profile.Controls.AddRange([avatar, profileName, profileRole]);
         _connection.Text = UiText.Get("Common.Loading");
         _connection.Appearance.Font = new Font("Segoe UI", 8.5F);
         _connection.Appearance.Options.UseFont = true;
-        footer.Controls.Add(_connection);
+        footer.Controls.Add(peak, 0, 0);
+        footer.Controls.Add(profile, 0, 1);
+        footer.Controls.Add(_connection, 0, 2);
         sidebar.Controls.Add(_navigation);
         sidebar.Controls.Add(footer);
         sidebar.Controls.Add(brand);
@@ -146,31 +206,53 @@ public sealed class MainForm : XtraForm
         var workspace = new PanelControl { TabIndex = 1, Dock = DockStyle.Fill, BorderStyle = DevExpress.XtraEditors.Controls.BorderStyles.NoBorder, Padding = new Padding(0) };
         workspace.Appearance.BackColor = ThemeManager.Canvas;
         workspace.Appearance.Options.UseBackColor = true;
-        var header = new PanelControl { Dock = DockStyle.Top, Height = 88, BorderStyle = DevExpress.XtraEditors.Controls.BorderStyles.NoBorder, Padding = new Padding(28, 18, 28, 12) };
+        var header = new PanelControl { Dock = DockStyle.Top, Height = 96, BorderStyle = DevExpress.XtraEditors.Controls.BorderStyles.NoBorder, Padding = new Padding(30, 12, 28, 12) };
         header.Appearance.BackColor = ThemeManager.Canvas;
         header.Appearance.Options.UseBackColor = true;
-        _pageTitle.Location = new Point(30, 12);
-        _pageTitle.Size = new Size(740, 34);
-        _pageTitle.Appearance.Font = new Font("Segoe UI Semibold", 20F, FontStyle.Bold);
+        var headings = new TableLayoutPanel { Dock = DockStyle.Fill, ColumnCount = 1, RowCount = 2, BackColor = ThemeManager.Canvas };
+        headings.RowStyles.Add(new RowStyle(SizeType.Percent, 62));
+        headings.RowStyles.Add(new RowStyle(SizeType.Percent, 38));
+        _pageTitle.AutoSizeMode = LabelAutoSizeMode.None;
+        _pageTitle.Dock = DockStyle.Fill;
+        _pageTitle.Margin = Padding.Empty;
+        _pageTitle.Appearance.Font = new Font("Segoe UI Semibold", 23F, FontStyle.Bold);
         _pageTitle.Appearance.ForeColor = ThemeManager.PrimaryText;
         _pageTitle.Appearance.Options.UseFont = true;
         _pageTitle.Appearance.Options.UseForeColor = true;
-        _pageSubtitle.Location = new Point(32, 54);
-        _pageSubtitle.Size = new Size(740, 24);
+        _pageSubtitle.AutoSizeMode = LabelAutoSizeMode.None;
+        _pageSubtitle.Dock = DockStyle.Fill;
+        _pageSubtitle.Margin = new Padding(2, 0, 0, 0);
         _pageSubtitle.Appearance.Font = new Font("Segoe UI", 9F);
         _pageSubtitle.Appearance.ForeColor = ThemeManager.SecondaryText;
         _pageSubtitle.Appearance.Options.UseFont = true;
         _pageSubtitle.Appearance.Options.UseForeColor = true;
-        _date.Dock = DockStyle.Right;
-        _date.Width = 250;
-        _date.Appearance.TextOptions.HAlignment = DevExpress.Utils.HorzAlignment.Far;
-        _date.Appearance.ForeColor = ThemeManager.SecondaryText;
-        _date.Appearance.Options.UseForeColor = true;
-        header.Controls.AddRange(new Control[] { _pageTitle, _pageSubtitle, _date });
+        _date.Visible = false;
+        var actions = new FlowLayoutPanel { Dock = DockStyle.Right, AutoSize = true, WrapContents = false, FlowDirection = FlowDirection.LeftToRight, Padding = new Padding(0, 14, 0, 0) };
+        var ai = new SimpleButton { Text = "Pulse AI", Size = new Size(112, 42), Margin = new Padding(0, 0, 10, 0), AccessibleName = "Gemini AI analizini çalıştır" };
+        ai.AccessibleRole = AccessibleRole.PushButton;
+        ThemeManager.ApplySecondaryButton(ai);
+        ai.Click += async (_, _) =>
+        {
+            Navigate("Analytics");
+            if (_pages["Analytics"] is AnalyticsView analytics)
+                await analytics.RunAnalysisAsync();
+        };
+        var addMember = new SimpleButton { Text = "+  Yeni üye", Size = new Size(116, 42), Margin = Padding.Empty, AccessibleName = "Yeni üye kaydı oluştur" };
+        ThemeManager.ApplyPrimaryButton(addMember);
+        addMember.Click += async (_, _) =>
+        {
+            Navigate("Members");
+            if (_pages["Members"] is MemberView members)
+                await members.OpenAddMemberAsync();
+        };
+        actions.Controls.AddRange([ai, addMember]);
+        headings.Controls.Add(_pageTitle, 0, 0);
+        headings.Controls.Add(_pageSubtitle, 0, 1);
+        header.Controls.AddRange([headings, actions]);
 
         _contentHost.Dock = DockStyle.Fill;
         _contentHost.BorderStyle = DevExpress.XtraEditors.Controls.BorderStyles.NoBorder;
-        _contentHost.Padding = new Padding(16, 0, 16, 16);
+        _contentHost.Padding = new Padding(24, 0, 24, 18);
         _contentHost.Appearance.BackColor = ThemeManager.Canvas;
         _contentHost.Appearance.Options.UseBackColor = true;
         workspace.Controls.Add(_contentHost);
@@ -197,8 +279,8 @@ public sealed class MainForm : XtraForm
             existing.Visible = ReferenceEquals(existing, page);
 
         _pageTitle.Text = UiText.Get($"Nav.{route}");
-        _pageSubtitle.Text = UiText.Get("Shell.PageSubtitle");
-        _date.Text = UiText.SalonTime(DateTimeOffset.UtcNow).ToString("dddd, d MMMM yyyy", System.Globalization.CultureInfo.CurrentCulture);
+        var localNow = UiText.SalonTime(DateTimeOffset.UtcNow);
+        _pageSubtitle.Text = localNow.ToString("d MMMM yyyy dddd · HH:mm", System.Globalization.CultureInfo.GetCultureInfo("tr-TR"));
         var selected = _navigation.Elements.SelectMany(group => group.Elements)
             .FirstOrDefault(item => item.Tag as string == route);
         if (selected is not null)
@@ -215,7 +297,7 @@ public sealed class MainForm : XtraForm
 
     private Control CreatePage(string route) => route switch
     {
-        "Dashboard" => new DashboardView(_scopeFactory, ShowConnectionState),
+        "Dashboard" => new DashboardView(_scopeFactory, ShowConnectionState, Navigate, UpdatePeakVisitWindow),
         "Members" => new MemberView(_scopeFactory),
         "Plans" => new PlanView(_scopeFactory),
         "Memberships" => new MembershipView(_scopeFactory),
@@ -224,6 +306,22 @@ public sealed class MainForm : XtraForm
         "Analytics" => new AnalyticsView(_scopeFactory),
         _ => new PagePlaceholder(UiText.Get("Shell.RouteInProgress"))
     };
+
+    private void UpdatePeakVisitWindow(PeakVisitWindowDto peak)
+    {
+        _peakHours.Text = peak.TotalVisits == 0
+            ? "Veri bekleniyor"
+            : $"{peak.StartHour:00}:00–{(peak.StartHour + 2) % 24:00}:00";
+        _peakDetail.Text = peak.TotalVisits == 0
+            ? "Son 30 günde ziyaret verisi yok"
+            : $"Son 30 gün · ziyaretlerin %{peak.PercentOfVisits}’i";
+        var filled = (int)Math.Round(peak.PercentOfVisits * _peakSegments.Length / 100d, MidpointRounding.AwayFromZero);
+        foreach (var (segment, index) in _peakSegments.Select((control, index) => (control, index)))
+        {
+            segment.Appearance.BackColor = index < filled ? ThemeManager.Accent : ThemeManager.Border;
+            segment.Appearance.Options.UseBackColor = true;
+        }
+    }
 }
 
 internal sealed class PagePlaceholder : XtraUserControl

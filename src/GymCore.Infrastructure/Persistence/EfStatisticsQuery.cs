@@ -1,5 +1,6 @@
 using GymCore.Application.Abstractions;
 using GymCore.Application.Analytics;
+using GymCore.Application.Attendance;
 using GymCore.Application.Dashboard;
 using GymCore.Application.Memberships;
 using Microsoft.EntityFrameworkCore;
@@ -20,6 +21,49 @@ public sealed class EfStatisticsQuery(GymCoreDbContext db) : IStatisticsQuery
         var expiringQuery = ExpiringMemberships(today);
         var expiringCount = await expiringQuery.CountAsync(ct);
         var todayVisits = await CountVisitsAsync(today, tomorrow, ct);
+
+        var weekStart = today.AddDays(-6);
+        var weeklyRows = await db.CheckIns.AsNoTracking()
+            .Where(checkIn => checkIn.CheckInAt >= StartOfLocalDayUtc(weekStart)
+                && checkIn.CheckInAt < StartOfLocalDayUtc(tomorrow))
+            .Select(checkIn => checkIn.CheckInAt)
+            .ToListAsync(ct);
+        var weeklyCounts = weeklyRows
+            .Select(timestamp => TimeZoneInfo.ConvertTime(timestamp, Istanbul))
+            .GroupBy(timestamp => DateOnly.FromDateTime(timestamp.DateTime))
+            .ToDictionary(group => group.Key, group => group.Count());
+        var weeklyVisits = Enumerable.Range(0, 7)
+            .Select(offset => weekStart.AddDays(offset))
+            .Select(date => new DailyVisitCountDto(date, weeklyCounts.GetValueOrDefault(date)))
+            .ToArray();
+
+        var recentVisits = await (from checkIn in db.CheckIns.AsNoTracking()
+                                  join membership in db.Memberships.AsNoTracking() on checkIn.MembershipId equals membership.Id
+                                  join member in db.Members.AsNoTracking() on membership.MemberId equals member.Id
+                                  orderby checkIn.CheckInAt descending, checkIn.Id descending
+                                  select new VisitDto(checkIn.Id, checkIn.MembershipId, member.Id,
+                                      member.FullName, checkIn.CheckInAt, checkIn.CheckOutAt))
+            .Take(4).ToListAsync(ct);
+
+        var peakStart = today.AddDays(-29);
+        var peakRows = await db.CheckIns.AsNoTracking()
+            .Where(checkIn => checkIn.CheckInAt >= StartOfLocalDayUtc(peakStart)
+                && checkIn.CheckInAt < StartOfLocalDayUtc(tomorrow))
+            .Select(checkIn => checkIn.CheckInAt)
+            .ToListAsync(ct);
+        var visitsByHour = new int[24];
+        foreach (var timestamp in peakRows)
+            visitsByHour[TimeZoneInfo.ConvertTime(timestamp, Istanbul).Hour]++;
+        var peakHour = Enumerable.Range(0, 24)
+            .Select(hour => new
+            {
+                Hour = hour,
+                Count = visitsByHour[hour] + visitsByHour[(hour + 1) % 24]
+            })
+            .OrderByDescending(item => item.Count)
+            .ThenBy(item => item.Hour)
+            .First();
+        var peakVisitWindow = new PeakVisitWindowDto(peakHour.Hour, peakHour.Count, peakRows.Count);
 
         var sixMonthsUtcStart = StartOfLocalDayUtc(sixMonthsStart);
         var nextMonthUtcStart = StartOfLocalDayUtc(nextMonth);
@@ -72,7 +116,7 @@ public sealed class EfStatisticsQuery(GymCoreDbContext db) : IStatisticsQuery
             .Take(10).ToListAsync(ct);
 
         return new DashboardDto(activeCount, expiringCount, monthlyCollections, todayVisits,
-            series, statuses, expiring, recent);
+            series, statuses, expiring, recent, weeklyVisits, recentVisits, peakVisitWindow);
     }
 
     public async Task<AnalysisMetrics> GetMetricsAsync(DateOnly today, DateOnly from, DateOnly toInclusive, CancellationToken ct)

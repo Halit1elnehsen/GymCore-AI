@@ -107,3 +107,14 @@ Revize 22 sayfalı akademik rapor, kullanıcı talimatıyla `docs/report/GymCore
 - `docs: finalize project delivery evidence` (`451f022`) Conventional Commit ile `main` dalına gönderildi. `git ls-remote`, `HEAD` ve `origin/main` `451f022` ile eşleşti. Public raw README’de rapor yolu, GitHub rapor dosyası sayfasında final PDF metadata’sı doğrulandı.
 - Metin dosyaları için `git diff --cached --check` tekrarında boşluk hatası yok; serialized PDF’nin ASCII stream sonları binary çıktı olduğu için PDF dosyası hariç tutuldu. Git çalışma kopyası CRLF uyarıları kontrolü etkilemedi.
 - **Kapsam sınırı:** Çözümün WinForms Release derlemesi, app UI PDF eylemi, güncel tüm form görüntüleri, modül canlı testi, DPI, Setup.exe ve temiz kurulum yapılmadı. Kullanıcının beklediği ücretsiz DevExpress yazılı izni henüz yok; bu teslim kapıları açık kaldı.
+
+## Kaynak eşitleme doğrulaması — 22.12.2026
+
+Kullanıcının açık talimatıyla bekleyen açık gri-mor kaynak değişiklikleri incelendi. Bu oturumda Release test projeleri sırayla yeniden çalıştırıldı: 61/61 birim ve 49/49 PostgreSQL entegrasyon testi, sıfır atlanan/başarısız test. İlk paralel build denemesindeki ortak DLL kilidi sırayla tekrar edilerek aşıldı. Domain/Application/Infrastructure derlendi; DevExpress WinForms tam çözüm derlemesi ve canlı UI/DPI testi çalıştırılmadı.
+
+Dashboard iptal kaynağının iki farklı kapanış yolunda dispose edilmesi kaynak incelemesinde düzeltildi; canlı kapanış testi yapılmadı. Sol menü gruplarının açma/kapama sorunu açık kalır. Eski T03 görüntüleri tarihli arşive taşındı; ilgili belge bağlantıları güncellendi. README ve rapor güncel mor paleti, kaynak içeriğini ve doğrulama sınırlarını açıklar. DevExpress vendor dosyaları veya gizli yerel bilgiler yayına alınmaz. İnceleme ayrıntıları: [SOURCE-SYNC.md](SOURCE-SYNC.md).
+
+- Değişen 9 C# dosyasına Roslyn sözdizimi taraması: 0 hata; semantik UI build değildir.
+- 148 dosyalık yayın adayı taraması: gizli değer/anahtar/private-key/feed eşleşmesi veya yasak vendor dosyası yok. Markdown bağlantıları sağlam.
+- 19 arşiv ekranının SHA-256 değerleri önceki Git dosyalarıyla eşleşti.
+- Güncel final PDF 30 sayfa; strict parse ve bozuk karakter kontrolü geçti. Tüm sayfalar 95 DPI, değişen 3/13/30. sayfalar ayrıca 145 DPI render edilip görsel incelendi. Eski UI görselleri PDF'de yok.

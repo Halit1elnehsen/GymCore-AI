@@ -28,3 +28,7 @@ NuGet.Config
 # OS/editor
 Thumbs.db
 .DS_Store
+
+# Local review artifacts (renders, temporary scripts and reports)
+/tmp/
+**/TestResults/

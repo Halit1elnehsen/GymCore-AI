@@ -28,7 +28,7 @@ Bu kontrol yükleyici testinden ayrıdır. Dolu `gymcore` üzerinde işlem yapı
 
 1. Uygulama servisleriyle **Demo Örnek**, yedi günlük paket ve 1.234,56 ₺ tutarında satış oluşturuldu. İlk tahsilat 234,56 ₺ oldu. İlk bakiyenin 1.000,00 ₺ olduğu kontrol edildi.
 2. Üyeler ekranında **Demo Çınar** oluşturuldu. Telefon ve e-posta boş bırakıldı. Paket formunda **Demo 30 Gün** için `1.234,56` yazıldı. Kayıt formu ve liste aynı tutarı gösterdi.
-3. [Üyelik satışı](../screenshots/t03-sale.jpg) 13.12.2026 başlangıcıyla kaydedildi. Son geçerli gün 11.01.2027 oldu.
+3. [Üyelik satışı](../screenshots/archive/2026-12-13-black-orange/t03-sale.jpg) 13.12.2026 başlangıcıyla kaydedildi. Son geçerli gün 11.01.2027 oldu.
 4. Türkçe onay kutusunda 734,56 ₺ tutarında tek nakit ödeme kaydedildi. Açık onay varken tekrar tetiklemenin ikinci bir onay açmadığı kontrol edildi. Kalan tutar 500,00 ₺ oldu.
 5. Ödenmemiş bakiyesi olan geçerli üye için giriş ve çıkış yapıldı. Ziyaret kapandı. Ödeme ve ziyaret saatleri İstanbul saatinde gösterildi.
 6. Genel Bakış yeniden açıldı. İki aktif üye, yedi gün içinde bitecek bir üyelik, 969,12 ₺ tahsilat ve bir giriş görüldü. Uygulama yeniden açıldıktan sonra da aynı değerler okundu.
@@ -40,19 +40,19 @@ Bu kontrol yükleyici testinden ayrıdır. Dolu `gymcore` üzerinde işlem yapı
 
 | Görünüm | 1280×720 | 1440×900 | Görsel sıraya göre klavye odağı |
 | --- | --- | --- | --- |
-| Genel Bakış | [Görüntü](../screenshots/t03-dashboard.jpg) | [Görüntü](../screenshots/t03-normal-dashboard.jpg) | Menü → Yenile → yaklaşan üyelikler → son üyelikler |
-| Üyeler | [Görüntü](../screenshots/t03-members.jpg) | [Görüntü](../screenshots/t03-normal-members.jpg) | Yeni üye → düzenleme ve durum işlemleri → sil → yenile → arama → filtre → liste |
-| Paketler | [Görüntü](../screenshots/t03-plans.jpg) | [Görüntü](../screenshots/t03-normal-plans.jpg) | Yeni paket → düzenleme ve durum işlemleri → sil → yenile → filtre → liste |
-| Üyelikler | [Görüntü](../screenshots/t03-memberships.jpg) | [Görüntü](../screenshots/t03-normal-memberships.jpg) | Satış → üyeliği yenile → etkinse iptal → listeyi yenile → filtre → liste |
-| Ödemeler | [Görüntü](../screenshots/t03-payments.jpg) | [Görüntü](../screenshots/t03-normal-payments.jpg) | Üyelik → tutar → yöntem → kaydet → yenile → liste |
-| Giriş / Çıkış | [Görüntü](../screenshots/t03-attendance.jpg) | [Görüntü](../screenshots/t03-normal-attendance.jpg) | Üye → etkin giriş veya çıkış → yenile → filtre → liste |
-| AI Asistan | [Görüntü](../screenshots/t03-gemini.jpg) | [Görüntü](../screenshots/t03-normal-gemini.jpg) | Başlangıç → bitiş → analiz → sonuç. İstek sürerken iptal etkinleşir. |
+| Genel Bakış | [Görüntü](../screenshots/archive/2026-12-13-black-orange/t03-dashboard.jpg) | [Görüntü](../screenshots/archive/2026-12-13-black-orange/t03-normal-dashboard.jpg) | Menü → Yenile → yaklaşan üyelikler → son üyelikler |
+| Üyeler | [Görüntü](../screenshots/archive/2026-12-13-black-orange/t03-members.jpg) | [Görüntü](../screenshots/archive/2026-12-13-black-orange/t03-normal-members.jpg) | Yeni üye → düzenleme ve durum işlemleri → sil → yenile → arama → filtre → liste |
+| Paketler | [Görüntü](../screenshots/archive/2026-12-13-black-orange/t03-plans.jpg) | [Görüntü](../screenshots/archive/2026-12-13-black-orange/t03-normal-plans.jpg) | Yeni paket → düzenleme ve durum işlemleri → sil → yenile → filtre → liste |
+| Üyelikler | [Görüntü](../screenshots/archive/2026-12-13-black-orange/t03-memberships.jpg) | [Görüntü](../screenshots/archive/2026-12-13-black-orange/t03-normal-memberships.jpg) | Satış → üyeliği yenile → etkinse iptal → listeyi yenile → filtre → liste |
+| Ödemeler | [Görüntü](../screenshots/archive/2026-12-13-black-orange/t03-payments.jpg) | [Görüntü](../screenshots/archive/2026-12-13-black-orange/t03-normal-payments.jpg) | Üyelik → tutar → yöntem → kaydet → yenile → liste |
+| Giriş / Çıkış | [Görüntü](../screenshots/archive/2026-12-13-black-orange/t03-attendance.jpg) | [Görüntü](../screenshots/archive/2026-12-13-black-orange/t03-normal-attendance.jpg) | Üye → etkin giriş veya çıkış → yenile → filtre → liste |
+| AI Asistan | [Görüntü](../screenshots/archive/2026-12-13-black-orange/t03-gemini.jpg) | [Görüntü](../screenshots/archive/2026-12-13-black-orange/t03-normal-gemini.jpg) | Başlangıç → bitiş → analiz → sonuç. İstek sürerken iptal etkinleşir. |
 
 Görünür ve etkin alanların sırası form üzerinde denetlendi. Tab, Shift+Tab, yön ve Enter tuşlarıyla geçişler ve kayıt işlemleri sınandı. Üye formu ad, telefon, e-posta sırasını izledi. Paket formunda ad, gün ve fiyat seçildi. Satışta üye, paket ve başlangıç tarihi geçildi. Bu üç formda veri girişinden sonra Kaydet ve İptal sıralanır. Silme işlemi yapılmadı.
 
 ## Gemini gözlemleri
 
-[İlk ölçümdeki görünüm](../screenshots/t03-baseline.jpg) ve [zaman aşımı](../screenshots/t03-timeout.jpg) geçmiş denemelerdir. Başarılı son doğrulama [güncel varsayılan modelin ekranındadır](../screenshots/t03-default-gemini.jpg). [Önizleme](../screenshots/t03-normal-preview.jpg) PostgreSQL verisinden hesaplanır. Model yanıtı veritabanına yazılmaz. HTTP süreleri, model seçimi ve önceki 503 yanıtlarının incelemesi [ilerleme günlüğündedir](PROGRESS.md).
+[İlk ölçümdeki görünüm](../screenshots/archive/2026-12-13-black-orange/t03-baseline.jpg) ve [zaman aşımı](../screenshots/archive/2026-12-13-black-orange/t03-timeout.jpg) geçmiş denemelerdir. Başarılı son doğrulama [güncel varsayılan modelin ekranındadır](../screenshots/archive/2026-12-13-black-orange/t03-default-gemini.jpg). [Önizleme](../screenshots/archive/2026-12-13-black-orange/t03-normal-preview.jpg) PostgreSQL verisinden hesaplanır. Model yanıtı veritabanına yazılmaz. HTTP süreleri, model seçimi ve önceki 503 yanıtlarının incelemesi [ilerleme günlüğündedir](PROGRESS.md).
 
 ## 22.12.2026 — Son teslim için canlı demo senaryosu
 

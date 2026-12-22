@@ -63,6 +63,17 @@ public sealed class DashboardTests
         Assert.Same(preview, analyst.Received);
     }
 
+    [Theory]
+    [InlineData(0, 0, 0)]
+    [InlineData(5, 20, 25)]
+    [InlineData(1, 6, 17)]
+    public void PeakVisitWindowReportsShareOfObservedVisits(int peak, int total, int expectedPercent)
+    {
+        var window = new PeakVisitWindowDto(19, peak, total);
+
+        Assert.Equal(expectedPercent, window.PercentOfVisits);
+    }
+
     [Fact]
     public async Task EmptyMetricsDoNotCallAnalyst()
     {
@@ -109,7 +120,9 @@ public sealed class DashboardTests
             DashboardToday = today;
             return Task.FromResult(new DashboardDto(0, 0, 0m, 0,
                 Array.Empty<MonthlyCollectionDto>(), Array.Empty<StatusCountDto>(),
-                Array.Empty<MembershipDto>(), Array.Empty<MembershipDto>()));
+                Array.Empty<MembershipDto>(), Array.Empty<MembershipDto>(),
+                Array.Empty<DailyVisitCountDto>(), Array.Empty<GymCore.Application.Attendance.VisitDto>(),
+                new PeakVisitWindowDto(0, 0, 0)));
         }
 
         public Task<AnalysisMetrics> GetMetricsAsync(DateOnly today, DateOnly from, DateOnly toInclusive, CancellationToken ct)
