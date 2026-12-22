@@ -30,6 +30,8 @@ Yalnız kullanıcının verdiği ICO, GymCore kaynak/config dosyaları ve açık
 
 Son yayın taramasında 155 kaynak/belge/varlık dosyası kontrol edildi: gizli değer/anahtar/özel feed eşleşmesi, yasak vendor/binary dosyası veya kırık Markdown bağlantısı yok. Değişen iki C# dosyası Roslyn parser ile 0 sözdizimi hatası verdi; `git diff --check` temiz. Bunlar güncel GymCore tam derlemesi değildir. Bu simge görevinde core/DB kodu değişmediği için önceki 61/49 testi yeni bir koşu olarak tekrarlanmış gösterilmez.
 
+Kaynak yayını: [`b104a82`](https://github.com/Halit1elnehsen/GymCore-AI/commit/b104a82e69923671780cabad4a9937fe6f8bdd52). `git push origin main` başarılı. GitHub connector üzerinden ICO, Presentation csproj ve ortak ikon kodu `main` dalından tekrar okundu; uzak blob SHA değerleri yerel `git hash-object` sonuçlarıyla birebir eşleşti. Bu doğrulama mevcut GymCore EXE veya Setup.exe derleme/kurulum testi anlamına gelmez.
+
 ## Teknik kaynaklar
 
 - [Microsoft: Form.Icon](https://learn.microsoft.com/dotnet/api/System.Windows.Forms.Form.Icon) — başlık ve görev çubuğu simgesi; sabit dialog sınırı.
