@@ -41,3 +41,5 @@ Katman kontrolünde Domain bağımsızdır, Application DevExpress/EF Core kulla
 Yalnız GymCore'a ait C# kaynakları, testler ve belgeler seçilir. DevExpress'e ait DLL/EXE/PDB/NuGet paketleri veya vendor kaynakları, lisans anahtarları/dosyaları, özel NuGet feed ayarları, gerçek üye kayıtları, DB dump'ları, çalışma logları ve ortam değişkeni değerleri gönderilmez. Paket adları/sürüm referansları mevcut proje dosyalarında kalır. `tmp/`, `bin/`, `obj/` ve `TestResults/` izlenmez. Kaynak yayını DevExpress dağıtım izni olarak yorumlanmaz.
 
 [Eski T03 görüntü arşivi](../screenshots/archive/2026-12-13-black-orange/) dosya hash'lerini içerir. [Final rapor](../report/GymCore_AI_Final_Raporu_2026-12-22.pdf) eski UI görüntülerini içermez ve 30. sayfasındaki kaynak eşitleme eki güncel sınırları belirtir.
+
+Kaynak yayını: [`ca10a85`](https://github.com/Halit1elnehsen/GymCore-AI/commit/ca10a85ad3ff744aa11b8a49f34bae272cd1da41). Push sonrası README, mor tema kaynağı, final PDF ve arşiv README GitHub üzerinden okunup yerel blob SHA değerleriyle doğrulandı.

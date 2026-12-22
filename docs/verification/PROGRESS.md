@@ -224,3 +224,11 @@ Kullanıcının açık talimatıyla bekleyen açık gri-mor kaynak değişiklikl
 Dashboard iptal kaynağının iki farklı kapanış yolunda dispose edilmesi kaynak incelemesinde düzeltildi; canlı kapanış testi yapılmadı. Sol menü gruplarının açma/kapama sorunu açık kalır. Eski T03 görüntüleri tarihli arşive taşındı; ilgili belge bağlantıları güncellendi. README ve rapor güncel mor paleti, kaynak içeriğini ve doğrulama sınırlarını açıklar. DevExpress vendor dosyaları veya gizli yerel bilgiler yayına alınmaz. İnceleme ayrıntıları: [SOURCE-SYNC.md](SOURCE-SYNC.md).
 
 Yayın öncesi kontrolde değişen 9 C# dosyası SDK Roslyn parser ile 0 sözdizimi hatası verdi; UI assembly derlenmedi. 148 yayın adayı dosyada sır/vendor taraması ve yerel Markdown bağlantı kontrolü temiz. 19 arşiv görüntüsünün SHA-256 değeri eski Git sürümüyle aynı. Final PDF 30 sayfa; tümü 95 DPI, değişen 3/13/30. sayfalar ayrıca 145 DPI render edilip görsel incelendi. Güncel UI ekran görüntüsü üretilmedi. Mevcut PPTX değiştirilmedi; eski UI görseli bu sürümde zaten yoktu.
+
+### GitHub kaynak yayını doğrulaması — 22.12.2026
+
+- Kaynak ve belge commit'i: [`ca10a85`](https://github.com/Halit1elnehsen/GymCore-AI/commit/ca10a85ad3ff744aa11b8a49f34bae272cd1da41), `chore: sync reviewed light gray and purple UI sources`. `git push origin main` başarılı; `git ls-remote origin refs/heads/main` aynı commit'i verdi.
+- GitHub connector ile `main` üzerindeki README, `ThemeManager.cs`, final PDF ve arşiv README tekrar okundu; dört uzak blob SHA değeri yerel `git hash-object` ile birebir eşleşti.
+- Final PDF 440402 bayt, 30 sayfa; SHA-256 `84266fe596f73402fae81a4f2d76eed8fa4b14a79b586a0501c239b0e4dc7706`. Kaynak yayınından sonra çalışma kopyasında bekleyen değişiklik yoktu; bu takip kaydı ayrıca commit edilir.
+- İzlenen dosya ağacında DLL/EXE/PDB/NuGet paketi, lisans dosyası, özel feed, log veya dump bulunmadı. PPTX'in yedi slaytı ve tek ER diyagramı görseli korundu; uygulama ekran görüntüsü içermez.
+- Bu kaynak yayını T04 kapısını kapatmaz: güncel canlı UI, klavye/DPI, son WinForms build, PDF UI eylemi, Setup.exe ve dağıtım lisansı hâlâ açık.
