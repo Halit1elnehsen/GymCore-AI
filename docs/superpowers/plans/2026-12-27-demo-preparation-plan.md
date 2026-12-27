@@ -42,4 +42,6 @@
 - [x] Complete source button/action inventory and record missing selection/reason/refresh/navigation behavior with paths. Do not label it a live GUI test.
 - [x] Compare protected database snapshots after preparation; no production identities in public docs.
 - [x] Update README, Master Plan, PROGRESS and final report with passed independent checks and explicit GUI/desktop-shortcut blockers.
-- [ ] Run security/diff/link checks; commit verified changes and push; verify remote. GUI completion remains pending.
+- [x] Run security/diff/link checks; commit verified changes and push; verify remote. GUI completion remains pending.
+
+Independent preparation published as `c89b29dd6e899e9b947953221dab8f4a9a6943d2`; GitHub README/tool/PDF blob hashes matched local files. The GUI/license acceptance scope remains open.

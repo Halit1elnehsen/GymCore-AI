@@ -50,4 +50,6 @@ Demo PDF'si strict parser ile 1 sayfa açıldı; 150 DPI render edilip Türkçe 
 
 ## Hocaya sunum için hazırlanan veri akışı
 
+Kaynak ve kanıt yayını: [`c89b29d`](https://github.com/Halit1elnehsen/GymCore-AI/commit/c89b29dd6e899e9b947953221dab8f4a9a6943d2). Push sonrasında README, CLI ve iki PDF GitHub üzerinden okunup yerel blob hash'leriyle doğrulandı. GUI uygulaması veya Setup yayımlanmadı.
+
 Yetkili GUI build'i sonrasında demo bağlantısı ve görünür demo etiketiyle başlat; Dashboard hazır verilerini göster; aktif üyelik/borç, geçmiş üyelik ve kısmi ödeme örneklerini ayrı ID'lerle aç; borçlu aktif üyede giriş-çıkış yap; yeni toplu ölçüleri yenile; Gemini'ye gönderilen alanları göster; gerçek AI analizini ve PDF çıktısını aç. Bugünkü servis testi bu akışı arayüzden yapılmış saymaz. Yeni kişi/veri girişi yapmadan mevcut sentetik kayıtlar üzerinden anlatım mümkündür; UI kısayolu ve akış kabulü ayrıca tamamlanacak.
