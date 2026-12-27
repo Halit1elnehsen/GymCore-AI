@@ -1,4 +1,3 @@
-using DevExpress.XtraEditors;
 using GymCore.Domain.Common;
 
 namespace GymCore.Presentation.Common;
@@ -54,6 +53,6 @@ internal static class UiErrorPresenter
             ? UiText.Get(resourceKey)
             : exception is DomainException ? UiText.Get("Common.GenericDomainError") : UiText.Get("Common.GenericError");
 
-        XtraMessageBox.Show(owner, message, UiText.Get("App.Name"), MessageBoxButtons.OK, MessageBoxIcon.Warning);
+        MessageBox.Show(owner, message, UiText.Get("App.Name"), MessageBoxButtons.OK, MessageBoxIcon.Warning);
     }
 }

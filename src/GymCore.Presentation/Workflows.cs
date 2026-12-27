@@ -1,0 +1,204 @@
+using GymCore.Application.Abstractions;
+using GymCore.Application.Analytics;
+using GymCore.Application.Attendance;
+using GymCore.Application.Members;
+using GymCore.Application.Memberships;
+using GymCore.Application.Payments;
+using GymCore.Domain.Payments;
+using GymCore.Presentation.Common;
+using Microsoft.Extensions.DependencyInjection;
+
+namespace GymCore.Presentation;
+
+public sealed partial class MainForm
+{
+    static ComboBox Options(IEnumerable<string> choices, int selection = 0)
+    {
+        var box = new ComboBox { DropDownStyle = ComboBoxStyle.DropDownList };
+        box.Items.AddRange(choices.ToArray());
+        if (box.Items.Count > 0) box.SelectedIndex = selection;
+        return box;
+    }
+    static NumericUpDown Number(decimal value, int digits = 2) => new() { Maximum = 100000000, DecimalPlaces = digits, Value = value, Minimum = 0 };
+    bool Edit(string heading, params (string Caption, Control Field)[] fields)
+    {
+        UseWaitCursor = false;
+        using var dialog = new Form
+        {
+            Text = heading,
+            StartPosition = FormStartPosition.CenterParent,
+            FormBorderStyle = FormBorderStyle.FixedDialog,
+            MinimizeBox = false,
+            MaximizeBox = false,
+            Font = Font,
+            BackColor = Canvas,
+            ClientSize = new Size(532, 96 + fields.Length * 52)
+        };
+        ApplicationBranding.Apply(dialog);
+        int y = 25;
+        foreach (var (label, input) in fields)
+        {
+            var caption = Caption(label, 10); caption.Location = new Point(20, y + 3);
+            input.SetBounds(166, y, 342, 32);
+            input.AccessibleName = label;
+            dialog.Controls.AddRange([caption, input]);
+            y += 52;
+        }
+        var ok = new Button { Text = "Kaydet", DialogResult = DialogResult.OK, BackColor = Purple, ForeColor = Color.White, FlatStyle = FlatStyle.Flat };
+        var cancel = new Button { Text = "Vazgeç", DialogResult = DialogResult.Cancel, FlatStyle = FlatStyle.Flat };
+        ok.SetBounds(388, y, 120, 40); cancel.SetBounds(256, y, 120, 40);
+        dialog.Controls.AddRange([ok, cancel]);
+        dialog.AcceptButton = ok; dialog.CancelButton = cancel;
+        return dialog.ShowDialog(this) == DialogResult.OK;
+    }
+    async Task Confirm(string name, Func<Task> change)
+    {
+        UseWaitCursor = false;
+        if (MessageBox.Show(this, name + " işlemini onaylıyor musunuz?", Text, MessageBoxButtons.YesNo, MessageBoxIcon.Question, MessageBoxDefaultButton.Button2) != DialogResult.Yes) return;
+        await change();
+        await RefreshPage();
+    }
+    async Task Members(IServiceProvider sp)
+    {
+        var rows = await sp.GetRequiredService<MemberService>().ListAsync(query, Ct);
+        var grid = Table(rows, ("Ad soyad", r => r.FullName), ("Telefon", r => r.Phone), ("E-posta", r => r.Email), ("Durum", r => r.IsActive ? "Aktif" : "Pasif"));
+        body.Controls.Add(grid);
+        var search = new TextBox { PlaceholderText = "Üye ara", Text = query, Width = 154, Margin = new Padding(2, 9, 5, 0) };
+        var find = ActionButton("Ara", _ => { query = search.Text; return RefreshPage(); });
+        search.KeyDown += (_, e) => { if (e.KeyCode == Keys.Enter) { e.SuppressKeyPress = true; find.PerformClick(); } };
+        tools.Controls.AddRange([search, find, ActionButton("Yeni üye", s => EditMember(s, null), true)]);
+        Command<MemberDto>(grid, "Düzenle", EditMember);
+        Command<MemberDto>(grid, "Üyelik başlat", (s, r) => Sell(s, r.Id));
+        Command<MemberDto>(grid, "Pasife al", (s, r) => Confirm(r.FullName + " • Pasife alma", () => s.GetRequiredService<MemberService>().DeactivateAsync(r.Id, Ct)));
+        Command<MemberDto>(grid, "Sil", (s, r) => Confirm(r.FullName + " • Silme", () => s.GetRequiredService<MemberService>().DeleteAsync(r.Id, Ct)));
+        status.Text = rows.Count + " kayıt   •   Geçmişi bulunan üyeler silinemez.";
+    }
+    async Task EditMember(IServiceProvider sp, MemberDto? row)
+    {
+        var name = new TextBox { Text = row?.FullName ?? "" };
+        var phone = new TextBox { Text = row?.Phone ?? "" };
+        var mail = new TextBox { Text = row?.Email ?? "" };
+        if (!Edit(row == null ? "Yeni üye" : "Üye düzenle", ("Ad soyad", name), ("Telefon", phone), ("E-posta", mail))) return;
+        var service = sp.GetRequiredService<MemberService>();
+        var input = new MemberInput(name.Text.Trim(), phone.Text.Trim() is "" ? null : phone.Text.Trim(), mail.Text.Trim() is "" ? null : mail.Text.Trim());
+        if (row == null) await service.CreateAsync(input, Ct); else await service.UpdateAsync(row.Id, input, Ct);
+        query = "";
+        await RefreshPage();
+    }
+    async Task Plans(IServiceProvider sp)
+    {
+        var rows = await sp.GetRequiredService<PlanService>().ListAsync(Ct);
+        var grid = Table(rows, ("Paket", r => r.Name), ("Süre", r => r.DurationDays + " gün"), ("Fiyat", r => r.Price.ToString("C")), ("Durum", r => r.IsActive ? "Aktif" : "Pasif"));
+        body.Controls.Add(grid);
+        tools.Controls.Add(ActionButton("Yeni paket", s => EditPlan(s, null), true));
+        Command<PlanDto>(grid, "Düzenle", EditPlan);
+        Command<PlanDto>(grid, "Pasife al", (s, r) => Confirm(r.Name + " • Pasife alma", () => s.GetRequiredService<PlanService>().DeactivateAsync(r.Id, Ct)));
+        Command<PlanDto>(grid, "Sil", (s, r) => Confirm(r.Name + " • Silme", () => s.GetRequiredService<PlanService>().DeleteAsync(r.Id, Ct)));
+    }
+    async Task EditPlan(IServiceProvider sp, PlanDto? row)
+    {
+        var name = new TextBox { Text = row?.Name ?? "" };
+        var days = Number(row?.DurationDays ?? 30, 0);
+        var price = Number(row?.Price ?? 0);
+        if (!Edit(row == null ? "Yeni paket" : "Paket düzenle", ("Paket adı", name), ("Süre (gün)", days), ("Fiyat (₺)", price))) return;
+        var service = sp.GetRequiredService<PlanService>();
+        var input = new PlanInput(name.Text.Trim(), (int)days.Value, price.Value);
+        if (row == null) await service.CreateAsync(input, Ct); else await service.UpdateAsync(row.Id, input, Ct);
+        await RefreshPage();
+    }
+    async Task Sell(IServiceProvider sp, long? id)
+    {
+        var members = (await sp.GetRequiredService<MemberService>().ListAsync(null, Ct)).Where(x => x.IsActive && (id == null || x.Id == id)).ToArray();
+        var plans = (await sp.GetRequiredService<PlanService>().ListAsync(Ct)).Where(x => x.IsActive).ToArray();
+        if (members.Length == 0 || plans.Length == 0) { status.Text = "Aktif üye ve aktif paket gereklidir."; return; }
+        var member = Options(members.Select(x => $"{x.FullName}  •  #{x.Id}"));
+        var plan = Options(plans.Select(x => $"{x.Name}  •  {x.DurationDays} gün  •  {x.Price:C}"));
+        var service = sp.GetRequiredService<MembershipService>();
+        var today = sp.GetRequiredService<IClock>().Today;
+        var start = id.HasValue ? await service.GetRenewalSuggestionAsync(id.Value, Ct) : today;
+        var date = new DateTimePicker { Format = DateTimePickerFormat.Short, MinDate = today.ToDateTime(TimeOnly.MinValue), Value = start.ToDateTime(TimeOnly.MinValue) };
+        if (!Edit("Üyelik satışı", ("Üye", member), ("Paket", plan), ("Başlangıç", date))) return;
+        await service.SellAsync(members[member.SelectedIndex].Id, plans[plan.SelectedIndex].Id, DateOnly.FromDateTime(date.Value), Ct);
+        await LoadPage(3);
+    }
+    static string State(string key) => key switch { "Active" => "Aktif", "Upcoming" => "Yaklaşan", "Expired" => "Süresi doldu", "Cancelled" => "İptal", _ => key };
+    async Task Subscriptions(IServiceProvider sp)
+    {
+        var rows = await sp.GetRequiredService<MembershipService>().ListAsync(null, Ct);
+        var grid = Table(rows, ("Üye", r => r.MemberName), ("Paket", r => r.PlanName), ("Başlangıç", r => r.StartDate), ("Son gün", r => r.LastValidDay),
+            ("Tutar", r => r.AgreedPrice.ToString("C")), ("Kalan", r => r.Balance.ToString("C")), ("Durum", r => State(r.Status)));
+        body.Controls.Add(grid);
+        if (page == 3)
+        {
+            tools.Controls.Add(ActionButton("Yeni satış", s => Sell(s, null), true));
+            Command<MembershipDto>(grid, "Üyeliği yenile", (s, r) => Sell(s, r.MemberId));
+            Command<MembershipDto>(grid, "İptal et", (s, r) => Confirm(r.MemberName + " • Üyelik iptali", () => s.GetRequiredService<MembershipService>().CancelAsync(r.Id, Ct)));
+            status.Text = "Yalnızca başlamamış, ödemesiz ve kullanılmamış üyelikler iptal edilir.";
+        }
+        Command<MembershipDto>(grid, "Ödeme al", Pay, page == 4);
+        Command<MembershipDto>(grid, "Ödeme geçmişi", async (s, r) =>
+        {
+            var entries = await s.GetRequiredService<PaymentService>().ListAsync(r.Id, Ct);
+            using var d = new Form { Text = r.MemberName + " • Ödeme geçmişi", Size = new Size(640, 390), Font = Font, StartPosition = FormStartPosition.CenterParent };
+            ApplicationBranding.Apply(d);
+            d.Controls.Add(Table(entries, ("Tarih", x => UiText.SalonTime(x.PaidAt).ToString("g")), ("Tutar", x => x.Amount.ToString("C")), ("Yöntem", x => Methods[(int)x.Method])));
+            UseWaitCursor = false;
+            d.ShowDialog(this);
+        });
+    }
+    static readonly string[] Methods = ["Nakit", "Kart", "Havale"];
+    async Task Pay(IServiceProvider sp, MembershipDto row)
+    {
+        if (row.Status == "Cancelled" || row.Balance <= 0) { status.Text = "Tahsil edilebilir bakiyesi olan bir üyelik seçin."; return; }
+        var amount = Number(row.Balance); amount.Maximum = row.Balance;
+        var method = Options(Methods);
+        if (!Edit(row.MemberName + " • " + row.PlanName + " • Kalan " + row.Balance.ToString("C"), ("Tutar (₺)", amount), ("Yöntem", method))) return;
+        await sp.GetRequiredService<PaymentService>().RecordPaymentAsync(row.Id, amount.Value, (PaymentMethod)method.SelectedIndex, Ct);
+        await RefreshPage();
+    }
+    async Task Visits(IServiceProvider sp)
+    {
+        var visits = await sp.GetRequiredService<AttendanceService>().ListAsync(null, Ct);
+        var people = (await sp.GetRequiredService<MemberService>().ListAsync(null, Ct)).Where(x => x.IsActive).ToArray();
+        var grid = Table(visits, ("Üye", x => x.MemberName), ("Giriş", x => UiText.SalonTime(x.CheckInAt).ToString("g")), ("Çıkış", x => x.CheckOutAt is { } t ? UiText.SalonTime(t).ToString("g") : "İçeride"));
+        body.Controls.Add(grid);
+        var pick = Options(people.Select(r => $"{r.FullName} • #{r.Id}"), -1);
+        pick.Width = 225; pick.Margin = new Padding(3, 9, 6, 0);
+        tools.Controls.Add(pick);
+        tools.Controls.Add(ActionButton("Giriş yap", async s =>
+        {
+            if (pick.SelectedIndex < 0) { status.Text = "Giriş için listeden üye seçin."; return; }
+            await s.GetRequiredService<AttendanceService>().CheckInAsync(people[pick.SelectedIndex].Id, Ct);
+            await RefreshPage();
+        }, true));
+        Command<VisitDto>(grid, "Çıkış yap", async (s, r) =>
+        {
+            if (r.CheckOutAt != null) { status.Text = "İçeride görünen bir kayıt seçin."; return; }
+            await s.GetRequiredService<AttendanceService>().CheckOutAsync(r.MemberId, Ct);
+            await RefreshPage();
+        });
+        status.Text = "Giriş için listeden kişi, çıkış için tablodan açık kayıt seçin.";
+    }
+    void Analysis(IServiceProvider sp)
+    {
+        var today = sp.GetRequiredService<IClock>().Today.ToDateTime(TimeOnly.MinValue);
+        var from = new DateTimePicker { Format = DateTimePickerFormat.Short, Width = 132, Value = today.AddDays(-29) };
+        var to = new DateTimePicker { Format = DateTimePickerFormat.Short, Width = 132, Value = today };
+        var output = new RichTextBox
+        {
+            Dock = DockStyle.Fill,
+            ReadOnly = true,
+            BackColor = Color.White,
+            ForeColor = Ink,
+            BorderStyle = BorderStyle.None,
+            Font = new Font("Segoe UI", 12),
+            Text = "\n   Gemini  •  Salon performansı\n\n   Yalnızca toplu ölçümler gönderilir. Üye isimleri paylaşılmaz."
+        };
+        body.Controls.Add(output);
+        tools.Controls.AddRange([from,to,ActionButton("Analiz oluştur",async s=>{
+            if(to.Value.Date<from.Value.Date||(to.Value.Date-from.Value.Date).Days>=365){status.Text="1–365 günlük geçerli bir aralık seçin.";return;}
+            var result=await s.GetRequiredService<BusinessAnalysisService>().AnalyzeAsync(DateOnly.FromDateTime(from.Value),DateOnly.FromDateTime(to.Value),Ct);
+            output.Text="\n"+result.Summary+"\n\nBULGULAR\n• "+string.Join("\n• ",result.Findings)+"\n\nÖNERİLER\n• "+string.Join("\n• ",result.Recommendations)+"\n\n"+result.Limitations;
+        },true)]);
+    }
+}

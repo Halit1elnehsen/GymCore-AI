@@ -1,371 +1,292 @@
-using DevExpress.XtraBars.Navigation;
-using DevExpress.XtraEditors;
+using GymCore.Application.Abstractions;
+using GymCore.Application.Analytics;
+using GymCore.Application.Attendance;
 using GymCore.Application.Dashboard;
+using GymCore.Application.Members;
+using GymCore.Application.Memberships;
+using GymCore.Application.Payments;
+using GymCore.Application.Reports;
+using GymCore.Domain.Payments;
 using GymCore.Presentation.Common;
-using GymCore.Presentation.Modules.Attendance;
-using GymCore.Presentation.Modules.Analytics;
-using GymCore.Presentation.Modules.Dashboard;
-using GymCore.Presentation.Modules.Members;
-using GymCore.Presentation.Modules.Memberships;
-using GymCore.Presentation.Modules.Payments;
-using GymCore.Presentation.Modules.Plans;
-using GymCore.Presentation.Theme;
 using Microsoft.Extensions.DependencyInjection;
 
 namespace GymCore.Presentation;
 
-public sealed class MainForm : XtraForm
+public sealed partial class MainForm : Form
 {
-    private readonly IServiceScopeFactory _scopeFactory;
-    private readonly AccordionControl _navigation = new();
-    private readonly PanelControl _contentHost = new();
-    private readonly LabelControl _pageTitle = new();
-    private readonly LabelControl _pageSubtitle = new();
-    private readonly LabelControl _date = new();
-    private readonly LabelControl _connection = new() { Dock = DockStyle.Fill };
-    private readonly LabelControl _peakHours = new();
-    private readonly LabelControl _peakDetail = new();
-    private readonly PanelControl[] _peakSegments = new PanelControl[24];
-    private readonly Dictionary<string, Control> _pages = new(StringComparer.Ordinal);
-
-    private readonly bool _demo;
-
-    public MainForm(IServiceScopeFactory scopeFactory, bool demo)
+    static readonly Color Purple = Color.FromArgb(92, 72, 219), Ink = Color.FromArgb(33, 34, 65),
+        Muted = Color.FromArgb(99, 105, 134), Canvas = Color.FromArgb(245, 246, 252), Lilac = Color.FromArgb(234, 230, 255);
+    readonly IServiceScopeFactory factory;
+    readonly bool demo;
+    readonly Panel body = new() { Dock = DockStyle.Fill };
+    readonly FlowLayoutPanel tools = new() { Dock = DockStyle.Top, AutoSize = true, Padding = new Padding(0, 4, 0, 10) };
+    readonly Label title = Caption("", 20, true), status = Caption("", 10);
+    readonly string[] pages = ["Genel Bakış", "Üyeler", "Paketler", "Üyelikler", "Ödemeler", "Giriş / Çıkış", "AI Asistan"];
+    readonly List<Button> links = [];
+    readonly CancellationTokenSource lifetime = new();
+    CancellationToken Ct => lifetime.Token;
+    int page;
+    bool busy;
+    string query = "";
+    static Label Caption(string text, float size, bool bold = false) => new()
     {
-        _scopeFactory = scopeFactory;
-        ThemeManager.ApplyForm(this);
-        _demo = demo;
-        Text = (demo ? "DEMO · " : "") + UiText.Get("App.Name");
-        StartPosition = FormStartPosition.CenterScreen;
-        MinimumSize = new Size(1040, 680);
-        Size = new Size(1440, 900);
+        Text = text,
+        AutoSize = true,
+        Font = new Font("Segoe UI", size, bold ? FontStyle.Bold : FontStyle.Regular),
+        ForeColor = bold ? Ink : Muted,
+        Margin = new Padding(4, 6, 4, 4)
+    };
+    public MainForm(IServiceScopeFactory factory, bool demo)
+    {
+        this.factory = factory;
+        this.demo = demo;
+        ApplicationBranding.Apply(this);
+        Text = "GymCore AI  •  " + (demo ? "SENTETİK DEMO" : "Salon yönetimi");
+        Font = new Font("Segoe UI", 10);
+        ForeColor = Ink;
+        BackColor = Canvas;
         AutoScaleMode = AutoScaleMode.Dpi;
-        BuildLayout();
-        _navigation.ElementClick += NavigationElementClick;
-        Shown += (_, _) => Navigate("Dashboard");
-    }
-
-    private void BuildLayout()
-    {
-        var shell = new PanelControl { Dock = DockStyle.Fill, BorderStyle = DevExpress.XtraEditors.Controls.BorderStyles.NoBorder, Padding = new Padding(0) };
-        shell.Controls.Add(BuildWorkspace());
-        shell.Controls.Add(BuildSidebar());
-        Controls.Add(shell);
-    }
-
-    private Control BuildSidebar()
-    {
-        var sidebar = new PanelControl { Dock = DockStyle.Left, Width = 232, TabIndex = 0, BorderStyle = DevExpress.XtraEditors.Controls.BorderStyles.NoBorder, Padding = new Padding(0) };
-        sidebar.Appearance.BackColor = ThemeManager.Sidebar;
-        sidebar.Appearance.Options.UseBackColor = true;
-
-        var brand = new PanelControl { Dock = DockStyle.Top, Height = 90, BorderStyle = DevExpress.XtraEditors.Controls.BorderStyles.NoBorder, Padding = new Padding(20, 16, 16, 12) };
-        brand.Appearance.BackColor = ThemeManager.Sidebar;
-        brand.Appearance.Options.UseBackColor = true;
-        var mark = new LabelControl { Text = "///", AutoSizeMode = LabelAutoSizeMode.None, Bounds = new Rectangle(18, 17, 44, 42) };
-        mark.Appearance.ForeColor = ThemeManager.Accent;
-        mark.Appearance.Font = new Font("Segoe UI Semibold", 21F, FontStyle.Bold);
-        mark.Appearance.Options.UseForeColor = true;
-        mark.Appearance.Options.UseFont = true;
-        var brandText = new LabelControl { Text = "GymCore AI", Location = new Point(65, 18), AutoSizeMode = LabelAutoSizeMode.None, Size = new Size(150, 25) };
-        brandText.Appearance.ForeColor = ThemeManager.PrimaryText;
-        brandText.Appearance.Font = new Font("Segoe UI Semibold", 12F, FontStyle.Bold);
-        brandText.Appearance.Options.UseForeColor = true;
-        brandText.Appearance.Options.UseFont = true;
-        var tagline = new LabelControl { Text = _demo ? "SENTETİK DEMO" : "Salon yönetimi", Location = new Point(66, 44), AutoSizeMode = LabelAutoSizeMode.None, Size = new Size(150, 22) };
-        tagline.Appearance.ForeColor = ThemeManager.SecondaryText;
-        tagline.Appearance.Font = new Font("Segoe UI", 8F);
-        tagline.Appearance.Options.UseForeColor = true;
-        tagline.Appearance.Options.UseFont = true;
-        brand.Controls.AddRange(new Control[] { mark, brandText, tagline });
-
-        ConfigureNavigation();
-        _navigation.Dock = DockStyle.Fill;
-        _navigation.BorderStyle = DevExpress.XtraEditors.Controls.BorderStyles.NoBorder;
-        _navigation.BackColor = ThemeManager.Sidebar;
-        _navigation.ForeColor = ThemeManager.SecondaryText;
-        _navigation.TabStop = true;
-        _navigation.TabIndex = 0;
-        _navigation.GroupHeight = 32;
-        _navigation.ItemHeight = 38;
-        _navigation.AllowItemSelection = true;
-        _navigation.ExpandGroupOnHeaderClick = true;
-        _navigation.Appearance.Item.Normal.BackColor = ThemeManager.Sidebar;
-        _navigation.Appearance.Item.Normal.ForeColor = ThemeManager.SecondaryText;
-        _navigation.Appearance.Item.Normal.Options.UseBackColor = true;
-        _navigation.Appearance.Item.Normal.Options.UseForeColor = true;
-        _navigation.Appearance.Item.Hovered.BackColor = ThemeManager.Hover;
-        _navigation.Appearance.Item.Hovered.ForeColor = ThemeManager.Accent;
-        _navigation.Appearance.Item.Hovered.Options.UseBackColor = true;
-        _navigation.Appearance.Item.Hovered.Options.UseForeColor = true;
-        _navigation.Appearance.Item.Pressed.BackColor = ThemeManager.Accent;
-        _navigation.Appearance.Item.Pressed.ForeColor = Color.White;
-        _navigation.Appearance.Item.Pressed.Options.UseBackColor = true;
-        _navigation.Appearance.Item.Pressed.Options.UseForeColor = true;
-        _navigation.Appearance.Group.Normal.BackColor = ThemeManager.Sidebar;
-        _navigation.Appearance.Group.Normal.Options.UseBackColor = true;
-        _navigation.Appearance.Group.Normal.ForeColor = ThemeManager.SecondaryText;
-        _navigation.Appearance.Group.Normal.Options.UseForeColor = true;
-
-        var footer = new TableLayoutPanel { Dock = DockStyle.Bottom, Height = 244, ColumnCount = 1, RowCount = 3, Padding = new Padding(16, 0, 16, 8), BackColor = ThemeManager.Sidebar };
-        footer.RowStyles.Add(new RowStyle(SizeType.Absolute, 140));
-        footer.RowStyles.Add(new RowStyle(SizeType.Absolute, 58));
-        footer.RowStyles.Add(new RowStyle(SizeType.Percent, 100));
-        var peak = new PanelControl { Dock = DockStyle.Fill, Padding = new Padding(12, 10, 10, 6), BorderStyle = DevExpress.XtraEditors.Controls.BorderStyles.NoBorder };
-        peak.Appearance.BackColor = ThemeManager.Soft;
-        peak.Appearance.Options.UseBackColor = true;
-        var peakTitle = new LabelControl { Text = "Yoğun saatler", Dock = DockStyle.Top, Height = 20 };
-        peakTitle.Appearance.ForeColor = ThemeManager.SecondaryText;
-        peakTitle.Appearance.Font = new Font("Segoe UI Semibold", 8.5F, FontStyle.Bold);
-        peakTitle.Appearance.Options.UseForeColor = true;
-        peakTitle.Appearance.Options.UseFont = true;
-        _peakHours.Text = "Veri bekleniyor";
-        _peakHours.Dock = DockStyle.Top;
-        _peakHours.Height = 28;
-        _peakHours.Appearance.ForeColor = ThemeManager.PrimaryText;
-        _peakHours.Appearance.Font = new Font("Segoe UI Semibold", 12F, FontStyle.Bold);
-        _peakHours.Appearance.Options.UseForeColor = true;
-        _peakHours.Appearance.Options.UseFont = true;
-        var meter = new FlowLayoutPanel { Dock = DockStyle.Top, Height = 15, WrapContents = false, Margin = Padding.Empty, Padding = Padding.Empty };
-        for (var index = 0; index < _peakSegments.Length; index++)
+        MinimumSize = new Size(880, 530);
+        Size = new Size(1380, 820);
+        StartPosition = FormStartPosition.CenterScreen;
+        var side = new FlowLayoutPanel
         {
-            var segment = new PanelControl { Width = 5, Height = 12, Margin = new Padding(1, 1, 1, 0), BorderStyle = DevExpress.XtraEditors.Controls.BorderStyles.NoBorder };
-            segment.Appearance.BackColor = ThemeManager.Border;
-            segment.Appearance.Options.UseBackColor = true;
-            _peakSegments[index] = segment;
-            meter.Controls.Add(segment);
+            Dock = DockStyle.Left,
+            Width = 212,
+            FlowDirection = FlowDirection.TopDown,
+            WrapContents = false,
+            AutoScroll = true,
+            BackColor = Color.White,
+            Padding = new Padding(13, 22, 0, 0)
+        };
+        var brand = Caption("GymCore AI", 13, true);
+        using var logo = Icon!.ToBitmap();
+        brand.Image = new Bitmap(logo, new Size(32, 32));
+        brand.ImageAlign = ContentAlignment.MiddleLeft;
+        brand.AutoSize = false;
+        brand.TextAlign = ContentAlignment.MiddleRight;
+        brand.Size = new Size(179, 42);
+        side.Controls.Add(brand);
+        var badge = Caption(demo ? "SENTETİK DEMO" : "SALON YÖNETİMİ", 9, true);
+        badge.ForeColor = Purple;
+        badge.Margin = new Padding(9, 5, 0, 28);
+        side.Controls.Add(badge);
+        string[] glyphs = ["\uE80F", "\uE716", "\uE7B8", "\uE8D7", "\uE8C7", "\uE751", "\uE945"];
+        for (int i = 0; i < pages.Length; i++)
+        {
+            if (i == 1 || i == 6) side.Controls.Add(Caption(i == 1 ? "  YÖNETİM" : "  ANALİZ", 9));
+            int index = i;
+            var nav = ActionButton(pages[i], _ => LoadPage(index));
+            nav.Size = new Size(178, 44);
+            nav.AutoSize = false;
+            nav.TextAlign = ContentAlignment.MiddleLeft;
+            nav.Padding = new Padding(14, 0, 0, 0);
+            nav.ImageAlign = ContentAlignment.MiddleLeft;
+            nav.TextImageRelation = TextImageRelation.ImageBeforeText;
+            nav.Tag = glyphs[i];
+            links.Add(nav);
+            side.Controls.Add(nav);
         }
-        _peakDetail.Text = "Son 30 günde ziyaret verisi yok";
-        _peakDetail.Dock = DockStyle.Top;
-        _peakDetail.Height = 22;
-        _peakDetail.Appearance.ForeColor = ThemeManager.SecondaryText;
-        _peakDetail.Appearance.Font = new Font("Segoe UI", 8F);
-        _peakDetail.Appearance.Options.UseForeColor = true;
-        _peakDetail.Appearance.Options.UseFont = true;
-        peak.Controls.AddRange([_peakDetail, meter, _peakHours, peakTitle]);
-
-        var profile = new PanelControl { Dock = DockStyle.Fill, BorderStyle = DevExpress.XtraEditors.Controls.BorderStyles.NoBorder, Padding = new Padding(2, 8, 2, 2) };
-        profile.Appearance.BackColor = ThemeManager.Sidebar;
-        profile.Appearance.Options.UseBackColor = true;
-        var avatar = new LabelControl { Text = "GC", AutoSizeMode = LabelAutoSizeMode.None, Bounds = new Rectangle(2, 9, 36, 36) };
-        avatar.Appearance.TextOptions.HAlignment = DevExpress.Utils.HorzAlignment.Center;
-        avatar.Appearance.TextOptions.VAlignment = DevExpress.Utils.VertAlignment.Center;
-        avatar.Appearance.BackColor = ThemeManager.AiSurface;
-        avatar.Appearance.ForeColor = Color.White;
-        avatar.Appearance.Font = new Font("Segoe UI Semibold", 9F, FontStyle.Bold);
-        avatar.Appearance.Options.UseBackColor = true;
-        avatar.Appearance.Options.UseForeColor = true;
-        avatar.Appearance.Options.UseFont = true;
-        var profileName = new LabelControl { Text = "GymCore AI", Location = new Point(48, 8), AutoSizeMode = LabelAutoSizeMode.None, Size = new Size(145, 19) };
-        profileName.Appearance.ForeColor = ThemeManager.PrimaryText;
-        profileName.Appearance.Font = new Font("Segoe UI Semibold", 8.5F, FontStyle.Bold);
-        profileName.Appearance.Options.UseForeColor = true;
-        profileName.Appearance.Options.UseFont = true;
-        var profileRole = new LabelControl { Text = _demo ? "SENTETİK DEMO" : "Salon yönetimi", Location = new Point(48, 28), AutoSizeMode = LabelAutoSizeMode.None, Size = new Size(145, 19) };
-        profileRole.Appearance.ForeColor = ThemeManager.SecondaryText;
-        profileRole.Appearance.Font = new Font("Segoe UI", 8F);
-        profileRole.Appearance.Options.UseForeColor = true;
-        profileRole.Appearance.Options.UseFont = true;
-        profile.Controls.AddRange([avatar, profileName, profileRole]);
-        _connection.Text = UiText.Get("Common.Loading");
-        _connection.Appearance.Font = new Font("Segoe UI", 8.5F);
-        _connection.Appearance.Options.UseFont = true;
-        footer.Controls.Add(peak, 0, 0);
-        footer.Controls.Add(profile, 0, 1);
-        footer.Controls.Add(_connection, 0, 2);
-        sidebar.Controls.Add(_navigation);
-        sidebar.Controls.Add(footer);
-        sidebar.Controls.Add(brand);
-        return sidebar;
+        var area = new Panel { Dock = DockStyle.Fill, Padding = new Padding(24, 22, 24, 12) };
+        var top = new Panel { Dock = DockStyle.Top, Height = 64 };
+        var export = ActionButton("PDF raporu", Export, true);
+        export.Dock = DockStyle.Right;
+        top.Controls.AddRange([title, export]);
+        status.Dock = DockStyle.Bottom;
+        status.AutoSize = false;
+        status.Height = 32;
+        status.TextAlign = ContentAlignment.MiddleLeft;
+        area.Controls.AddRange([body, tools, top, status]);
+        Controls.AddRange([area, side]);
+        Shown += async (_, _) => await Run(_ => LoadPage(0));
+        FormClosed += (_, _) => lifetime.Cancel();
     }
 
-    private void ConfigureNavigation()
+    Button ActionButton(string text, Func<IServiceProvider, Task> action, bool primary = false)
     {
-        var overview = Item("Nav.Dashboard", "Dashboard");
-        var management = Group("Shell.Management");
-        management.Elements.Add(Item("Nav.Members", "Members"));
-        management.Elements.Add(Item("Nav.Plans", "Plans"));
-        management.Elements.Add(Item("Nav.Memberships", "Memberships"));
-        management.Elements.Add(Item("Nav.Payments", "Payments"));
-        management.Elements.Add(Item("Nav.Attendance", "Attendance"));
-        var analysis = Group("Shell.Analysis");
-        analysis.Elements.Add(Item("Nav.Analytics", "Analytics"));
-        _navigation.Elements.AddRange(new[] { overview, management, analysis });
-    }
-
-    private static AccordionControlElement Group(string resourceKey) => new()
-    {
-        Text = UiText.Get(resourceKey), Style = ElementStyle.Group, Expanded = false, Enabled = true
-    };
-
-    private static AccordionControlElement Item(string resourceKey, string route) => new()
-    {
-        Text = UiText.Get(resourceKey), Style = ElementStyle.Item, Tag = route
-    };
-
-    private Control BuildWorkspace()
-    {
-        var workspace = new PanelControl { TabIndex = 1, Dock = DockStyle.Fill, BorderStyle = DevExpress.XtraEditors.Controls.BorderStyles.NoBorder, Padding = new Padding(0) };
-        workspace.Appearance.BackColor = ThemeManager.Canvas;
-        workspace.Appearance.Options.UseBackColor = true;
-        var header = new PanelControl { Dock = DockStyle.Top, Height = 96, BorderStyle = DevExpress.XtraEditors.Controls.BorderStyles.NoBorder, Padding = new Padding(30, 12, 28, 12) };
-        header.Appearance.BackColor = ThemeManager.Canvas;
-        header.Appearance.Options.UseBackColor = true;
-        var headings = new TableLayoutPanel { Dock = DockStyle.Fill, ColumnCount = 1, RowCount = 2, BackColor = ThemeManager.Canvas };
-        headings.RowStyles.Add(new RowStyle(SizeType.Percent, 62));
-        headings.RowStyles.Add(new RowStyle(SizeType.Percent, 38));
-        _pageTitle.AutoSizeMode = LabelAutoSizeMode.None;
-        _pageTitle.Dock = DockStyle.Fill;
-        _pageTitle.Margin = Padding.Empty;
-        _pageTitle.Appearance.Font = new Font("Segoe UI Semibold", 23F, FontStyle.Bold);
-        _pageTitle.Appearance.ForeColor = ThemeManager.PrimaryText;
-        _pageTitle.Appearance.Options.UseFont = true;
-        _pageTitle.Appearance.Options.UseForeColor = true;
-        _pageSubtitle.AutoSizeMode = LabelAutoSizeMode.None;
-        _pageSubtitle.Dock = DockStyle.Fill;
-        _pageSubtitle.Margin = new Padding(2, 0, 0, 0);
-        _pageSubtitle.Appearance.Font = new Font("Segoe UI", 9F);
-        _pageSubtitle.Appearance.ForeColor = ThemeManager.SecondaryText;
-        _pageSubtitle.Appearance.Options.UseFont = true;
-        _pageSubtitle.Appearance.Options.UseForeColor = true;
-        _date.Visible = false;
-        var actions = new FlowLayoutPanel { Dock = DockStyle.Right, AutoSize = true, WrapContents = false, FlowDirection = FlowDirection.LeftToRight, Padding = new Padding(0, 14, 0, 0) };
-        var pdf = new SimpleButton { Text = "PDF raporu", Size = new Size(112, 42), Margin = new Padding(0, 0, 10, 0),
-            AccessibleName = "Son 30 günün toplu PDF raporunu kaydet" };
-        ThemeManager.ApplySecondaryButton(pdf);
-        pdf.Click += async (_, _) =>
+        var b = new Button
         {
-            using var dialog = new SaveFileDialog { Filter = "PDF (*.pdf)|*.pdf", DefaultExt = "pdf",
-                FileName = (_demo ? "Demo-" : "") + $"GymCore-{DateTime.Now:yyyyMMdd-HHmmss}.pdf",
-                Title = "Son 30 gün · Yeni bir PDF dosyası seçin", OverwritePrompt = false };
-            if (dialog.ShowDialog(this) != DialogResult.OK) return;
-            pdf.Enabled = false;
-            try
+            Text = text,
+            AutoSize = true,
+            MinimumSize = new Size(88, 38),
+            FlatStyle = FlatStyle.Flat,
+            BackColor = primary ? Purple : Color.White,
+            ForeColor = primary ? Color.White : Ink,
+            Padding = new Padding(10, 3, 10, 3),
+            Margin = new Padding(2, 3, 6, 3),
+            Cursor = Cursors.Hand
+        };
+        b.FlatAppearance.BorderSize = 0;
+        b.FlatAppearance.MouseOverBackColor = primary ? Color.FromArgb(75, 53, 195) : Lilac;
+        b.Click += async (_, _) => await Run(action);
+        return b;
+    }
+
+    async Task Run(Func<IServiceProvider, Task> action)
+    {
+        if (busy) return;
+        busy = true;
+        UseWaitCursor = false;
+        status.Text = "İşlem sürüyor…";
+        try
+        {
+            await using var scope = factory.CreateAsyncScope();
+            await action(scope.ServiceProvider);
+            if (status.Text == "İşlem sürüyor…") status.Text = "Hazır";
+        }
+        catch (Exception ex) when (!IsDisposed)
+        {
+            status.Text = "İşlem tamamlanamadı.";
+            UiErrorPresenter.Show(this, ex);
+        }
+        catch (Exception) when (IsDisposed) { }
+        finally { busy = false; if (!IsDisposed) UseWaitCursor = false; }
+    }
+
+    static void Clear(Control host)
+    {
+        while (host.Controls.Count > 0) host.Controls[0].Dispose();
+    }
+    Task LoadPage(int target)
+    {
+        if (target != page) query = "";
+        page = target;
+        return RefreshPage();
+    }
+    async Task RefreshPage()
+    {
+        await using var scope = factory.CreateAsyncScope();
+        var sp = scope.ServiceProvider;
+        Clear(body);
+        Clear(tools);
+        title.Text = pages[page];
+        for (int i = 0; i < links.Count; i++)
+        {
+            var b = links[i];
+            b.BackColor = i == page ? Purple : Color.White;
+            b.ForeColor = i == page ? Color.White : Ink;
+            b.FlatAppearance.MouseOverBackColor = i == page ? Purple : Lilac;
+            b.Image?.Dispose();
+            var icon = new Bitmap(32, 24);
+            using var g = Graphics.FromImage(icon);
+            using var font = new Font("Segoe MDL2 Assets", 13);
+            TextRenderer.DrawText(g, (string)b.Tag!, font, new Point(0, 2), b.ForeColor, TextFormatFlags.NoPadding);
+            b.Image = icon;
+        }
+        status.Text = demo ? "Demo • Sentetik kayıtlar" : "Salon yönetimi";
+        switch (page)
+        {
+            case 0: await Dashboard(sp); break;
+            case 1: await Members(sp); break;
+            case 2: await Plans(sp); break;
+            case 3: case 4: await Subscriptions(sp); break;
+            case 5: await Visits(sp); break;
+            case 6: Analysis(sp); break;
+        }
+        tools.Controls.Add(ActionButton("Yenile", _ => RefreshPage()));
+    }
+    async Task Export(IServiceProvider sp)
+    {
+        var end = sp.GetRequiredService<IClock>().Today;
+        using var file = new SaveFileDialog
+        {
+            Filter = "PDF (*.pdf)|*.pdf",
+            DefaultExt = "pdf",
+            FileName = $"GymCore-{(demo ? "Demo-" : "")}{DateTime.Now:yyyyMMdd-HHmmss}.pdf",
+            Title = "Son 30 günlük raporu kaydet"
+        };
+        UseWaitCursor = false;
+        if (file.ShowDialog(this) != DialogResult.OK) return;
+        var bytes = await sp.GetRequiredService<GymReportService>().GenerateSummaryPdfAsync(end.AddDays(-29), end, Ct);
+        await File.WriteAllBytesAsync(file.FileName, bytes, Ct);
+        status.Text = "PDF kaydedildi • " + Path.GetFileName(file.FileName);
+    }
+
+    static DataGridView Table<T>(IEnumerable<T> rows, params (string Header, Func<T, object?> Value)[] columns)
+    {
+        var grid = new DataGridView
+        {
+            Dock = DockStyle.Fill,
+            ReadOnly = true,
+            AllowUserToAddRows = false,
+            AllowUserToDeleteRows = false,
+            MultiSelect = false,
+            SelectionMode = DataGridViewSelectionMode.FullRowSelect,
+            RowHeadersVisible = false,
+            BackgroundColor = Color.White,
+            BorderStyle = BorderStyle.None,
+            CellBorderStyle = DataGridViewCellBorderStyle.SingleHorizontal,
+            GridColor = Canvas,
+            AutoSizeColumnsMode = DataGridViewAutoSizeColumnsMode.Fill,
+            EnableHeadersVisualStyles = false,
+            ColumnHeadersBorderStyle = DataGridViewHeaderBorderStyle.None,
+            ColumnHeadersHeight = 44
+        };
+        grid.ColumnHeadersDefaultCellStyle = new() { BackColor = Lilac, ForeColor = Ink, SelectionBackColor = Lilac, SelectionForeColor = Ink, Padding = new Padding(7, 0, 0, 0) };
+        grid.DefaultCellStyle = new() { ForeColor = Ink, SelectionBackColor = Color.FromArgb(222, 217, 255), SelectionForeColor = Ink, Padding = new Padding(7, 0, 0, 0) };
+        grid.RowTemplate.Height = 42;
+        foreach (var c in columns) grid.Columns.Add(new DataGridViewTextBoxColumn { HeaderText = c.Header, MinimumWidth = 98, SortMode = DataGridViewColumnSortMode.NotSortable });
+        foreach (var r in rows) grid.Rows[grid.Rows.Add(columns.Select(c => c.Value(r) ?? "—").ToArray())].Tag = r;
+        return grid;
+    }
+
+    void Command<T>(DataGridView grid, string text, Func<IServiceProvider, T, Task> execute, bool primary = false)
+    {
+        tools.Controls.Add(ActionButton(text, async sp =>
+        {
+            if (grid.CurrentRow?.Tag is T row) await execute(sp, row);
+            else status.Text = "Önce tablodan bir kayıt seçin.";
+        }, primary));
+    }
+    async Task Dashboard(IServiceProvider sp)
+    {
+        var data = await sp.GetRequiredService<DashboardService>().GetAsync(Ct);
+        var cards = new TableLayoutPanel { Dock = DockStyle.Top, Height = 108, ColumnCount = 4, RowCount = 1 };
+        void Card(string label, string value)
+        {
+            cards.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 25));
+            var box = new FlowLayoutPanel
             {
-                await using var scope = _scopeFactory.CreateAsyncScope();
-                var today = scope.ServiceProvider.GetRequiredService<GymCore.Application.Abstractions.IClock>().Today;
-                var bytes = await scope.ServiceProvider.GetRequiredService<GymCore.Application.Reports.GymReportService>()
-                    .GenerateSummaryPdfAsync(today.AddDays(-29), today, CancellationToken.None);
-                await using (var file = new FileStream(dialog.FileName, FileMode.CreateNew, FileAccess.Write))
-                    await file.WriteAsync(bytes);
-                XtraMessageBox.Show(this, "PDF kaydedildi.", Text);
+                Dock = DockStyle.Fill,
+                BackColor = Color.White,
+                FlowDirection = FlowDirection.TopDown,
+                Margin = new Padding(0, 0, 10, 12),
+                Padding = new Padding(11, 7, 0, 0)
+            };
+            var n = Caption(value, 18, true); n.ForeColor = Purple;
+            box.Controls.AddRange([Caption(label, 10), n]);
+            cards.Controls.Add(box);
+        }
+        Card("Aktif üye", data.ActiveMemberCount.ToString());
+        Card("Yakında bitecek", data.ExpiringCount.ToString());
+        Card("Aylık tahsilat", data.MonthlyCollections.ToString("N0") + " ₺");
+        Card("Bugünkü giriş", data.TodayVisits.ToString());
+        var grid = Table(data.ExpiringMemberships, ("Üye", x => x.MemberName), ("Paket", x => x.PlanName), ("Son gün", x => x.LastValidDay), ("Kalan", x => x.Balance.ToString("C")));
+        var label = Caption("Yaklaşan yenilemeler", 12, true); label.Dock = DockStyle.Top; label.Padding = new Padding(0, 10, 0, 10);
+        var chart = new Panel { Dock = DockStyle.Top, Height = 148, BackColor = Color.White };
+        bool income = false;
+        chart.Paint += (_, e) =>
+        {
+            var points = income ? data.MonthlySeries.Select(x => (x.MonthStart.ToString("MMM"), x.Amount)).ToArray() :
+                data.WeeklyVisits.Select(x => (x.Date.ToString("ddd"), (decimal)x.Count)).ToArray();
+            if (points.Length == 0) return;
+            var max = Math.Max(1, points.Max(x => x.Item2));
+            var w = chart.Width / points.Length;
+            using var brush = new SolidBrush(Purple);
+            for (int i = 0; i < points.Length; i++)
+            {
+                int h = (int)((chart.Height - 64) * points[i].Item2 / max), x = w * i + w / 2;
+                e.Graphics.FillRectangle(brush, x - w / 5, chart.Height - 32 - h, w * 2 / 5, h);
+                TextRenderer.DrawText(e.Graphics, points[i].Item1, Font, new Rectangle(i * w, chart.Height - 30, w, 26), Muted, TextFormatFlags.HorizontalCenter);
+                TextRenderer.DrawText(e.Graphics, points[i].Item2.ToString("N0"), Font, new Rectangle(i * w, chart.Height - 57 - h, w, 24), Ink, TextFormatFlags.HorizontalCenter);
             }
-            catch (IOException) { XtraMessageBox.Show(this, "Kayıt başarısız. Yeni bir dosya adı ve yazılabilir bir konum seçin.", Text); }
-            catch (Exception ex) { UiErrorPresenter.Show(this, ex); }
-            finally { if (!pdf.IsDisposed) pdf.Enabled = true; }
         };
-        var addMember = new SimpleButton { Text = "+  Yeni üye", Size = new Size(116, 42), Margin = Padding.Empty, AccessibleName = "Yeni üye kaydı oluştur" };
-        ThemeManager.ApplyPrimaryButton(addMember);
-        addMember.Click += async (_, _) =>
-        {
-            Navigate("Members");
-            if (_pages["Members"] is MemberView members)
-                await members.OpenAddMemberAsync();
-        };
-        actions.Controls.AddRange([pdf, addMember]);
-        headings.Controls.Add(_pageTitle, 0, 0);
-        headings.Controls.Add(_pageSubtitle, 0, 1);
-        header.Controls.AddRange([headings, actions]);
-
-        _contentHost.Dock = DockStyle.Fill;
-        _contentHost.BorderStyle = DevExpress.XtraEditors.Controls.BorderStyles.NoBorder;
-        _contentHost.Padding = new Padding(24, 0, 24, 18);
-        _contentHost.Appearance.BackColor = ThemeManager.Canvas;
-        _contentHost.Appearance.Options.UseBackColor = true;
-        workspace.Controls.Add(_contentHost);
-        workspace.Controls.Add(header);
-        return workspace;
-    }
-
-    private void NavigationElementClick(object? sender, ElementClickEventArgs e)
-    {
-        if (e.Element?.Tag is string route)
-            Navigate(route);
-    }
-
-    private async Task OpenSaleAsync(long memberId)
-    {
-        var page = (MembershipView)ShowPage("Memberships");
-        await page.OnNavigatedToAsync(CancellationToken.None);
-        if (page.Visible && !page.IsDisposed) await page.OpenSaleAsync(memberId);
-    }
-
-    private void Navigate(string route)
-    {
-        if (ShowPage(route) is INavigationAware refreshable)
-            _ = refreshable.OnNavigatedToAsync(CancellationToken.None);
-    }
-
-    private Control ShowPage(string route)
-    {
-        if (!_pages.TryGetValue(route, out var page))
-        {
-            page = CreatePage(route);
-            page.Dock = DockStyle.Fill;
-            _pages.Add(route, page);
-            _contentHost.Controls.Add(page);
-        }
-        foreach (Control existing in _contentHost.Controls)
-            existing.Visible = ReferenceEquals(existing, page);
-
-        _pageTitle.Text = UiText.Get($"Nav.{route}");
-        var localNow = UiText.SalonTime(DateTimeOffset.UtcNow);
-        _pageSubtitle.Text = localNow.ToString("d MMMM yyyy dddd · HH:mm", System.Globalization.CultureInfo.GetCultureInfo("tr-TR"));
-        var parent = _navigation.Elements.FirstOrDefault(group =>
-            group.Elements.Any(item => item.Tag as string == route));
-        if (parent is not null) parent.Expanded = true;
-        var selected = (parent?.Elements ?? _navigation.Elements)
-            .FirstOrDefault(item => item.Tag as string == route);
-        if (selected is not null)
-            _navigation.SelectedElement = selected;
-        return page;
-    }
-
-    private void ShowConnectionState(bool connected)
-    {
-        _connection.Text = "●  " + UiText.Get(connected ? "Shell.DatabaseConnected" : "Shell.DatabaseDisconnected");
-        _connection.Appearance.ForeColor = connected ? ThemeManager.Success : ThemeManager.Error;
-    }
-
-    private Control CreatePage(string route) => route switch
-    {
-        "Dashboard" => new DashboardView(_scopeFactory, ShowConnectionState, Navigate, UpdatePeakVisitWindow, OpenSaleAsync),
-        "Members" => new MemberView(_scopeFactory, OpenSaleAsync),
-        "Plans" => new PlanView(_scopeFactory),
-        "Memberships" => new MembershipView(_scopeFactory),
-        "Payments" => new PaymentView(_scopeFactory),
-        "Attendance" => new AttendanceView(_scopeFactory),
-        "Analytics" => new AnalyticsView(_scopeFactory),
-        _ => new PagePlaceholder(UiText.Get("Shell.RouteInProgress"))
-    };
-
-    private void UpdatePeakVisitWindow(PeakVisitWindowDto peak)
-    {
-        _peakHours.Text = peak.TotalVisits == 0
-            ? "Veri bekleniyor"
-            : $"{peak.StartHour:00}:00–{(peak.StartHour + 2) % 24:00}:00";
-        _peakDetail.Text = peak.TotalVisits == 0
-            ? "Son 30 günde ziyaret verisi yok"
-            : $"Son 30 gün · ziyaretlerin %{peak.PercentOfVisits}’i";
-        var filled = (int)Math.Round(peak.PercentOfVisits * _peakSegments.Length / 100d, MidpointRounding.AwayFromZero);
-        foreach (var (segment, index) in _peakSegments.Select((control, index) => (control, index)))
-        {
-            segment.Appearance.BackColor = index < filled ? ThemeManager.Accent : ThemeManager.Border;
-            segment.Appearance.Options.UseBackColor = true;
-        }
-    }
-}
-
-internal sealed class PagePlaceholder : XtraUserControl
-{
-    public PagePlaceholder(string message)
-    {
-        Dock = DockStyle.Fill;
-        var label = new LabelControl { Text = message, Dock = DockStyle.Fill };
-        label.Appearance.ForeColor = ThemeManager.SecondaryText;
-        label.Appearance.Font = new Font("Segoe UI", 11F);
-        label.Appearance.Options.UseForeColor = true;
-        label.Appearance.Options.UseFont = true;
-        Controls.Add(label);
+        chart.Resize += (_, _) => chart.Invalidate();
+        body.Controls.AddRange([grid, label, chart, cards]);
+        tools.Controls.Add(ActionButton("Haftalık giriş", _ => { income = false; chart.Invalidate(); return Task.CompletedTask; }));
+        tools.Controls.Add(ActionButton("Aylık gelir", _ => { income = true; chart.Invalidate(); return Task.CompletedTask; }));
+        Command<MembershipDto>(grid, "Üyeliği yenile", (s, r) => Sell(s, r.MemberId), true);
+        tools.Controls.Add(ActionButton("Hızlı giriş", _ => LoadPage(5)));
+        status.Text = $"Son 30 gün  •  Yoğun saat {data.PeakVisitWindow.StartHour:00}:00   •   {data.PeakVisitWindow.VisitCount} giriş";
     }
 }

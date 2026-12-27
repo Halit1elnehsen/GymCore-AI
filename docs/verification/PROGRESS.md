@@ -268,3 +268,13 @@ Kaynakta --demo yalnız hazırlanmış veritabanını seçer. Başlık ve kenar 
 Roslyn sözdizimi kontrolü geçti. Eski Debug uygulaması kısayol betiği tarafından reddedildi. Yetkili ortamda çalıştırılacak komut: dotnet build src/GymCore.Presentation -c Release -p:CreateDemoShortcut=true
 
 Henüz yapılmadı: gerçek GUI derlemesi, yeni kısayoldan açılış, menü ve satış tıklamaları, PDF düğmesi, DPI ve ekran görüntüsü. Canlı kabulden önce ana dala birleştirmeyin.
+### T04 · Standard WinForms alternatifi — yerel onay bekliyor
+
+alternative/standard-winforms dalı. Önceki DevExpress kodu review/demo-dashboard dalında korunuyor. Bu alternatif hocanın DevExpress kullanım şartını karşılamaz. Eski rapor ve ekranlar bu alternatifin kabul belgesi değildir.
+
+- dotnet build src/GymCore.Presentation -c Release --no-restore → 0 hata ve uyarı.
+- dotnet test tests/GymCore.UnitTests -c Release → 79/79.
+- dotnet test tests/GymCore.IntegrationTests -c Release --filter FullyQualifiedName~PresentationDemoIntegrationTests → 5/5. Diğer entegrasyonlar bu çalışmada tekrarlanmadı.
+- dotnet run --project tests/GymCore.WinFormsSmoke -c Release -- ../StandardChecks/run5 → 0 çıkış. Tekrar için yeni boş klasör kullanın. Gerçek Gemini çağrısı yapar. Yerel gymcore_demo üzerinde geçici şema ve çalışan WinForms kontrolleri ile 15 üye, arama, ekleme, güncelleme, pasife alma, silme, satış, yenileme, iptal, ödeme, geçiş, AI ve PDF sınandı. Ana şemaların önceki parmak izleri değişmedi.
+- ./packaging/StandardSetup/Build.ps1 ile Windows x64 paketi. Setup.exe --quiet boş kullanıcı klasörüne kuruldu. 333 dosya eşleşti. Her iki masaüstü bağlantısında Dashboard erişilebilirlik ağacı doğrulandı. Temiz Windows sanal makinesi kullanılmadı. Paket imzasızdır. PostgreSQL, şema, bağlantılar ve Gemini anahtarı ayrı önkoşuldur. Üzerine kurulum yapılmaz.
+- Setup SHA256 FDC075238B9B585FD443D4A8546BA7C5CF6981D81645399185879D6405B0E8A1. Yerel çıktılar ../GymCore-WinForms içinde. Ana dala birleştirme ve yayımlama yapılmadı.
