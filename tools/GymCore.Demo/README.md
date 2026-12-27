@@ -1,6 +1,6 @@
 # Sentetik sunum verisi hazırlığı
 
-Bu, Windows masaüstü uygulamasından ayrı, **DevExpress içermeyen komut aracıdır**. Yalnız `gymcore_demo.public` üzerinde demo hazırlığı yapar; mevcut `GymCore.Presentation` uygulaması `gymcore_demo` desteğine henüz bağlanmadığı için hazır GUI demosu değildir.
+Bu araç yerel sunum verisini hazırlar. Standart WinForms uygulaması aynı bağlantıyı --demo ile doğrular ve Genel Bakış ekranını açar.
 
 Repo kökünden:
 
@@ -31,6 +31,6 @@ dotnet test tests/GymCore.IntegrationTests/GymCore.IntegrationTests.csproj -c Re
 
 Demo entegrasyon testleri, ayarlanmış `gymcore_demo` içinde her denemede yeni `presentation_demo_<guid>` şeması yaratır. Yalnız o şema temizlenir. `public` demo kayıtları ve `gymcore_test` korunur. Diğer eski entegrasyon testleri hâlâ yalnız `gymcore_test` kabul eder; korumaları gevşetilmedi. Eksik demo ayarı PASS/skip sayılmaz, test başarısız olur.
 
-Masaüstündeki **GymCore AI Demo Hazirlik** kısayolu yalnız bu komut aracının `prepare` eylemini açar; GUI uygulaması/Dashboard açtığı iddia edilmez. Gerçek GUI demo kısayolu ve görünür demo banner'ı yetkili DevExpress build'ini bekler.
+GymCore AI Demo kısayolu doğrudan masaüstü uygulamasına gider. Ayrıntılar için [README](../../README.md) belgesine bakın.
 
 Kaynak: [PostgreSQL 18 CREATE DATABASE](https://www.postgresql.org/docs/18/sql-createdatabase.html).

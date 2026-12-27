@@ -287,3 +287,13 @@ Dört kart, yedi gün, altı ay, durum dağılımı, son 30 günün 24 saatlik g
 - dotnet test tests/GymCore.IntegrationTests -c Release --no-restore --filter FullyQualifiedName~PresentationDemoIntegrationTests → 5/5
 - dotnet run --project tests/GymCore.WinFormsSmoke -c Release -- ../StandardChecks/run10 → 0. Sentetik geçici şemada satış, ödeme, ziyaret, Gemini, PDF ve yenileme. Pencere boyutları 880×720, 1100×720, 1280×720, 1380×820, 1920×1080. Yatay kaydırma yok. Bunlar Windows ekran çözünürlüğü veya bağımsız DPI testi değildir.
 - ./packaging/StandardSetup/Build.ps1 ile paket yenilendi. Kurulu uygulama dosyaları yedekli güncellendi. Son paketle sıfırdan kurulum tekrarlanmadı. Normal ve Demo kısayollarından ilk açılışta altı bölüm doğrulandı. Normal modda yazma testi yapılmadı.
+
+### T04 · 27 Aralık 2026 · Akademik ön sürüm
+
+Standart WinForms tabanı c77c810. Öğretim elemanı istisnası yoktur. Föy ve rapor şablonu karşılaştırması docs/report/REPORT.md içinde. Halka açık belge kimlik bilgisi içermez. Ders teslim kopyası yereldir.
+
+- ./packaging/StandardSetup/Build.ps1 ile .NET ve Npgsql lisans bildirimlerini içeren Windows x64 paketi hazırlandı. Mevcut uygulama ve iki kısayol yedeklendi. Aynı bilgisayardaki boş hedefe etkileşimli kurulum yapıldı, 354 dosyanın tamamı SHA-256 ile eşleşti. Yeni işletim sistemi kurulumu denenmedi.
+- Normal ve Demo kısayollarında iki tablo, üç grafik ve yoğun saatler kontrol edildi. Normal modda değişiklik yapılmadı.
+- dotnet test tests/GymCore.UnitTests -c Release --no-restore ile 79/79, dotnet test tests/GymCore.IntegrationTests -c Release --no-restore --filter FullyQualifiedName~PresentationDemoIntegrationTests ile 5/5 geçti.
+- dotnet run --project tests/GymCore.WinFormsSmoke -c Release -- ../StandardChecks/run11 başarılı oldu. Satış, tahsilat, iptal, yenileme, giriş ve çıkış, Gemini ve PDF gerçek formlarda sınandı. Ödeme geçmişi görseli önceki run4 testine aittir.
+- 27 sayfalık PDF ve yedi slaytlık PowerPoint güncellendi. Öğrenci beyanı, sınıf içi sunum ve öğretim elemanının DevExpress kararı bekleniyor. Nihai sürüm etiketi verilmedi.
