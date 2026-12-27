@@ -38,6 +38,28 @@ public static class DependencyInjection
         return AddInfrastructure(services, connection.ConnectionString);
     }
 
+    public static async Task<string> ValidatePreparedDemoAsync(string setting, CancellationToken ct)
+    {
+        var target = new NpgsqlConnectionStringBuilder(setting);
+        if (target.Database != GymCore.Application.Demo.PresentationDemoPolicy.DatabaseName ||
+            target.Host is not ("localhost" or "127.0.0.1" or "::1") ||
+            !string.IsNullOrWhiteSpace(target.SearchPath) || !string.IsNullOrWhiteSpace(target.Options))
+            throw new InvalidOperationException("Expected a local presentation database.");
+
+        target.SearchPath = "public";
+        await using var connection = new NpgsqlConnection(target.ConnectionString);
+        await connection.OpenAsync(ct);
+        await using var command = new NpgsqlCommand("""
+            SELECT current_database() = 'gymcore_demo' AND current_schema() = 'public'
+              AND obj_description(oid, 'pg_namespace') = @version
+            FROM pg_namespace WHERE nspname = 'public'
+            """, connection);
+        command.Parameters.AddWithValue("version", GymCore.Application.Demo.PresentationDemoPolicy.SeedVersion);
+        if (await command.ExecuteScalarAsync(ct) is not true)
+            throw new InvalidOperationException("Presentation database is not prepared.");
+        return target.ConnectionString;
+    }
+
     public static IServiceCollection AddGymCoreDemoInfrastructure(this IServiceCollection services, string connectionString)
     {
         ArgumentNullException.ThrowIfNull(services);

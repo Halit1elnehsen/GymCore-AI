@@ -41,6 +41,7 @@ try
     if (target.Database != PresentationDemoPolicy.DatabaseName || !string.IsNullOrWhiteSpace(target.SearchPath))
         throw new InvalidOperationException("Demo aracı yalnız gymcore_demo.public hedefini kullanır.");
     if (args[0] == "prepare") await PrepareDatabaseAsync(target);
+    else await DependencyInjection.ValidatePreparedDemoAsync(target.ConnectionString, CancellationToken.None);
     await using var provider = new ServiceCollection()
         .AddGymCoreDemoInfrastructure(target.ConnectionString)
         .AddScoped<PresentationDemoSeeder>().AddScoped<MemberService>().AddScoped<PlanService>()

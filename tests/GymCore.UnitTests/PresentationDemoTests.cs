@@ -100,4 +100,16 @@ public sealed class PresentationDemoTests
         Assert.Throws<InvalidOperationException>(() => DependencyInjection.ValidateProductionConnectionString("Host=localhost;Database=gymcore_demo"));
         Assert.Throws<ArgumentException>(() => new ServiceCollection().AddGymCoreInfrastructure("Host=localhost;Database=gymcore_demo"));
     }
+
+    [Theory]
+    [InlineData("Host=localhost;Database=gymcore")]
+    [InlineData("Host=localhost;Database=gymcore_test")]
+    [InlineData("Host=remote.invalid;Database=gymcore_demo")]
+    [InlineData("Host=localhost;Database=gymcore_demo;Search Path=other")]
+    [InlineData("Host=localhost;Database=gymcore_demo;Options=-c search_path=other")]
+    public async Task DemoLaunchRejectsUnsafeTargetsBeforeOpeningConnection(string setting)
+    {
+        await Assert.ThrowsAsync<InvalidOperationException>(() =>
+            DependencyInjection.ValidatePreparedDemoAsync(setting, CancellationToken.None));
+    }
 }
