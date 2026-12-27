@@ -10,7 +10,7 @@ Bu, kaynak kodu eşitlemesidir. Güncel UI için tam Release derlemesi, canlı b
 
 ## Final teslim durumu
 
-Final release **beklemede**. DevExpress kullanmayan Release test projelerinde 61 birim testi ve 49 PostgreSQL entegrasyon testi geçti. QuestPDF rapor hizmeti gerçek `gymcore` verisinden toplu metrik PDF’si üretti; örnek [rapor çıktısı](docs/report/examples/GymCore_Toplu_Isletme_Raporu_2026-12-22.pdf) olarak eklendi. Gemini adaptörü sentetik metriklerle gerçek API çağrısında başarılı sonuç verdi.
+Final release **beklemede**. Son bağımsız demo hazırlığında 74 birim testi ve `gymcore_demo` içinde 5 yeni entegrasyon testi geçti. Önceki `gymcore_test` paketinin 49/49 sonucu tarihsel kayıttır; bu son hazırlıkta korunan test DB'sine yazılmaması için yeniden koşulmadı. QuestPDF hizmetinin önceki gerçek `gymcore` toplu metrik [örneği](docs/report/examples/GymCore_Toplu_Isletme_Raporu_2026-12-22.pdf) korunur; yeni [sentetik demo PDF'si](docs/report/examples/GymCore_Demo_Toplu_Rapor_2026-12-27.pdf) eklendi. Gerçek Gemini adaptör çağrısı demo toplu ölçüleriyle 3104 ms'de doğrulandı; güncel GUI testi değildir.
 
 DX1000 uyarısı DevExpress trial lisansının kurulu olduğunu gösteriyor. Güncel WinForms EULA trial koşulları uygulama oluşturmayı ve DevExpress dosyalarının dağıtımını yasaklıyor. Kullanıcı bu proje için üniversite/DevExpress’ten yazılı ücretsiz izin alıyor. PDF düğmesi, eksiksiz güncel form görüntüleri, tam Release çözüm derlemesi, Setup.exe/kurulum testleri ve 1280×720/%125 DPI doğrulaması açık kalır. Bu kaynak yayını DevExpress dağıtım hakkı veya ürün release onayı sağlamaz. Açık maddeler [final raporda](docs/report/REPORT.md) gösterilmiştir.
 
@@ -64,7 +64,18 @@ dotnet test tests/GymCore.UnitTests/GymCore.UnitTests.csproj -c Release --no-res
 dotnet test tests/GymCore.IntegrationTests/GymCore.IntegrationTests.csproj -c Release --no-restore
 ```
 
-22.12.2026 kaynak eşitleme kontrolünde 61/61 birim ve 49/49 PostgreSQL entegrasyon testi geçti. Integration fixture yalnız `gymcore_test` veritabanını kabul eder. Tam çözüm/WinForms Release derlemesi lisans koşulu nedeniyle bu kontrolde çalıştırılmadı.
+22.12.2026 kaynak eşitleme kontrolünde 61/61 birim ve 49/49 PostgreSQL entegrasyon testi geçmişti. 27.12.2026 bağımsız hazırlığında 74/74 birim ve yalnız yeni demo grubunda 5/5 gerçek DB testi geçti. Eski integration fixture yalnız `gymcore_test` kabul eder; yeni demo testleri ayrı ve yalnız `gymcore_demo` şemalarındadır. Yukarıdaki tam integration komutu iki güvenli bağlantının da yapılandırılmasını gerektirir. Tam çözüm/WinForms Release derlemesi bu kontrolde yapılmadı.
+
+## Hazır sentetik veri ortamı
+
+`gymcore_demo`, mevcut `gymcore` ve `gymcore_test` hedeflerinden ayrıdır. 15 sentetik kişi, 3 paket, 15 üyelik, 15 ödeme ve 13 ziyaret hazırlandı. İlk Dashboard sorgusu 11 aktif kişi, 3 yaklaşan bitiş, 18900 TRY tahsilat ve bugün 2 giriş verdi. Yeniden seed hiçbir satırı değiştirmedi; üretim/test bağlantı korumaları gevşetilmedi.
+
+```powershell
+dotnet run --project tools/GymCore.Demo/GymCore.Demo.csproj -c Release -- prepare --save-user-setting
+dotnet test tests/GymCore.IntegrationTests/GymCore.IntegrationTests.csproj -c Release --no-restore --filter FullyQualifiedName~PresentationDemoIntegrationTests
+```
+
+Masaüstündeki **GymCore AI Demo Hazirlik** kısayolu yalnız komut aracını açar. Gerçek GymCore GUI'si demo başlangıcına henüz bağlanmadı; hazır Dashboard açan GUI kısayolu, demo banner'ı, menü/düğme düzeltmeleri ve PDF UI akışı yetkili DevExpress build'ini bekler. [Hazırlık sonucu](docs/verification/DEMO-PREPARATION.md) · [Araç kullanımı](tools/GymCore.Demo/README.md) · [UX/olay incelemesi](docs/verification/UX-WORKFLOW-AUDIT.md).
 
 ## Ekran görüntüleri ve belgeler
 

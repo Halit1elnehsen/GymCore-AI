@@ -242,3 +242,15 @@ Dosya hash'i ve tüm ICO kareleri doğrulandı. MSBuild property/item değerlend
 Gerçek GymCore EXE/DevExpress uygulaması yeniden derlenmedi veya başlatılmadı; gerçek başlık/görev çubuğu görünümü doğrulanmadı. Setup.exe/paket projesi henüz yok; yalnız ikon hazırlığı tamamlandı. Lisans/dağıtım ve T04 açık kapıları kapanmaz. Yalnız doğrulanmış kaynak/config/ICO/belgeler commit/push kapsamındadır.
 
 İkon kaynak commit'i [`b104a82`](https://github.com/Halit1elnehsen/GymCore-AI/commit/b104a82e69923671780cabad4a9937fe6f8bdd52) `main` dalına başarıyla push edildi. Uzak `refs/heads/main` aynı hash'i verdi. GitHub connector ile ICO, csproj ve `ApplicationBranding.cs` tekrar okunup blob SHA değerleri yerelle doğrulandı. Kaynak yayını sonrası çalışma kopyası temizdi; bu son doğrulama kaydı ayrıca commit edilir.
+
+## UX ve demo — bağımsız hazırlık, 27.12.2026
+
+Kullanıcı DevExpress geliştirme yetkisinin henüz bulunmadığını doğruladı ve bağımsız hazırlıkları sürdürmeyi seçti. `gymcore_demo` için ayrı DI/seed girişi, sentetik blueprint, atomik/idempotent seeder ve DevExpress içermeyen hazırlık CLI'si eklendi. Eski üretim/test hedef kontrolü ve PostgresFixture değişmedi. Presentation kodu değiştirilmedi; menü/PDF UI ve GUI demo başlangıcı beklemede.
+
+Yerel demo DB UTF8/ICU tr-TR oluşturuldu: 15 kişi, 3 paket, 15 üyelik, 15 ödeme, 13 ziyaret. İlk Dashboard sorgusu 11 aktif, 3 yaklaşan bitiş, aylık 18900 TRY, bugün 2 giriş/haftalık 11 ziyaret verdi. Seed ikinci kez `Created=false`; public iş tablolarının sayı/içerik hash'i aynı. `gymcore` ve `gymcore_test` için önce/sonra salt-okunur karşılaştırma da aynı; bu iki DB'ye yazma/migration/seed yok.
+
+Yeni demo birimlerinin ilk koşusu 11 PASS/2 FAIL (üyelikten önce bir ziyaret) verdi; tarih sınırı düzeltildi. Yeni kapsam 13/13, sonra tüm birim testleri 74/74 PASS. Yeni demo entegrasyonları 5/5 PASS; yalnız denemeye ait `presentation_demo_<guid>` şemaları temizlendi. İlk testteki EF1002 statik uyarısı giderildi; beş test tekrar PASS. Eski 49 entegrasyon testi bu çalışmada yeniden çalıştırılmadı.
+
+Gerçek Gemini adaptörü demo toplu ölçüleriyle 3104 ms'de doğrulanmış yanıt verdi; sahte cevap yok. PDF hizmeti demo ölçülerinden 45838 bayt çıktı oluşturdu. Bunlar GUI testi değildir. `GymCore AI Demo Hazirlik` masaüstü kısayolu yalnız hazırlık CLI'sine bağlıdır; GUI Dashboard açmaz. [Kanıt](DEMO-PREPARATION.md) · [UX olay envanteri](UX-WORKFLOW-AUDIT.md). Geçerli yetki, gerçek GUI demo, güncel ekranlar, UI PDF/DPI ve Setup/v1.0.0 kapıları açık kalır.
+
+Final rapor 32 sayfa olarak strict parser ve metin kontrollerinden geçti; tüm sayfalar 90 DPI, 3/31/32. sayfalar ayrıca 145 DPI render edilip görsel incelendi. Gerçek demo PDF örneği ayrı dosya ve raporun Ek I sayfasında yer alır. Son CLI Release build 0 uyarı/0 hata; 74/5 tekrarları PASS. 170 dosyalık sır/vendor/bağlantı taraması temiz. Tasarım builder-check'inde ek önemli kullanıcı kararı bulunmadı; uygulayıcı kod incelemesini kendisi yaptı. Public UI görüntüsü veya canlı GUI kabulü tamamlandı sayılmadı.

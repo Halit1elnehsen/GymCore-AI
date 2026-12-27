@@ -118,3 +118,13 @@ Dashboard iptal kaynağının iki farklı kapanış yolunda dispose edilmesi kay
 - 148 dosyalık yayın adayı taraması: gizli değer/anahtar/private-key/feed eşleşmesi veya yasak vendor dosyası yok. Markdown bağlantıları sağlam.
 - 19 arşiv ekranının SHA-256 değerleri önceki Git dosyalarıyla eşleşti.
 - Güncel final PDF 30 sayfa; strict parse ve bozuk karakter kontrolü geçti. Tüm sayfalar 95 DPI, değişen 3/13/30. sayfalar ayrıca 145 DPI render edilip görsel incelendi. Eski UI görselleri PDF'de yok.
+
+## Bağımsız demo hazırlığı — 27.12.2026
+
+- Release birim testleri: 74/74 PASS, 0 atlanan/başarısız; yeni demo kapsamı 13 test. İlk tarih kontrolü 2 FAIL yakaladı, ziyaret tarihi üyelik başlangıcına göre düzeltildi ve testler tekrar geçti.
+- Yalnız yeni `PresentationDemoIntegrationTests` grubu: 5/5 PASS, 0 atlanan/başarısız. Hedef `gymcore_demo` içinde denemeye ait benzersiz şemalar; üretim/test guard'ları değiştirilmedi. Eski 49 test bu oturumda yeniden koşulmadı.
+- İlk kurulum 15/3/15/15/13 sentetik kişi/paket/üyelik/ödeme/ziyaret oluşturdu. Tekrar seed `Created=false`; public satır hash'leri aynı. Eşzamanlı seed, rollback, işaretsiz dolu şema reddi, seçili ID ile satış ve geçmiş koruması PASS.
+- `gymcore` ve `gymcore_test` iş tablosu hash'leri hazırlık öncesi/sonrası aynı; bu hedeflere seed/yazma/migration yok.
+- Demo metrikleriyle gerçek Gemini adaptörü 3104 ms'de doğrulanmış yanıt döndürdü. Gerçek demo PDF'si 45838 bayt/1 sayfa; strict parser ve 150 DPI görsel kontrol PASS. GUI testi değildir.
+- Final rapor 32 sayfa; tamamı 90 DPI, 3/31/32 ayrıca 145 DPI görsel incelendi. Eski UI görseli eklenmedi; yeni görsel yalnız gerçek demo PDF önizlemesidir.
+- Güncel DevExpress UI, tüm düğmelerin canlı testi, menü düzeltmesi, seçili üyeden satış UI'si, global UI refresh, uygulama PDF düğmesi, gerçek GUI demo kısayolu/banner ve DPI kabulü açık. [Bağımsız kanıt](DEMO-PREPARATION.md) ve [kaynak UX envanteri](UX-WORKFLOW-AUDIT.md).

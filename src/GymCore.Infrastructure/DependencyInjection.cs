@@ -35,7 +35,22 @@ public static class DependencyInjection
         if (connection.Database is not ("gymcore" or "gymcore_test"))
             throw new ArgumentException("GymCore can connect only to gymcore or gymcore_test.", nameof(connectionString));
 
-        services.AddDbContext<GymCoreDbContext>(options => options.UseNpgsql(connection.ConnectionString));
+        return AddInfrastructure(services, connection.ConnectionString);
+    }
+
+    public static IServiceCollection AddGymCoreDemoInfrastructure(this IServiceCollection services, string connectionString)
+    {
+        ArgumentNullException.ThrowIfNull(services);
+        var connection = new NpgsqlConnectionStringBuilder(connectionString);
+        if (connection.Database != GymCore.Application.Demo.PresentationDemoPolicy.DatabaseName)
+            throw new ArgumentException("Presentation demo requires exactly gymcore_demo.", nameof(connectionString));
+        services.TryAddScoped<IPresentationDemoState, EfPresentationDemoState>();
+        return AddInfrastructure(services, connection.ConnectionString);
+    }
+
+    private static IServiceCollection AddInfrastructure(IServiceCollection services, string connectionString)
+    {
+        services.AddDbContext<GymCoreDbContext>(options => options.UseNpgsql(connectionString));
         services.TryAddSingleton<TimeProvider>(TimeProvider.System);
         services.TryAddSingleton<IClock, SystemClock>();
         services.TryAddScoped<IUnitOfWork, EfUnitOfWork>();

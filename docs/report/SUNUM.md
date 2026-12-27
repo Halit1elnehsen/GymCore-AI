@@ -28,8 +28,8 @@
 
 ### Gösterim sırası
 
-1. **Dashboard (30 sn):** Test DB bağlantısını ve sentetik başlangıç göstergelerini aç.
-2. **Üye/paket (45 sn):** `Demo Üye 01` gibi sentetik kayıt oluştur; paket süresi/fiyatını göster.
+1. **Dashboard (30 sn):** Yalnız yetkili GUI build'i demo moduna bağlandıktan sonra `gymcore_demo` bağlantısını ve hazır sentetik başlangıç göstergelerini aç. Üretim/test DB'sine yönlendirme yapma.
+2. **Üye/paket (45 sn):** Hazır `Demo Üye 01/02` kayıtlarını ve paket süresi/fiyatını göster; anlatım için yeni veri girişi zorunlu değildir.
 3. **Üyelik (45 sn):** Üyeliği sat; başlangıç/bitiş ve satış fiyatı snapshot’ını göster.
 4. **Ödeme/borç (45 sn):** Tam tutardan küçük bir kısmi ödeme kaydet; kalan bakiyeyi doğrula.
 5. **Giriş/çıkış (45 sn):** Geçerli üyeliği olan, borcu bulunan demo üyeyi içeri al; sonra çıkışı kaydet.
@@ -50,3 +50,9 @@ Canlı WinForms demosu yapılmış gibi davranma. `GymCore_Toplu_Isletme_Raporu_
 - **Neden Setup.exe yok?** Güncel DevExpress trial koşulu uygulama oluşturma ve trial dosyası dağıtımını yasaklıyor. Ücretli satın alma yok; kullanıcı ücretsiz yazılı yetkiyi talep ediyor. Yazılı onaydan sonra paket ve test tamamlanacak.
 
 Öğrenci teknik kararları kendi sözleriyle açıklamalı ve Codex/ChatGPT yardımı raporda beyan edilmelidir.
+
+## Hazır veri takibi — 27.12.2026
+
+`gymcore_demo` artık 15 sentetik kişi ve üç paketle hazırlanmıştır. `Demo Üye 02` kısmi ödemeli aktif üyeliği, `Demo Üye 09` geçmiş üyelik ve çakışmayan yeni üyeliği, `Demo Üye 10` süresi bitmiş geçmişi, `Demo Üye 12` gelecekteki ödemesiz üyeliği anlatmak için kullanılabilir. Satış/ödeme/ziyaret bağlantıları isimle değil kaydın ID'siyle kuruludur. Öğretmene gösterilecek ekran ve düğme akışı henüz canlı test edilmedi.
+
+Bağımsız hazırlık aracıyla hazır veriler, gerçek [demo metrik PDF'si](examples/GymCore_Demo_Toplu_Rapor_2026-12-27.pdf), 74 birim/5 yeni demo DB testi ve gerçek Gemini adaptör yanıtı doğrulandı. Masaüstü **Demo Hazirlik** kısayolu komut aracıdır; gerçek GUI uygulaması veya Dashboard açmaz. DevExpress yetkisi hâlâ yok; güncel GUI ekranları, demo banner'ı, seçili kişiden satış/PDF UI akışı, DPI ve gerçek demo provası bekler. Bu nedenle yukarıdaki süreler hâlâ hedef sürelerdir; ölçülmüş canlı prova değildir.

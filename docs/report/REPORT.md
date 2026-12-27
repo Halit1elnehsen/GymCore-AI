@@ -1,12 +1,24 @@
 # GymCore AI Proje Raporu
 
 **Durum:** Son teslim denetimi. Uygulama release’i henüz yayımlanmamıştır.
-**Tarih:** 22.12.2026
+**Temel rapor tarihi:** 22.12.2026 · **Son ek/revizyon:** 27.12.2026
 **Ders:** YMH219 — Nesne Tabanlı Programlama
 **Öğrenci bilgisi:** Ad ve numara, kullanıcının açık GitHub yayımlama talimatıyla final PDF kapağında yer almaktadır.
 **Final PDF:** [GymCore_AI_Final_Raporu_2026-12-22.pdf](GymCore_AI_Final_Raporu_2026-12-22.pdf)
 **Gerçek çıktı örneği:** [PostgreSQL toplu metrik PDF’si](examples/GymCore_Toplu_Isletme_Raporu_2026-12-22.pdf), 22.12.2026 tarihli 30 günlük salt-okunur veri kesiti.
 **Uygulama PDF hizmeti:** Application/Infrastructure hizmeti gerçek PostgreSQL verisinden PDF üretiyor ve örnek çıktı eklendi; DevExpress WinForms düğmesi/SaveFileDialog yazılı ücretsiz lisans iznine kadar bağlı değil.
+
+## Güncel takip — yalıtılmış demo hazırlığı, 27.12.2026
+
+Kullanıcı DevExpress yetkisinin henüz olmadığını doğruladı ve bağımsız hazırlıkların sürmesini seçti. UI kaynakları değiştirilmedi, yeni uygulama ekran görüntüsü alınmadı. [UX/olay incelemesi](../verification/UX-WORKFLOW-AUDIT.md) bütün mevcut düğme gruplarının kaynak akışını ve açık sorunları kaydeder; canlı tıklama testi değildir.
+
+Yeni `gymcore_demo`, UTF8/ICU tr-TR olarak ayrı oluşturuldu. 15 sentetik üye, 3 paket, 15 üyelik, 15 ödeme ve 13 ziyaret birbirine ID ile bağlıdır. Başlangıç ölçüleri: 11 aktif üye, 3 yaklaşan bitiş, aylık 18900 TRY, bugün 2 giriş. İlk kurulum transaction/tablo kilitleri ve demo şeması seed işaretiyle atomiktir. Tekrar/eşzamanlı seed çoğaltmaz; operatör düzenlemeleri korunur. Yeni iş tablosu veya üretim migration'ı yoktur.
+
+Son kontrol: 74/74 birim ve yeni demo veritabanındaki ayrı test şemalarında 5/5 entegrasyon testi PASS. Testler aynı isimli iki sentetik kişiyi ID ile ayırır; kısmi ödeme, borçlu aktif kişinin giriş/çıkışı, paket snapshot'ı, ilişkili geçmiş silme engeli ve Dashboard yeni sorgu değerlerini doğrular. Gerçek `gymcore` ve `gymcore_test` iş tablolarının sayı/içerik hash'leri önce/sonra aynı kaldı. Önceki 49 test bu çalışmada tekrar koşulmadı.
+
+Demo toplu verileriyle Gemini'den gerçek doğrulanmış yanıt 3104 ms'de alındı. [Demo PDF örneği](examples/GymCore_Demo_Toplu_Rapor_2026-12-27.pdf) gerçek `gymcore_demo` metriklerinden üretildi; bunlar UI içi AI/PDF akışının kabulü değildir. Final PDF'nin 31–32. sayfaları bu güncellemeyi ve gerçek demo PDF örneğini içerir. Önceki sayfa sayıları ve test koşuları tarihsel nüshalara aittir.
+
+Yapılandırılmış gerçek veritabanında Ayham eşleşmesi bulunmadı; yanlış kişinin ilişkileri varsayılmadı veya değiştirilmedi. Seçili kişiden üyelik açma, açılır menü, pasiflik açıklamaları, global ekran yenileme, GUI demo kısayolu/banner, güncel ekran görüntüleri, tam Release/DPI ve Setup kabulü hâlâ açık. **Demo Hazirlik** masaüstü kısayolu yalnız komut aracıdır. [Ayrıntılı kanıt ve sınırlar](../verification/DEMO-PREPARATION.md).
 
 ## Kaynak sürümü eşitleme notu — 22.12.2026
 
