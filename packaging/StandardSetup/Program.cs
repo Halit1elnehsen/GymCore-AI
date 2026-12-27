@@ -16,7 +16,7 @@ internal static class Program
         var staging=Path.Combine(parent,"GymCore-"+Guid.NewGuid().ToString("N"));
         var links=new[]{("GymCore AI Standard",""),("GymCore AI Demo","--demo")};
         const string title="GymCore AI • Standard";
-        if(!quiet && MessageBox.Show($"GymCore AI bu kullanıcı için kurulsun mu?\n\n{root}\n\nNormal ve Demo kısayolları masaüstüne eklenecek. PostgreSQL ve bağlantı ayarları ayrıca gereklidir. Mevcut veriler değişmez.",title,MessageBoxButtons.OKCancel,MessageBoxIcon.Information)!=DialogResult.OK)return 2;
+        if(!quiet && MessageBox.Show("GymCore AI bu kullanıcı için kurulsun mu?\n\n%LOCALAPPDATA%\\Programs\\GymCore Standard\n\nNormal ve Demo kısayolları masaüstüne eklenecek. PostgreSQL ve bağlantı ayarları ayrıca gereklidir. Mevcut veriler değişmez.",title,MessageBoxButtons.OKCancel,MessageBoxIcon.Information)!=DialogResult.OK)return 2;
         var created=new List<string>();
         var installed=false;
         try
