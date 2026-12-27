@@ -260,3 +260,11 @@ Kaynak/kanıt commit'i [`c89b29d`](https://github.com/Halit1elnehsen/GymCore-AI/
 ### T04 · Demo başlangıç koruması
 
 Yerel gymcore_demo, public şeması ve sentetik sürüm işareti birlikte doğrulandı. Üretim ve test bağlantıları ile uzak sunucu ve şema geçersiz kılma girişimleri bağlantı açılmadan reddedildi. Release demo aracı 0 hata, 0 uyarı. Birim 79/79, yalnız PresentationDemoIntegrationTests 5/5. CLI status 11 aktif, 3 yaklaşan üyelik. PDF 45.838 bayt, Gemini 3.503 ms. Bunlar servis kontrolleridir. Masaüstü kabulü ve dağıtım açık.
+
+### T04 · İnceleme dalı — masaüstü kabulü bekliyor
+
+Kaynakta --demo yalnız hazırlanmış veritabanını seçer. Başlık ve kenar çubuğu demo durumunu gösterir. Genel Bakış tek öğe, Yönetim ve Analiz kapalı başlar. Üyeden satış ve Dashboard yenilemesi seçili kimliği taşır. Paket seçimi aktif kayıtlarla sınırlıdır. Üstteki PDF işlemi mevcut dosyayı ezmez.
+
+Roslyn sözdizimi kontrolü geçti. Eski Debug uygulaması kısayol betiği tarafından reddedildi. Yetkili ortamda çalıştırılacak komut: dotnet build src/GymCore.Presentation -c Release -p:CreateDemoShortcut=true
+
+Henüz yapılmadı: gerçek GUI derlemesi, yeni kısayoldan açılış, menü ve satış tıklamaları, PDF düğmesi, DPI ve ekran görüntüsü. Canlı kabulden önce ana dala birleştirmeyin.

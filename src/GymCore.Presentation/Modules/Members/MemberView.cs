@@ -17,6 +17,7 @@ public sealed class MemberView : XtraUserControl, INavigationAware
     private readonly TextEdit _search = new();
     private readonly ComboBoxEdit _status = new();
     private readonly SimpleButton _add = Button(UiText.Get("Common.AddMember"));
+    private readonly SimpleButton _sale = Button("Üyelik başlat");
     private readonly SimpleButton _edit = Button(UiText.Get("Common.Edit"));
     private readonly SimpleButton _deactivate = Button(UiText.Get("Common.Deactivate"));
     private readonly SimpleButton _delete = Button(UiText.Get("Common.Delete"));
@@ -24,7 +25,7 @@ public sealed class MemberView : XtraUserControl, INavigationAware
     private bool _loading;
     private bool _busy;
 
-    public MemberView(IServiceScopeFactory scopeFactory)
+    public MemberView(IServiceScopeFactory scopeFactory, Func<long, Task> openSale)
     {
         _scopeFactory = scopeFactory;
         Disposed += (_, _) => _lifetime.Cancel();
@@ -35,6 +36,11 @@ public sealed class MemberView : XtraUserControl, INavigationAware
         };
         _status.SelectedIndexChanged += async (_, _) => await LoadAsync();
         _add.Click += async (_, _) => await AddMemberAsync();
+        _sale.Click += async (_, _) =>
+        {
+            if (SelectedMember() is { IsActive: true } member) await openSale(member.Id);
+            else XtraMessageBox.Show(this, "Üyelik başlatmak için aktif bir üye seçin.", "Üyelik");
+        };
         _edit.Click += async (_, _) => await EditMemberAsync();
         _deactivate.Click += async (_, _) => await DeactivateMemberAsync();
         _delete.Click += async (_, _) => await DeleteMemberAsync();
@@ -59,7 +65,7 @@ public sealed class MemberView : XtraUserControl, INavigationAware
         _status.Width = 110;
         _status.Properties.Items.AddRange(new object[] { UiText.Get("Common.FilterAll"), UiText.Get("Common.FilterActive"), UiText.Get("Common.FilterInactive") });
         _status.SelectedIndex = 0;
-        toolbar.Controls.AddRange(new Control[] { _add, _edit, _deactivate, _delete, _refresh, _search, _status });
+        toolbar.Controls.AddRange(new Control[] { _add, _sale, _edit, _deactivate, _delete, _refresh, _search, _status });
         _grid.MainView = _gridView;
         _grid.Dock = DockStyle.Fill;
         ThemeManager.ApplyToolbar(toolbar, _grid);
@@ -172,6 +178,7 @@ public sealed class MemberView : XtraUserControl, INavigationAware
         _edit.Enabled = enabled && selected is not null;
         _delete.Enabled = enabled && selected is not null;
         _deactivate.Enabled = enabled && selected?.IsActive == true;
+        _sale.Enabled = enabled;
         _add.Enabled = enabled;
         _refresh.Enabled = enabled;
         _search.Enabled = enabled;

@@ -29,4 +29,8 @@
     <ProjectReference Include="..\GymCore.Application\GymCore.Application.csproj" />
     <ProjectReference Include="..\GymCore.Infrastructure\GymCore.Infrastructure.csproj" />
   </ItemGroup>
+  <Target Name="InstallDemoShortcut" AfterTargets="Build"
+          Condition="'$(CreateDemoShortcut)' == 'true' and '$(Configuration)' == 'Release' and '$(DesignTimeBuild)' != 'true'">
+    <Exec Command="powershell.exe -NoProfile -NonInteractive -File &quot;$(MSBuildProjectDirectory)\..\..\tools\GymCore.Demo\InstallShortcut.ps1&quot; -Executable &quot;$(TargetDir)$(AssemblyName).exe&quot;" />
+  </Target>
 </Project>

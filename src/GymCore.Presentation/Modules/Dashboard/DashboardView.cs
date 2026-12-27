@@ -48,6 +48,7 @@ public sealed class DashboardView : XtraUserControl, INavigationAware
     private readonly SimpleButton _quickCheckIn = new() { Text = "Giriş", Size = new Size(92, 42), AccessibleName = "Seçili üyeye giriş kaydı oluştur" };
     private readonly LabelControl _quickStatus = new() { AutoSizeMode = LabelAutoSizeMode.None, Dock = DockStyle.Fill };
     private DashboardDto? _data;
+    private readonly Func<long, Task> _openSale;
     private bool _loading;
     private bool _busy;
     private bool _showRevenue;
@@ -57,8 +58,9 @@ public sealed class DashboardView : XtraUserControl, INavigationAware
     private bool _layingOut;
 
     public DashboardView(IServiceScopeFactory scopeFactory, Action<bool> showConnectionState,
-        Action<string> navigate, Action<PeakVisitWindowDto> showPeakWindow)
+        Action<string> navigate, Action<PeakVisitWindowDto> showPeakWindow, Func<long, Task> openSale)
     {
+        _openSale = openSale;
         _scopeFactory = scopeFactory;
         _showConnectionState = showConnectionState;
         _navigate = navigate;
@@ -69,6 +71,7 @@ public sealed class DashboardView : XtraUserControl, INavigationAware
         _lineTab.Click += (_, _) => { _showBars = false; RenderChart(); };
         _barTab.Click += (_, _) => { _showBars = true; RenderChart(); };
         _askAi.Click += async (_, _) => await RunAiAnalysisAsync();
+        _quickMember.EditValueChanged += (_, _) => _quickCheckIn.Enabled = !_busy && !_loading && _quickMember.EditValue is long;
         _quickCheckIn.Click += async (_, _) => await CheckInAsync();
         _quickMember.KeyDown += async (_, e) =>
         {
@@ -361,7 +364,7 @@ public sealed class DashboardView : XtraUserControl, INavigationAware
         layout.RowStyles.Add(new RowStyle(SizeType.Absolute, 52));
         layout.RowStyles.Add(new RowStyle(SizeType.Absolute, 38));
         layout.RowStyles.Add(new RowStyle(SizeType.Percent, 100));
-        var header = CardHeader("Hızlı giriş", "Giriş kaydı hazır", () => _navigate("Attendance"));
+        var header = CardHeader("Hızlı giriş", "Giriş / Çıkış", () => _navigate("Attendance"));
         header.AccessibleName = "Hızlı giriş; üyeyi seçip giriş kaydı oluşturun";
         var entry = new TableLayoutPanel { Dock = DockStyle.Fill, ColumnCount = 2, RowCount = 1, BackColor = ThemeManager.Surface };
         entry.RowStyles.Add(new RowStyle(SizeType.Percent, 100));
@@ -563,7 +566,7 @@ public sealed class DashboardView : XtraUserControl, INavigationAware
         finally
         {
             _loading = false;
-            if (!IsDisposed) _quickCheckIn.Enabled = !_busy && _quickMember.Properties.DataSource is not null;
+            if (!IsDisposed) _quickCheckIn.Enabled = !_busy && _quickMember.EditValue is long;
         }
     }
 
@@ -574,9 +577,8 @@ public sealed class DashboardView : XtraUserControl, INavigationAware
         _quickMember.Properties.ValueMember = nameof(MemberDto.Id);
         _quickMember.Properties.DisplayMember = nameof(MemberDto.FullName);
         _quickMember.EditValue = members.FirstOrDefault(member => member.Id == selectedId)?.Id;
-        _quickCheckIn.Enabled = members.Count > 0 && !_busy;
-        if (members.Count == 0)
-            _quickMember.Properties.NullText = "Aktif üye bulunamadı";
+        _quickCheckIn.Enabled = _quickMember.EditValue is long && !_busy;
+        _quickMember.Properties.NullText = members.Count == 0 ? "Aktif üye bulunamadı" : "Giriş için üye seçin";
     }
 
     private void Render(DashboardDto data)
@@ -627,7 +629,7 @@ public sealed class DashboardView : XtraUserControl, INavigationAware
             var renew = new SimpleButton { Text = "Yenile", Dock = DockStyle.Fill, AccessibleName = $"{membership.MemberName} üyeliğini yenile" };
             ThemeManager.ApplySecondaryButton(renew);
             renew.Margin = new Padding(LogicalToDeviceUnits(4), 0, 0, 0);
-            renew.Click += (_, _) => _navigate("Memberships");
+            renew.Click += async (_, _) => await _openSale(membership.MemberId);
             row.Controls.Add(avatar, 0, 0);
             row.Controls.Add(person, 1, 0);
             row.Controls.Add(remaining, 2, 0);
@@ -732,7 +734,7 @@ public sealed class DashboardView : XtraUserControl, INavigationAware
             {
                 _quickMember.Enabled = true;
                 _quickCheckIn.Text = "Giriş";
-                _quickCheckIn.Enabled = _quickMember.Properties.DataSource is not null;
+                _quickCheckIn.Enabled = _quickMember.EditValue is long;
             }
         }
     }

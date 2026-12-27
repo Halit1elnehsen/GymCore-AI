@@ -28,11 +28,14 @@ public sealed class MainForm : XtraForm
     private readonly PanelControl[] _peakSegments = new PanelControl[24];
     private readonly Dictionary<string, Control> _pages = new(StringComparer.Ordinal);
 
-    public MainForm(IServiceScopeFactory scopeFactory)
+    private readonly bool _demo;
+
+    public MainForm(IServiceScopeFactory scopeFactory, bool demo)
     {
         _scopeFactory = scopeFactory;
         ThemeManager.ApplyForm(this);
-        Text = UiText.Get("App.Name");
+        _demo = demo;
+        Text = (demo ? "DEMO · " : "") + UiText.Get("App.Name");
         StartPosition = FormStartPosition.CenterScreen;
         MinimumSize = new Size(1040, 680);
         Size = new Size(1440, 900);
@@ -69,7 +72,7 @@ public sealed class MainForm : XtraForm
         brandText.Appearance.Font = new Font("Segoe UI Semibold", 12F, FontStyle.Bold);
         brandText.Appearance.Options.UseForeColor = true;
         brandText.Appearance.Options.UseFont = true;
-        var tagline = new LabelControl { Text = "Salon yönetimi", Location = new Point(66, 44), AutoSizeMode = LabelAutoSizeMode.None, Size = new Size(150, 22) };
+        var tagline = new LabelControl { Text = _demo ? "SENTETİK DEMO" : "Salon yönetimi", Location = new Point(66, 44), AutoSizeMode = LabelAutoSizeMode.None, Size = new Size(150, 22) };
         tagline.Appearance.ForeColor = ThemeManager.SecondaryText;
         tagline.Appearance.Font = new Font("Segoe UI", 8F);
         tagline.Appearance.Options.UseForeColor = true;
@@ -158,7 +161,7 @@ public sealed class MainForm : XtraForm
         profileName.Appearance.Font = new Font("Segoe UI Semibold", 8.5F, FontStyle.Bold);
         profileName.Appearance.Options.UseForeColor = true;
         profileName.Appearance.Options.UseFont = true;
-        var profileRole = new LabelControl { Text = "Salon yönetimi", Location = new Point(48, 28), AutoSizeMode = LabelAutoSizeMode.None, Size = new Size(145, 19) };
+        var profileRole = new LabelControl { Text = _demo ? "SENTETİK DEMO" : "Salon yönetimi", Location = new Point(48, 28), AutoSizeMode = LabelAutoSizeMode.None, Size = new Size(145, 19) };
         profileRole.Appearance.ForeColor = ThemeManager.SecondaryText;
         profileRole.Appearance.Font = new Font("Segoe UI", 8F);
         profileRole.Appearance.Options.UseForeColor = true;
@@ -178,8 +181,7 @@ public sealed class MainForm : XtraForm
 
     private void ConfigureNavigation()
     {
-        var overview = Group("Shell.Overview");
-        overview.Elements.Add(Item("Nav.Dashboard", "Dashboard"));
+        var overview = Item("Nav.Dashboard", "Dashboard");
         var management = Group("Shell.Management");
         management.Elements.Add(Item("Nav.Members", "Members"));
         management.Elements.Add(Item("Nav.Plans", "Plans"));
@@ -193,7 +195,7 @@ public sealed class MainForm : XtraForm
 
     private static AccordionControlElement Group(string resourceKey) => new()
     {
-        Text = UiText.Get(resourceKey), Style = ElementStyle.Group, Expanded = true, Enabled = false
+        Text = UiText.Get(resourceKey), Style = ElementStyle.Group, Expanded = false, Enabled = true
     };
 
     private static AccordionControlElement Item(string resourceKey, string route) => new()
@@ -228,14 +230,29 @@ public sealed class MainForm : XtraForm
         _pageSubtitle.Appearance.Options.UseForeColor = true;
         _date.Visible = false;
         var actions = new FlowLayoutPanel { Dock = DockStyle.Right, AutoSize = true, WrapContents = false, FlowDirection = FlowDirection.LeftToRight, Padding = new Padding(0, 14, 0, 0) };
-        var ai = new SimpleButton { Text = "Pulse AI", Size = new Size(112, 42), Margin = new Padding(0, 0, 10, 0), AccessibleName = "Gemini AI analizini çalıştır" };
-        ai.AccessibleRole = AccessibleRole.PushButton;
-        ThemeManager.ApplySecondaryButton(ai);
-        ai.Click += async (_, _) =>
+        var pdf = new SimpleButton { Text = "PDF raporu", Size = new Size(112, 42), Margin = new Padding(0, 0, 10, 0),
+            AccessibleName = "Son 30 günün toplu PDF raporunu kaydet" };
+        ThemeManager.ApplySecondaryButton(pdf);
+        pdf.Click += async (_, _) =>
         {
-            Navigate("Analytics");
-            if (_pages["Analytics"] is AnalyticsView analytics)
-                await analytics.RunAnalysisAsync();
+            using var dialog = new SaveFileDialog { Filter = "PDF (*.pdf)|*.pdf", DefaultExt = "pdf",
+                FileName = (_demo ? "Demo-" : "") + $"GymCore-{DateTime.Now:yyyyMMdd-HHmmss}.pdf",
+                Title = "Son 30 gün · Yeni bir PDF dosyası seçin", OverwritePrompt = false };
+            if (dialog.ShowDialog(this) != DialogResult.OK) return;
+            pdf.Enabled = false;
+            try
+            {
+                await using var scope = _scopeFactory.CreateAsyncScope();
+                var today = scope.ServiceProvider.GetRequiredService<GymCore.Application.Abstractions.IClock>().Today;
+                var bytes = await scope.ServiceProvider.GetRequiredService<GymCore.Application.Reports.GymReportService>()
+                    .GenerateSummaryPdfAsync(today.AddDays(-29), today, CancellationToken.None);
+                await using (var file = new FileStream(dialog.FileName, FileMode.CreateNew, FileAccess.Write))
+                    await file.WriteAsync(bytes);
+                XtraMessageBox.Show(this, "PDF kaydedildi.", Text);
+            }
+            catch (IOException) { XtraMessageBox.Show(this, "Kayıt başarısız. Yeni bir dosya adı ve yazılabilir bir konum seçin.", Text); }
+            catch (Exception ex) { UiErrorPresenter.Show(this, ex); }
+            finally { if (!pdf.IsDisposed) pdf.Enabled = true; }
         };
         var addMember = new SimpleButton { Text = "+  Yeni üye", Size = new Size(116, 42), Margin = Padding.Empty, AccessibleName = "Yeni üye kaydı oluştur" };
         ThemeManager.ApplyPrimaryButton(addMember);
@@ -245,7 +262,7 @@ public sealed class MainForm : XtraForm
             if (_pages["Members"] is MemberView members)
                 await members.OpenAddMemberAsync();
         };
-        actions.Controls.AddRange([ai, addMember]);
+        actions.Controls.AddRange([pdf, addMember]);
         headings.Controls.Add(_pageTitle, 0, 0);
         headings.Controls.Add(_pageSubtitle, 0, 1);
         header.Controls.AddRange([headings, actions]);
@@ -266,7 +283,20 @@ public sealed class MainForm : XtraForm
             Navigate(route);
     }
 
+    private async Task OpenSaleAsync(long memberId)
+    {
+        var page = (MembershipView)ShowPage("Memberships");
+        await page.OnNavigatedToAsync(CancellationToken.None);
+        if (page.Visible && !page.IsDisposed) await page.OpenSaleAsync(memberId);
+    }
+
     private void Navigate(string route)
+    {
+        if (ShowPage(route) is INavigationAware refreshable)
+            _ = refreshable.OnNavigatedToAsync(CancellationToken.None);
+    }
+
+    private Control ShowPage(string route)
     {
         if (!_pages.TryGetValue(route, out var page))
         {
@@ -281,12 +311,14 @@ public sealed class MainForm : XtraForm
         _pageTitle.Text = UiText.Get($"Nav.{route}");
         var localNow = UiText.SalonTime(DateTimeOffset.UtcNow);
         _pageSubtitle.Text = localNow.ToString("d MMMM yyyy dddd · HH:mm", System.Globalization.CultureInfo.GetCultureInfo("tr-TR"));
-        var selected = _navigation.Elements.SelectMany(group => group.Elements)
+        var parent = _navigation.Elements.FirstOrDefault(group =>
+            group.Elements.Any(item => item.Tag as string == route));
+        if (parent is not null) parent.Expanded = true;
+        var selected = (parent?.Elements ?? _navigation.Elements)
             .FirstOrDefault(item => item.Tag as string == route);
         if (selected is not null)
             _navigation.SelectedElement = selected;
-        if (page is INavigationAware refreshable)
-            _ = refreshable.OnNavigatedToAsync(CancellationToken.None);
+        return page;
     }
 
     private void ShowConnectionState(bool connected)
@@ -297,8 +329,8 @@ public sealed class MainForm : XtraForm
 
     private Control CreatePage(string route) => route switch
     {
-        "Dashboard" => new DashboardView(_scopeFactory, ShowConnectionState, Navigate, UpdatePeakVisitWindow),
-        "Members" => new MemberView(_scopeFactory),
+        "Dashboard" => new DashboardView(_scopeFactory, ShowConnectionState, Navigate, UpdatePeakVisitWindow, OpenSaleAsync),
+        "Members" => new MemberView(_scopeFactory, OpenSaleAsync),
         "Plans" => new PlanView(_scopeFactory),
         "Memberships" => new MembershipView(_scopeFactory),
         "Payments" => new PaymentView(_scopeFactory),

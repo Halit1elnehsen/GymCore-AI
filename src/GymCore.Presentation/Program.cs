@@ -19,6 +19,9 @@ internal static class Program
     [STAThread]
     private static int Main(string[] args)
     {
+        var demo = args is ["--demo"];
+        if (!demo && args.Any(arg => arg.StartsWith("--demo", StringComparison.OrdinalIgnoreCase)))
+            return 2;
         var seedRequested = args.Contains("--seed-demo", StringComparer.Ordinal);
         var seedConfirmed = args.Contains("--confirm-demo-only-data", StringComparer.Ordinal);
         if (seedConfirmed && !seedRequested || seedRequested && !seedConfirmed)
@@ -39,11 +42,14 @@ internal static class Program
         ApplicationConfiguration.Initialize();
         ThemeManager.Initialize();
 
-        var connectionString = Environment.GetEnvironmentVariable("ConnectionStrings__GymCore");
+        const string demoKey = "ConnectionStrings__GymCoreDemo";
+        var connectionString = demo
+            ? Environment.GetEnvironmentVariable(demoKey) ?? Environment.GetEnvironmentVariable(demoKey, EnvironmentVariableTarget.User)
+            : Environment.GetEnvironmentVariable("ConnectionStrings__GymCore");
         if (string.IsNullOrWhiteSpace(connectionString))
         {
             XtraMessageBox.Show(
-                UiText.Get("Program.MissingConnection"),
+                demo ? "Demo bağlantısı eksik. Gerçek veriler açılmadı." : UiText.Get("Program.MissingConnection"),
                 UiText.Get("Program.ConfigTitle"),
                 MessageBoxButtons.OK,
                 MessageBoxIcon.Error);
@@ -53,7 +59,14 @@ internal static class Program
         string validatedConnectionString;
         try
         {
-            validatedConnectionString = DependencyInjection.ValidateProductionConnectionString(connectionString);
+            validatedConnectionString = demo
+                ? DependencyInjection.ValidatePreparedDemoAsync(connectionString, CancellationToken.None).GetAwaiter().GetResult()
+                : DependencyInjection.ValidateProductionConnectionString(connectionString);
+        }
+        catch (Exception) when (demo)
+        {
+            XtraMessageBox.Show("Hazırlanmış yerel demo doğrulanamadı. Gerçek veriler açılmadı.");
+            return 2;
         }
         catch (InvalidOperationException)
         {
@@ -76,8 +89,9 @@ internal static class Program
 
         try
         {
-            var services = new ServiceCollection()
-                .AddGymCoreInfrastructure(validatedConnectionString)
+            var collection = new ServiceCollection();
+            var services = (demo ? collection.AddGymCoreDemoInfrastructure(validatedConnectionString)
+                : collection.AddGymCoreInfrastructure(validatedConnectionString))
                 .AddScoped<MemberService>()
                 .AddScoped<PlanService>()
                 .AddScoped<MembershipService>()
@@ -97,7 +111,7 @@ internal static class Program
                     result.Payments, result.Visits), UiText.Get("App.Name"), MessageBoxButtons.OK, MessageBoxIcon.Information);
                 return 0;
             }
-            System.Windows.Forms.Application.Run(new MainForm(provider.GetRequiredService<IServiceScopeFactory>()));
+            System.Windows.Forms.Application.Run(new MainForm(provider.GetRequiredService<IServiceScopeFactory>(), demo));
             return 0;
         }
         catch (ArgumentException)

@@ -107,6 +107,8 @@ public sealed class MembershipView : XtraUserControl, INavigationAware
         }
     }
 
+    public Task OpenSaleAsync(long memberId) => SellAsync(memberId, null);
+
     private async Task SellAsync(long? memberId, DateOnly? startDate)
     {
         try
@@ -118,6 +120,16 @@ public sealed class MembershipView : XtraUserControl, INavigationAware
             var clock = services.GetRequiredService<GymCore.Application.Abstractions.IClock>();
             var members = (await memberService.ListAsync(null, _lifetime.Token)).Where(item => item.IsActive).ToArray();
             var plans = (await planService.ListAsync(_lifetime.Token)).Where(item => item.IsActive).ToArray();
+            if (members.Length == 0 || plans.Length == 0 ||
+                (memberId.HasValue && !members.Any(m => m.Id == memberId)))
+            {
+                XtraMessageBox.Show(this, "Satış için aktif üye ve aktif paket gerekir.", "Üyelik");
+                return;
+            }
+            if (memberId.HasValue && !startDate.HasValue)
+                startDate = await services.GetRequiredService<MembershipService>()
+                    .GetRenewalSuggestionAsync(memberId.Value, _lifetime.Token);
+            if (IsDisposed || !Visible) return;
             using var dialog = new MembershipSaleDialog(members, plans, clock.Today, memberId, startDate);
             if (dialog.ShowDialog(this) != DialogResult.OK || dialog.Input is null) return;
 
@@ -247,7 +259,7 @@ internal sealed class MembershipSaleDialog : XtraForm
         ClientSize = new Size(500, 275);
         ConfigureLookup(_member, members, nameof(MemberDto.Id), nameof(MemberDto.FullName), UiText.Get("Membership.ChooseMember"));
         ConfigureLookup(_plan, plans, nameof(PlanDto.Id), nameof(PlanDto.Name), UiText.Get("Membership.ChoosePlan"));
-        if (memberId.HasValue) _member.EditValue = memberId.Value;
+        if (memberId.HasValue) { _member.EditValue = memberId.Value; _member.Enabled = false; }
         _start.Properties.MinValue = today.ToDateTime(TimeOnly.MinValue);
         _start.Properties.MaxValue = DateOnly.MaxValue.ToDateTime(TimeOnly.MinValue);
         _start.Properties.Mask.EditMask = "d";
@@ -281,6 +293,11 @@ internal sealed class MembershipSaleDialog : XtraForm
         {
             if (_member.EditValue is not null && _plan.EditValue is not null && _start.EditValue is DateTime date)
                 Input = new MembershipSaleInput(Convert.ToInt64(_member.EditValue), Convert.ToInt64(_plan.EditValue), DateOnly.FromDateTime(date));
+            else
+            {
+                DialogResult = DialogResult.None;
+                XtraMessageBox.Show(this, "Üye, paket ve başlangıç tarihi seçin.", Text);
+            }
         };
         buttons.Controls.AddRange(new Control[] { cancel, save });
         layout.RowStyles.Add(new RowStyle(SizeType.Absolute, 42));
