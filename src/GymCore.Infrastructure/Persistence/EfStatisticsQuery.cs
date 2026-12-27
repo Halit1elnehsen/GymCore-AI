@@ -63,7 +63,7 @@ public sealed class EfStatisticsQuery(GymCoreDbContext db) : IStatisticsQuery
             .OrderByDescending(item => item.Count)
             .ThenBy(item => item.Hour)
             .First();
-        var peakVisitWindow = new PeakVisitWindowDto(peakHour.Hour, peakHour.Count, peakRows.Count);
+        var peakVisitWindow = new PeakVisitWindowDto(peakHour.Hour, peakHour.Count, peakRows.Count) { HourlyCounts = visitsByHour };
 
         var sixMonthsUtcStart = StartOfLocalDayUtc(sixMonthsStart);
         var nextMonthUtcStart = StartOfLocalDayUtc(nextMonth);

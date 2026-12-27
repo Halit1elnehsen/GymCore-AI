@@ -46,6 +46,16 @@ public sealed class PresentationDemoIntegrationTests
         Assert.Equal(18900m, dashboard.MonthlyCollections);
         Assert.Equal(2, dashboard.TodayVisits);
         Assert.Equal(11, dashboard.WeeklyVisits.Sum(v => v.Count));
+        Assert.Equal(7, dashboard.WeeklyVisits.Count);
+        Assert.Equal(6, dashboard.MonthlySeries.Count);
+        Assert.Equal(dashboard.MonthlyCollections, dashboard.MonthlySeries[^1].Amount);
+        Assert.Equal(15, dashboard.MembershipStatuses.Sum(x => x.Count));
+        Assert.Equal(3, dashboard.ExpiringMemberships.Count);
+        Assert.Equal(10, dashboard.RecentMemberships.Count);
+        var peak = dashboard.PeakVisitWindow;
+        Assert.Equal(24, peak.HourlyCounts.Count);
+        Assert.Equal(peak.TotalVisits, peak.HourlyCounts.Sum());
+        Assert.Equal(peak.VisitCount, peak.HourlyCounts[peak.StartHour] + peak.HourlyCounts[(peak.StartHour + 1) % 24]);
     }
 
     [Fact]

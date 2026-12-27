@@ -87,14 +87,14 @@ public sealed partial class MainForm : Form
             links.Add(nav);
             side.Controls.Add(nav);
         }
-        var area = new Panel { Dock = DockStyle.Fill, Padding = new Padding(24, 22, 24, 12) };
-        var top = new Panel { Dock = DockStyle.Top, Height = 64 };
+        var area = new Panel { Dock = DockStyle.Fill, Padding = new Padding(20, 14, 20, 6) };
+        var top = new Panel { Dock = DockStyle.Top, Height = 52 };
         var export = ActionButton("PDF raporu", Export, true);
         export.Dock = DockStyle.Right;
         top.Controls.AddRange([title, export]);
         status.Dock = DockStyle.Bottom;
         status.AutoSize = false;
-        status.Height = 32;
+        status.Height = 26;
         status.TextAlign = ContentAlignment.MiddleLeft;
         area.Controls.AddRange([body, tools, top, status]);
         Controls.AddRange([area, side]);
@@ -237,56 +237,5 @@ public sealed partial class MainForm : Form
             if (grid.CurrentRow?.Tag is T row) await execute(sp, row);
             else status.Text = "Önce tablodan bir kayıt seçin.";
         }, primary));
-    }
-    async Task Dashboard(IServiceProvider sp)
-    {
-        var data = await sp.GetRequiredService<DashboardService>().GetAsync(Ct);
-        var cards = new TableLayoutPanel { Dock = DockStyle.Top, Height = 108, ColumnCount = 4, RowCount = 1 };
-        void Card(string label, string value)
-        {
-            cards.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 25));
-            var box = new FlowLayoutPanel
-            {
-                Dock = DockStyle.Fill,
-                BackColor = Color.White,
-                FlowDirection = FlowDirection.TopDown,
-                Margin = new Padding(0, 0, 10, 12),
-                Padding = new Padding(11, 7, 0, 0)
-            };
-            var n = Caption(value, 18, true); n.ForeColor = Purple;
-            box.Controls.AddRange([Caption(label, 10), n]);
-            cards.Controls.Add(box);
-        }
-        Card("Aktif üye", data.ActiveMemberCount.ToString());
-        Card("Yakında bitecek", data.ExpiringCount.ToString());
-        Card("Aylık tahsilat", data.MonthlyCollections.ToString("N0") + " ₺");
-        Card("Bugünkü giriş", data.TodayVisits.ToString());
-        var grid = Table(data.ExpiringMemberships, ("Üye", x => x.MemberName), ("Paket", x => x.PlanName), ("Son gün", x => x.LastValidDay), ("Kalan", x => x.Balance.ToString("C")));
-        var label = Caption("Yaklaşan yenilemeler", 12, true); label.Dock = DockStyle.Top; label.Padding = new Padding(0, 10, 0, 10);
-        var chart = new Panel { Dock = DockStyle.Top, Height = 148, BackColor = Color.White };
-        bool income = false;
-        chart.Paint += (_, e) =>
-        {
-            var points = income ? data.MonthlySeries.Select(x => (x.MonthStart.ToString("MMM"), x.Amount)).ToArray() :
-                data.WeeklyVisits.Select(x => (x.Date.ToString("ddd"), (decimal)x.Count)).ToArray();
-            if (points.Length == 0) return;
-            var max = Math.Max(1, points.Max(x => x.Item2));
-            var w = chart.Width / points.Length;
-            using var brush = new SolidBrush(Purple);
-            for (int i = 0; i < points.Length; i++)
-            {
-                int h = (int)((chart.Height - 64) * points[i].Item2 / max), x = w * i + w / 2;
-                e.Graphics.FillRectangle(brush, x - w / 5, chart.Height - 32 - h, w * 2 / 5, h);
-                TextRenderer.DrawText(e.Graphics, points[i].Item1, Font, new Rectangle(i * w, chart.Height - 30, w, 26), Muted, TextFormatFlags.HorizontalCenter);
-                TextRenderer.DrawText(e.Graphics, points[i].Item2.ToString("N0"), Font, new Rectangle(i * w, chart.Height - 57 - h, w, 24), Ink, TextFormatFlags.HorizontalCenter);
-            }
-        };
-        chart.Resize += (_, _) => chart.Invalidate();
-        body.Controls.AddRange([grid, label, chart, cards]);
-        tools.Controls.Add(ActionButton("Haftalık giriş", _ => { income = false; chart.Invalidate(); return Task.CompletedTask; }));
-        tools.Controls.Add(ActionButton("Aylık gelir", _ => { income = true; chart.Invalidate(); return Task.CompletedTask; }));
-        Command<MembershipDto>(grid, "Üyeliği yenile", (s, r) => Sell(s, r.MemberId), true);
-        tools.Controls.Add(ActionButton("Hızlı giriş", _ => LoadPage(5)));
-        status.Text = $"Son 30 gün  •  Yoğun saat {data.PeakVisitWindow.StartHour:00}:00   •   {data.PeakVisitWindow.VisitCount} giriş";
     }
 }

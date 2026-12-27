@@ -87,6 +87,22 @@ partial class Smoke
                 void Require(bool ok){if(!ok)throw new Exception("State assertion failed");}
                 try{
                     await Wait();
+                    foreach(int width in new[]{880,1100,1280,1380,1920}){
+                        f.Size=new Size(width,width==1920?1080:width==1380?820:720);
+                        await Task.Delay(250);
+                        var tiles=All(f).Where(c=>c.GetType().Name=="Tile").ToArray();
+                        Require(tiles.Length==10 && tiles.All(c=>c.Width>0 && c.Right<=c.Parent!.Width));
+                        var view=(Panel)tiles[0].Parent!.Parent!;
+                        Console.WriteLine($"{width}: {view.Size} client {view.ClientSize} child {tiles[0].Parent!.Bounds} horizontal {view.HorizontalScroll.Visible}");
+                        Snap("dashboard-"+width);
+                        Require(!view.HorizontalScroll.Visible);
+                        view.AutoScrollPosition=new Point(0,view.VerticalScroll.Maximum);
+                        await Task.Delay(100);
+                        Snap("tables-"+width);
+                        view.AutoScrollPosition=Point.Empty;
+                    }
+                    f.Size=new Size(1280,720);
+                    await Task.Delay(150);
                     Snap("dashboard");
                     await Click("Aylık gelir");Snap("income");await Click("Haftalık giriş");
                     await Click("Üyeliği yenile","cancel");
