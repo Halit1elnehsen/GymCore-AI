@@ -38,7 +38,7 @@ public sealed class EfStatisticsQuery(GymCoreDbContext db) : IStatisticsQuery
             .ToArray();
 
         var recentVisits = await (from checkIn in db.CheckIns.AsNoTracking()
-                                  join membership in db.Memberships.AsNoTracking() on checkIn.MembershipId equals membership.Id
+                                  join membership in db.Memberships.AsNoTracking().Include(m => m.Freezes) on checkIn.MembershipId equals membership.Id
                                   join member in db.Members.AsNoTracking() on membership.MemberId equals member.Id
                                   orderby checkIn.CheckInAt descending, checkIn.Id descending
                                   select new VisitDto(checkIn.Id, checkIn.MembershipId, member.Id,
@@ -84,9 +84,10 @@ public sealed class EfStatisticsQuery(GymCoreDbContext db) : IStatisticsQuery
             series.Add(new MonthlyCollectionDto(month, totalsByMonth.GetValueOrDefault(month, 0m)));
         var monthlyCollections = totalsByMonth.GetValueOrDefault(monthStart, 0m);
 
-        var statusCounts = await db.Memberships.AsNoTracking()
+        var statusCounts = await db.Memberships.AsNoTracking().Include(m => m.Freezes)
             .GroupBy(row => row.CancelledAt != null ? "Cancelled"
                 : row.StartDate > today ? "Upcoming"
+                : row.Freezes.Any(f => f.StartDate <= today && today < f.EndDateExclusive && (f.ReleasedOn == null || today < f.ReleasedOn)) ? "Frozen"
                 : today < row.EndDateExclusive ? "Active" : "Expired")
             .Select(group => new { Status = group.Key, Count = group.Count() })
             .ToDictionaryAsync(item => item.Status, item => item.Count, ct);
@@ -94,20 +95,21 @@ public sealed class EfStatisticsQuery(GymCoreDbContext db) : IStatisticsQuery
         {
             new StatusCountDto("Cancelled", statusCounts.GetValueOrDefault("Cancelled", 0)),
             new StatusCountDto("Upcoming", statusCounts.GetValueOrDefault("Upcoming", 0)),
+            new StatusCountDto("Frozen", statusCounts.GetValueOrDefault("Frozen", 0)),
             new StatusCountDto("Active", statusCounts.GetValueOrDefault("Active", 0)),
             new StatusCountDto("Expired", statusCounts.GetValueOrDefault("Expired", 0))
         };
-        var expiring = await (from membership in db.Memberships.AsNoTracking()
+        var expiring = await (from membership in db.Memberships.AsNoTracking().Include(m => m.Freezes)
                               join member in db.Members.AsNoTracking() on membership.MemberId equals member.Id
                               let paid = db.Payments.Where(payment => payment.MembershipId == membership.Id)
                                   .Select(payment => (decimal?)payment.Amount).Sum() ?? 0m
-                              where membership.CancelledAt == null && member.IsActive
+                              where membership.CancelledAt == null && !membership.Freezes.Any(f => f.StartDate <= today && today < f.EndDateExclusive && (f.ReleasedOn == null || today < f.ReleasedOn)) && member.IsActive
                                   && membership.StartDate <= today && membership.EndDateExclusive > today
                                   && membership.EndDateExclusive <= today.AddDays(7)
                               orderby membership.EndDateExclusive, membership.Id
                               select ToDto(membership, member, paid, today))
             .Take(10).ToListAsync(ct);
-        var recent = await (from membership in db.Memberships.AsNoTracking()
+        var recent = await (from membership in db.Memberships.AsNoTracking().Include(m => m.Freezes)
                             join member in db.Members.AsNoTracking() on membership.MemberId equals member.Id
                             let paid = db.Payments.Where(payment => payment.MembershipId == membership.Id)
                                 .Select(payment => (decimal?)payment.Amount).Sum() ?? 0m
@@ -131,9 +133,9 @@ public sealed class EfStatisticsQuery(GymCoreDbContext db) : IStatisticsQuery
             .Select(payment => (decimal?)payment.Amount).SumAsync(ct) ?? 0m;
         var visits = await db.CheckIns.AsNoTracking()
             .CountAsync(checkIn => checkIn.CheckInAt >= fromUtc && checkIn.CheckInAt < toUtc, ct);
-        var newMemberships = await db.Memberships.AsNoTracking()
+        var newMemberships = await db.Memberships.AsNoTracking().Include(m => m.Freezes)
             .CountAsync(membership => membership.CreatedAt >= fromUtc && membership.CreatedAt < toUtc, ct);
-        var outstanding = await (from membership in db.Memberships.AsNoTracking()
+        var outstanding = await (from membership in db.Memberships.AsNoTracking().Include(m => m.Freezes)
                                  where membership.CancelledAt == null
                                  select membership.AgreedPrice - (db.Payments
                                      .Where(payment => payment.MembershipId == membership.Id)
@@ -146,11 +148,11 @@ public sealed class EfStatisticsQuery(GymCoreDbContext db) : IStatisticsQuery
 
     private IQueryable<long> ActiveMembers(DateOnly today) => db.Members.AsNoTracking()
         .Where(member => member.IsActive && db.Memberships.Any(membership => membership.MemberId == member.Id
-            && membership.CancelledAt == null && membership.StartDate <= today && today < membership.EndDateExclusive))
+            && membership.CancelledAt == null && !membership.Freezes.Any(f => f.StartDate <= today && today < f.EndDateExclusive && (f.ReleasedOn == null || today < f.ReleasedOn)) && membership.StartDate <= today && today < membership.EndDateExclusive))
         .Select(member => member.Id);
 
-    private IQueryable<long> ExpiringMemberships(DateOnly today) => db.Memberships.AsNoTracking()
-        .Where(membership => membership.CancelledAt == null && membership.StartDate <= today
+    private IQueryable<long> ExpiringMemberships(DateOnly today) => db.Memberships.AsNoTracking().Include(m => m.Freezes)
+        .Where(membership => membership.CancelledAt == null && !membership.Freezes.Any(f => f.StartDate <= today && today < f.EndDateExclusive && (f.ReleasedOn == null || today < f.ReleasedOn)) && membership.StartDate <= today
             && membership.EndDateExclusive > today && membership.EndDateExclusive <= today.AddDays(7)
             && db.Members.Any(member => member.Id == membership.MemberId && member.IsActive))
         .Select(membership => membership.Id);
@@ -162,6 +164,7 @@ public sealed class EfStatisticsQuery(GymCoreDbContext db) : IStatisticsQuery
                 membership.AgreedPrice, membership.AgreedPrice - paid,
                 membership.CancelledAt != null ? "Cancelled"
                     : membership.StartDate > today ? "Upcoming"
+                    : membership.IsFrozenOn(today) ? "Frozen"
                     : today < membership.EndDateExclusive ? "Active" : "Expired");
 
     private Task<int> CountVisitsAsync(DateOnly from, DateOnly toExclusive, CancellationToken ct) =>

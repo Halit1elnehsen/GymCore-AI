@@ -13,6 +13,7 @@ partial class Smoke
     [DllImport("user32")] static extern IntPtr SendMessage(IntPtr hwnd,uint msg,IntPtr w,IntPtr l);
     [DllImport("user32",CharSet=CharSet.Unicode)] static extern IntPtr SendMessage(IntPtr hwnd,uint msg,IntPtr w,string text);
     [DllImport("user32",CharSet=CharSet.Unicode)] static extern int GetClassName(IntPtr hwnd,System.Text.StringBuilder name,int count);
+    [DllImport("user32",CharSet=CharSet.Unicode)] static extern int GetWindowText(IntPtr hwnd,System.Text.StringBuilder text,int count);
     delegate bool EnumProc(IntPtr child,IntPtr data);
     [DllImport("user32")] static extern bool EnumChildWindows(IntPtr parent,EnumProc proc,IntPtr data);
     [DllImport("user32")] static extern int GetDlgCtrlID(IntPtr hwnd);
@@ -38,6 +39,7 @@ partial class Smoke
             using var f=new MainForm(db.Provider.GetRequiredService<IServiceScopeFactory>(),demoMode);
             f.Size=new Size(1280,720);
             bool pass=false;
+            var verifiedActions=new List<string>();
             f.Shown+=async (_,_)=>{
                 var busy=typeof(MainForm).GetField("busy",System.Reflection.BindingFlags.Instance|System.Reflection.BindingFlags.NonPublic)!;
                 async Task Wait(){
@@ -47,6 +49,7 @@ partial class Smoke
                 }
                 string? expected=null,unexpected=null;
                 Action<Form>? configure=null;
+                string? afterSave=null;
                 void Snap(string name,Form? form=null){
                     form??=f;
                     using var pic=new Bitmap(form.Width,form.Height);
@@ -59,16 +62,17 @@ partial class Smoke
                     if(form!=null && form!=f && form.Visible){
                         var mode=expected;expected=null;
                         if(mode==null){unexpected="Unexpected dialog";form.Close();return;}
-                        if(mode=="history"){Snap(mode,form);form.Close();return;}
+                        if(mode is "history" or "freeze-history"){Snap(mode,form);form.Close();return;}
                         configure?.Invoke(form);
                         Snap(mode,form);
                         var b=form.Controls.OfType<Button>().First(x=>x.Text==(mode=="cancel"?"Vazgeç":"Kaydet"));
+                        if(mode!="cancel")expected=afterSave;
                         b.PerformClick();
                         return;
                     }
                     var h=GetActiveWindow();
                     if(h==0||h==f.Handle||Control.FromHandle(h)!=null)return;
-                    if(expected=="yes" && GetDlgItem(h,6)!=0){expected=null;SendMessage(GetDlgItem(h,6),245,0,0);return;}
+                    if(expected=="yes" && GetDlgItem(h,6)!=0){expected=afterSave;SendMessage(GetDlgItem(h,6),245,0,0);return;}
                     if(expected=="pdf" && GetDlgItem(h,1)!=0){
                         IntPtr input=0;
                         EnumChildWindows(h,(child,_)=>{var name=new System.Text.StringBuilder(128);GetClassName(child,name,128);if(GetDlgCtrlID(child)==1001 && name.ToString()=="Edit")input=child;return true;},0);
@@ -76,15 +80,30 @@ partial class Smoke
                         if(SendMessage(input,12,0,Path.Combine(dir,"example.pdf"))==0)return;
                         expected=null;PostMessage(GetDlgItem(h,1),245,0,0);return;
                     }
-                    if(GetDlgItem(h,1)!=0){unexpected="Application warning";SendMessage(GetDlgItem(h,1),245,0,0);}
+                    var acknowledge=GetDlgItem(h,1);
+                    if(acknowledge==0)acknowledge=GetDlgItem(h,2);
+                    if(acknowledge!=0){
+                        if(expected?.StartsWith("notice:")==true){
+                            var fragments=new List<string>();
+                            EnumChildWindows(h,(child,_)=>{
+                                var buffer=new System.Text.StringBuilder(2000);
+                                GetWindowText(child,buffer,buffer.Capacity);
+                                fragments.Add(buffer.ToString());return true;
+                            },0);
+                            if(!string.Join(" ",fragments).Contains(expected[7..]))unexpected="Wrong explanation";
+                            expected=null;
+                        }else unexpected="Application warning";
+                        SendMessage(acknowledge,245,0,0);
+                    }
                 };
 
-                async Task Click(string button,string? mode=null,Action<Form>? setup=null){
+                async Task Click(string button,string? mode=null,Action<Form>? setup=null,string? notice=null){
                     Console.WriteLine(button+" "+mode);
-                    expected=mode;configure=setup;
+                    expected=mode;configure=setup;afterSave=notice;
                     All(f).OfType<Button>().Single(b=>b.Text==button).PerformClick();
                     await Wait();
                     if(expected!=null||unexpected!=null)throw new Exception(unexpected??"Dialog missing: "+expected);
+                    verifiedActions.Add(button+(mode is null?"":" / "+mode));
                 }
                 DataGridView Grid()=>All(f).OfType<DataGridView>().Single();
                 void SelectRow<T>(Func<T,bool> match)=>Grid().CurrentCell=Grid().Rows.Cast<DataGridViewRow>().First(r=>r.Tag is T t&&match(t)).Cells[0];
@@ -96,6 +115,7 @@ partial class Smoke
                     {
                         peer.Size=f.Size;
                         peer.Show();
+                        await Task.Delay(400);
                         for(int i=0;i<600 && (bool)busy.GetValue(peer)!;i++)await Task.Delay(100);
                         var load=typeof(MainForm).GetMethod("LoadPage",System.Reflection.BindingFlags.Instance|System.Reflection.BindingFlags.NonPublic)!;
                         string Normalize(string text)=>text.Replace("SENTETİK DEMO","MODE").Replace("SALON YÖNETİMİ","MODE")
@@ -111,6 +131,8 @@ partial class Smoke
                             await (Task)load.Invoke(f,[index])!;
                             await (Task)load.Invoke(peer,[index])!;
                             await Task.Delay(200);
+                            for(int settle=0;settle<20 && !Snapshot(f).SequenceEqual(Snapshot(peer));settle++)
+                                await Task.Delay(100);
                             var first=Snapshot(f);var second=Snapshot(peer);
                             if(!first.SequenceEqual(second)){
                                 var differences=first.Zip(second).Where(pair=>pair.First!=pair.Second).Take(5);
@@ -169,12 +191,55 @@ partial class Smoke
                     SelectRow<MembershipDto>(x=>x.Status=="Cancelled");
                     await Click("Üyeler");SelectRow<MemberDto>(x=>x.FullName.EndsWith("15"));
                     await Click("Üyelik başlat","sale");SelectRow<MembershipDto>(x=>x.MemberName.EndsWith("15"));
+                    await Click("Ödeme al","zero-payment",d=>d.Controls.OfType<NumericUpDown>().Single().Value=0,"notice:sıfır");
                     await Click("Ödeme al","payment",d=>d.Controls.OfType<NumericUpDown>().Single().Value=350);
                     SelectRow<MembershipDto>(x=>x.MemberName.EndsWith("15")&&x.AgreedPrice-x.Balance==350);
                     await Click("Ödemeler");Snap("payments");SelectRow<MembershipDto>(x=>x.MemberName.EndsWith("15"));
-                    await Click("Ödeme geçmişi","history");await Click("Ödeme al","full-payment");
+                    await Click("Ödeme geçmişi","history");await Click("Ödeme al","full-payment",d=>d.Controls.OfType<ComboBox>().Single().SelectedIndex=1);
                     SelectRow<MembershipDto>(x=>x.MemberName.EndsWith("15")&&x.Balance==0);
-                    await Click("Giriş / Çıkış");Snap("visits");var combo=All(f).OfType<ComboBox>().Single();
+                    await Click("Ödeme al","notice:kalan borcu yok");
+                    await Click("Genel Bakış");
+                    Require(All(f).Any(x=>x.AccessibleName=="Aylık tahsilat 21.900 ₺"));
+                    await Click("Üyelikler");
+                    SelectRow<MembershipDto>(x=>x.MemberName.EndsWith("04"));
+                    await Click("Dondur","freeze-open-visit",d=>d.Controls.OfType<TextBox>().Single().Text="Ara","notice:şu anda içeride");
+                    SelectRow<MembershipDto>(x=>x.Status=="Cancelled");
+                    await Click("Ödeme al","notice:İptal edilmiş");
+                    await Click("Dondur","notice:geçerli ve dondurulmamış");
+                    Grid().CurrentCell=null;
+                    await Click("Ödeme al","notice:Önce tablodan");
+                    await Click("Üyelikler");
+                    SelectRow<MembershipDto>(x=>x.MemberName.EndsWith("15")&&x.Status=="Active");
+                    var originalEnd=((MembershipDto)Grid().CurrentRow!.Tag!).EndDateExclusive;
+                    await Click("Dondur","freeze-invalid",null,"notice:dondurma nedeni");
+                    await Click("Dondur","freeze",d=>d.Controls.OfType<TextBox>().Single().Text="Sentetik seyahat");
+                    SelectRow<MembershipDto>(x=>x.MemberName.EndsWith("15")&&x.Status=="Frozen");
+                    Require(((MembershipDto)Grid().CurrentRow!.Tag!).EndDateExclusive==originalEnd.AddDays(7));
+                    await Click("Dondurma geçmişi","freeze-history");
+                    await Click("Genel Bakış");Snap("dashboard-frozen");
+                    var frozenChart=All(f).Single(c=>c.AccessibleName=="Üyelik durumları");
+                    Require(frozenChart!=null);
+                    await Click("Giriş / Çıkış");
+                    var frozenPick=All(f).OfType<ComboBox>().Single();
+                    frozenPick.SelectedIndex=frozenPick.Items.Cast<string>().ToList().FindIndex(x=>x.Contains("Üye 15"));
+                    await Click("Giriş yap","notice:Üyelik dondurulmuş");
+                    await Click("Üyelikler");
+                    SelectRow<MembershipDto>(x=>x.MemberName.EndsWith("15")&&x.Status=="Frozen");
+                    await Click("Dondur","notice:geçerli ve dondurulmamış");
+                    await Click("Dondurmayı kaldır","yes");
+                    SelectRow<MembershipDto>(x=>x.MemberName.EndsWith("15")&&x.Status=="Active");
+                    Require(((MembershipDto)Grid().CurrentRow!.Tag!).EndDateExclusive==originalEnd);
+                    await Click("Dondurma geçmişi","freeze-history");
+                    await Click("Dondurmayı kaldır","yes",null,"notice:Kaldırılabilecek");
+                    await Click("Dondur","freeze-future",d=>{
+                        var dates=d.Controls.OfType<DateTimePicker>().ToArray();
+                        dates[0].Value=dates[0].Value.AddDays(2);
+                        d.Controls.OfType<TextBox>().Single().Text="Gelecek plan";
+                    });
+                    SelectRow<MembershipDto>(x=>x.MemberName.EndsWith("15")&&x.Status=="Active");
+                    await Click("Dondur","freeze-duplicate",d=>d.Controls.OfType<TextBox>().Single().Text="İkinci", "notice:planlanmış bir dondurması");
+                    await Click("Dondurmayı kaldır","yes");
+                                        await Click("Giriş / Çıkış");Snap("visits");var combo=All(f).OfType<ComboBox>().Single();
                     combo.SelectedIndex=combo.Items.Cast<string>().ToList().FindIndex(x=>x.Contains("Üye 15"));
                     await Click("Giriş yap");SelectRow<VisitDto>(x=>x.MemberName.EndsWith("15")&&x.CheckOutAt==null);
                     await Click("Çıkış yap");SelectRow<VisitDto>(x=>x.MemberName.EndsWith("15")&&x.CheckOutAt!=null);
@@ -191,11 +256,25 @@ partial class Smoke
                     Require(Grid().Rows.Count==19);
                     SelectRow<MembershipDto>(x=>x.MemberName.EndsWith("10")&&x.Status=="Active");
                     await Click("Ödeme geçmişi","history");
+                    await Click("Üyeler");
+                    SelectRow<MemberDto>(x=>x.FullName.EndsWith("01"));
+                    await Click("Üyelik başlat","renewal-for-conflict");
+                    SelectRow<MembershipDto>(x=>x.MemberName.EndsWith("01")&&x.Status=="Active");
+                    await Click("Dondur","freeze-overlap",d=>d.Controls.OfType<TextBox>().Single().Text="Çakışma", "notice:başka bir üyelik");
+                    await Click("Giriş / Çıkış");
+                    await Click("Giriş yap"); // No selection produces an inline explanation.
+                    Require(All(f).OfType<Label>().Any(x=>x.Text.Contains("listeden üye seçin")));
+                    foreach(string route in new[]{"Genel Bakış","Üyeler","Paketler","Üyelikler","Ödemeler","Giriş / Çıkış","AI Asistan"}){
+                        await Click(route);await Click("Yenile");
+                    }
                     pass=true;
                 }catch(Exception e){Console.WriteLine(e.GetType().Name+" "+e.Message+" "+e.StackTrace?.Split('\n').Last());}
                 finally{timer.Stop();f.Close();}
             };
             System.Windows.Forms.Application.Run(f);
+            File.WriteAllText(Path.Combine(dir,"verified-actions.json"),System.Text.Json.JsonSerializer.Serialize(
+                new { Mode=demoMode?"Demo":"Standard", Passed=pass, SyntheticSchema=true, Actions=verifiedActions },
+                new System.Text.Json.JsonSerializerOptions{WriteIndented=true}));
             return pass?0:1;
         }
         finally{db.DisposeAsync().AsTask().GetAwaiter().GetResult();}

@@ -129,11 +129,135 @@ public sealed class PresentationDemoIntegrationTests
         Assert.Equal("%PDF", System.Text.Encoding.ASCII.GetString(bytes, 0, 4));
     }
 
+    [Fact]
+    public async Task FreezeBlocksAdmissionAndEarlyReleasePreservesPaymentHistory()
+    {
+        await using var sandbox=await DemoSandbox.CreateAsync();
+        await sandbox.SeedAsync();
+        long id,person;DateOnly original;
+        await using(var scope=sandbox.Provider.CreateAsyncScope()){
+            var service=scope.ServiceProvider.GetRequiredService<MembershipService>();
+            var item=(await service.ListAsync(null,default)).Single(x=>x.MemberName=="Demo Üye 01");
+            id=item.Id;person=item.MemberId;original=item.EndDateExclusive;
+            await service.FreezeAsync(id,DemoClock.Date,DemoClock.Date.AddDays(6),"Sağlık",default);
+        }
+        await using(var scope=sandbox.Provider.CreateAsyncScope()){
+            var services=scope.ServiceProvider;
+            var item=await services.GetRequiredService<MembershipService>().GetAsync(id,default);
+            Assert.Equal("Frozen",item!.Status);
+            Assert.Equal(original.AddDays(6),item.EndDateExclusive);
+            var error=await Assert.ThrowsAsync<DomainException>(()=>services.GetRequiredService<AttendanceService>().CheckInAsync(person,default));
+            Assert.Equal("attendance.membership_frozen",error.MessageKey);
+            var dashboard=await services.GetRequiredService<DashboardService>().GetAsync(default);
+            Assert.Equal(10,dashboard.ActiveMemberCount);
+            Assert.Equal(1,dashboard.MembershipStatuses.Single(s=>s.Status=="Frozen").Count);
+        }
+        ((DemoClock)sandbox.Provider.GetRequiredService<IClock>()).Current=DemoClock.Date.AddDays(2);
+        await using(var scope=sandbox.Provider.CreateAsyncScope()){
+            var services=scope.ServiceProvider;
+            var service=services.GetRequiredService<MembershipService>();
+            await service.ReleaseFreezeAsync(id,default);
+            var item=await service.GetAsync(id,default);
+            Assert.Equal(original.AddDays(2),item!.EndDateExclusive);
+            var history=await service.GetFreezeHistoryAsync(id,default);
+            Assert.Equal(2,history.Single().ExtensionDays);
+            Assert.Equal(2,(await services.GetRequiredService<PaymentService>().ListAsync(id,default)).Count);
+            await services.GetRequiredService<AttendanceService>().CheckInAsync(person,default);
+        }
+    }
+
+    [Fact]
+    public async Task FreezeRejectsOverlapAndOpenVisitsWithoutChangingRows()
+    {
+        await using var sandbox=await DemoSandbox.CreateAsync();await sandbox.SeedAsync();
+        await using(var scope=sandbox.Provider.CreateAsyncScope()){
+            var service=scope.ServiceProvider.GetRequiredService<MembershipService>();
+            var all=await service.ListAsync(null,default);
+            var item=all.Single(x=>x.MemberName=="Demo Üye 01");
+            await service.SellAsync(item.MemberId,item.PlanId,item.EndDateExclusive,default);
+        }
+        var baseline=await sandbox.FingerprintAsync();
+        await using(var scope=sandbox.Provider.CreateAsyncScope()){
+            var service=scope.ServiceProvider.GetRequiredService<MembershipService>();
+            var item=(await service.ListAsync(null,default)).First(x=>x.MemberName=="Demo Üye 01" && x.Status=="Active");
+            var error=await Assert.ThrowsAsync<DomainException>(()=>service.FreezeAsync(item.Id,DemoClock.Date,DemoClock.Date.AddDays(2),"Ara",default));
+            Assert.Equal("membership.overlap",error.MessageKey);
+        }
+        Assert.Equal(baseline,await sandbox.FingerprintAsync());
+        await using(var scope=sandbox.Provider.CreateAsyncScope()){
+            var service=scope.ServiceProvider.GetRequiredService<MembershipService>();
+            var item=(await service.ListAsync(null,default)).Single(x=>x.MemberName=="Demo Üye 04");
+            var error=await Assert.ThrowsAsync<DomainException>(()=>service.FreezeAsync(item.Id,DemoClock.Date,DemoClock.Date.AddDays(2),"Ara",default));
+            Assert.Equal("freeze.open_visit",error.MessageKey);
+        }
+        Assert.Equal(baseline,await sandbox.FingerprintAsync());
+    }
+
+    [Fact]
+    public async Task AdditiveFreezeMigrationPreservesExistingRows()
+    {
+        await using var sandbox=await DemoSandbox.CreateAsync();await sandbox.SeedAsync();
+        var baseline=await sandbox.FingerprintAsync();
+        await using(var scope=sandbox.Provider.CreateAsyncScope()){
+            var db=scope.ServiceProvider.GetRequiredService<GymCoreDbContext>();
+            var migrator=Microsoft.EntityFrameworkCore.Infrastructure.AccessorExtensions.GetService<Microsoft.EntityFrameworkCore.Migrations.IMigrator>(db);
+            await migrator.MigrateAsync("20261211201835_AddPaymentMethodConstraint");
+            await db.Database.MigrateAsync();
+            Assert.Equal(0,await db.MembershipFreezes.CountAsync());
+        }
+        Assert.Equal(baseline,await sandbox.FingerprintAsync());
+    }
+
+    [Fact]
+    public async Task ConcurrentFreezeAndSaleCannotCreateOverlappingMemberships()
+    {
+        await using var sandbox=await DemoSandbox.CreateAsync();await sandbox.SeedAsync();
+        long id,person,plan;DateOnly end;
+        await using(var scope=sandbox.Provider.CreateAsyncScope()){
+            var item=(await scope.ServiceProvider.GetRequiredService<MembershipService>().ListAsync(null,default)).Single(x=>x.MemberName=="Demo Üye 01");
+            id=item.Id;person=item.MemberId;plan=item.PlanId;end=item.EndDateExclusive;
+        }
+        async Task<bool> Freeze(){await using var scope=sandbox.Provider.CreateAsyncScope();try{await scope.ServiceProvider.GetRequiredService<MembershipService>().FreezeAsync(id,DemoClock.Date,DemoClock.Date.AddDays(3),"Ara",default);return true;}catch(DomainException e)when(e.MessageKey=="membership.overlap"){return false;}}
+        async Task<bool> Sell(){await using var scope=sandbox.Provider.CreateAsyncScope();try{await scope.ServiceProvider.GetRequiredService<MembershipService>().SellAsync(person,plan,end,default);return true;}catch(DomainException e)when(e.MessageKey=="membership.overlap"){return false;}}
+        Assert.Single(await Task.WhenAll(Freeze(),Sell()), success=>success);
+    }
+
+    [Fact]
+    public async Task ScheduledFreezeExpiresAndBothHistoryAndExtensionPersist()
+    {
+        await using var sandbox=await DemoSandbox.CreateAsync();await sandbox.SeedAsync();
+        long id;DateOnly end;
+        await using(var scope=sandbox.Provider.CreateAsyncScope()){
+            var service=scope.ServiceProvider.GetRequiredService<MembershipService>();
+            var item=(await service.ListAsync(null,default)).Single(x=>x.MemberName=="Demo Üye 06");
+            id=item.Id;end=item.EndDateExclusive;
+            await service.FreezeAsync(id,DemoClock.Date.AddDays(1),DemoClock.Date.AddDays(3),"Seyahat",default);
+            Assert.Equal("Active",(await service.GetAsync(id,default))!.Status);
+        }
+        var clock=(DemoClock)sandbox.Provider.GetRequiredService<IClock>();
+        clock.Current=DemoClock.Date.AddDays(1);
+        await using(var scope=sandbox.Provider.CreateAsyncScope()){
+            var service=scope.ServiceProvider.GetRequiredService<MembershipService>();
+            Assert.Equal("Frozen",(await service.GetAsync(id,default))!.Status);
+            var metrics=await scope.ServiceProvider.GetRequiredService<DashboardService>().GetAsync(default);
+            Assert.Equal("Frozen",metrics.RecentMemberships.Single(x=>x.Id==id).Status);
+        }
+        clock.Current=DemoClock.Date.AddDays(3);
+        await using(var scope=sandbox.Provider.CreateAsyncScope()){
+            var service=scope.ServiceProvider.GetRequiredService<MembershipService>();
+            Assert.Equal("Active",(await service.GetAsync(id,default))!.Status);
+            Assert.Equal(end.AddDays(2),(await service.GetAsync(id,default))!.EndDateExclusive);
+            Assert.Equal(2,(await service.GetFreezeHistoryAsync(id,default)).Single().ExtensionDays);
+            await Assert.ThrowsAsync<DomainException>(()=>service.ReleaseFreezeAsync(id,default));
+        }
+    }
+
     private sealed class DemoClock : IClock
     {
         public static readonly DateOnly Date = new(2026, 12, 22);
-        public DateOnly Today => Date;
-        public DateTimeOffset UtcNow => new(2026, 12, 22, 12, 0, 0, TimeSpan.Zero);
+        public DateOnly Current { get; set; } = Date;
+        public DateOnly Today => Current;
+        public DateTimeOffset UtcNow => new(Current.ToDateTime(new TimeOnly(12,0)), TimeSpan.Zero);
     }
 
     private sealed class FailingMarker(GymCoreDbContext db) : IPresentationDemoState

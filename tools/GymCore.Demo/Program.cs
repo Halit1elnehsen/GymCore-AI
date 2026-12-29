@@ -143,7 +143,7 @@ static async Task ValidateExistingSchemaAsync(GymCoreDbContext db)
     var tables = new List<string>();
     await using (var rows = await command.ExecuteReaderAsync())
         while (await rows.ReadAsync()) tables.Add(rows.GetString(0));
-    string[] business = ["members", "membership_plans", "memberships", "payments", "check_ins"];
+    string[] business = ["members", "membership_plans", "memberships", "payments", "check_ins", "membership_freezes"];
     if (tables.Any(name => !business.Contains(name, StringComparer.Ordinal) && name != "__EFMigrationsHistory"))
         throw new InvalidOperationException("Demo şemasında beklenmeyen tablolar var; değiştirilmedi.");
     command.CommandText = "SELECT COALESCE(obj_description(oid, 'pg_namespace'), '') FROM pg_namespace WHERE nspname = 'public'";

@@ -74,6 +74,42 @@ public sealed class MembershipService(
         return true;
     }, ct);
 
+    public Task FreezeAsync(long id, DateOnly start, DateOnly end, string reason, CancellationToken ct) =>
+        unitOfWork.ExecuteAsync(async token =>
+        {
+            var memberId = await memberships.GetMemberIdAsync(id, token)
+                ?? throw new DomainException("membership.not_found");
+            await unitOfWork.LockMemberAsync(memberId, token);
+            var member = await members.GetAsync(memberId, token) ?? throw new DomainException("member.not_found");
+            if (!member.IsActive) throw new DomainException("membership.member_inactive");
+            if (await attendance.FindOpenByMemberAsync(memberId, token) is not null)
+                throw new DomainException("freeze.open_visit");
+            var item = await memberships.GetAsync(id, token) ?? throw new DomainException("membership.not_found");
+            var proposedEnd = item.PreviewFreezeEnd(start, end, reason, clock.Today, clock.UtcNow);
+            if ((await memberships.ListByMemberAsync(memberId, token))
+                .Any(other => other.Id != id && other.CancelledAt is null && other.Overlaps(item.StartDate, proposedEnd)))
+                throw new DomainException("membership.overlap");
+            item.Freeze(start, end, reason, clock.Today, clock.UtcNow);
+            return true;
+        }, ct);
+
+    public Task ReleaseFreezeAsync(long id, CancellationToken ct) => unitOfWork.ExecuteAsync(async token =>
+    {
+        var memberId = await memberships.GetMemberIdAsync(id, token)
+            ?? throw new DomainException("membership.not_found");
+        await unitOfWork.LockMemberAsync(memberId, token);
+        var item = await memberships.GetAsync(id, token) ?? throw new DomainException("membership.not_found");
+        item.ReleaseFreeze(clock.Today);
+        return true;
+    }, ct);
+
+    public async Task<IReadOnlyList<MembershipFreezeDto>> GetFreezeHistoryAsync(long id, CancellationToken ct)
+    {
+        var item = await memberships.GetAsync(id, ct) ?? throw new DomainException("membership.not_found");
+        return item.Freezes.OrderByDescending(f => f.CreatedAt)
+            .Select(f => new MembershipFreezeDto(f.StartDate, f.EndDateExclusive, f.Reason, f.ReleasedOn, f.ExtensionDays)).ToArray();
+    }
+
     public async Task<DateOnly> GetRenewalSuggestionAsync(long memberId, CancellationToken ct)
     {
         if (await members.GetAsync(memberId, ct) is null)

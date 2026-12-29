@@ -165,6 +165,56 @@ namespace GymCore.Infrastructure.Persistence.Migrations
                         });
                 });
 
+            modelBuilder.Entity("GymCore.Domain.Memberships.MembershipFreeze", b =>
+                {
+                    b.Property<long>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bigint")
+                        .HasColumnName("id");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<long>("Id"));
+
+                    b.Property<DateTimeOffset>("CreatedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("created_at");
+
+                    b.Property<DateOnly>("EndDateExclusive")
+                        .HasColumnType("date")
+                        .HasColumnName("end_date_exclusive");
+
+                    b.Property<long>("MembershipId")
+                        .HasColumnType("bigint")
+                        .HasColumnName("membership_id");
+
+                    b.Property<string>("Reason")
+                        .IsRequired()
+                        .HasMaxLength(300)
+                        .HasColumnType("character varying(300)")
+                        .HasColumnName("reason");
+
+                    b.Property<DateOnly?>("ReleasedOn")
+                        .HasColumnType("date")
+                        .HasColumnName("released_on");
+
+                    b.Property<DateOnly>("StartDate")
+                        .HasColumnType("date")
+                        .HasColumnName("start_date");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("MembershipId", "StartDate", "EndDateExclusive")
+                        .HasDatabaseName("ix_freezes_membership_dates");
+
+                    b.ToTable("membership_freezes", null, t =>
+                        {
+                            t.HasCheckConstraint("ck_freezes_dates", "end_date_exclusive > start_date");
+
+                            t.HasCheckConstraint("ck_freezes_reason", "length(btrim(reason)) BETWEEN 1 AND 300");
+
+                            t.HasCheckConstraint("ck_freezes_release", "released_on IS NULL OR released_on < end_date_exclusive");
+                        });
+                });
+
             modelBuilder.Entity("GymCore.Domain.Memberships.MembershipPlan", b =>
                 {
                     b.Property<long>("Id")
@@ -277,6 +327,15 @@ namespace GymCore.Infrastructure.Persistence.Migrations
                         .IsRequired();
                 });
 
+            modelBuilder.Entity("GymCore.Domain.Memberships.MembershipFreeze", b =>
+                {
+                    b.HasOne("GymCore.Domain.Memberships.Membership", null)
+                        .WithMany("Freezes")
+                        .HasForeignKey("MembershipId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+                });
+
             modelBuilder.Entity("GymCore.Domain.Payments.Payment", b =>
                 {
                     b.HasOne("GymCore.Domain.Memberships.Membership", null)
@@ -284,6 +343,11 @@ namespace GymCore.Infrastructure.Persistence.Migrations
                         .HasForeignKey("MembershipId")
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
+                });
+
+            modelBuilder.Entity("GymCore.Domain.Memberships.Membership", b =>
+                {
+                    b.Navigation("Freezes");
                 });
 #pragma warning restore 612, 618
         }

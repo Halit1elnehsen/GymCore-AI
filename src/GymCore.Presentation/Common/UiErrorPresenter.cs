@@ -49,6 +49,20 @@ internal static class UiErrorPresenter
         if (exception is OperationCanceledException)
             return;
 
+        string? freezeMessage = exception is DomainException error ? error.MessageKey switch {
+            "freeze.date.invalid" => "Dondurma başlangıcı geçmişte veya üyelik dışında olamaz. Bitiş başlangıçtan sonra olmalıdır.",
+            "freeze.reason.invalid" => "1–300 karakterlik bir dondurma nedeni girin.",
+            "freeze.membership.invalid" => "Yalnız şu anda geçerli bir üyelik dondurulabilir.",
+            "freeze.already_pending" => "Bu üyeliğin devam eden veya planlanmış bir dondurması var.",
+            "freeze.not_pending" => "Kaldırılabilecek devam eden veya planlanmış dondurma yok.",
+            "freeze.open_visit" => "Üye şu anda içeride. Dondurmadan önce çıkış kaydı oluşturun.",
+            "attendance.membership_frozen" => "Üyelik dondurulmuş. Dondurma bitmeden veya kaldırılmadan giriş yapılamaz.",
+            _ => null
+        } : null;
+        if (freezeMessage is not null) {
+            MessageBox.Show(owner,freezeMessage,UiText.Get("App.Name"),MessageBoxButtons.OK,MessageBoxIcon.Warning);
+            return;
+        }
         var message = exception is DomainException domain && Messages.TryGetValue(domain.MessageKey, out var resourceKey)
             ? UiText.Get(resourceKey)
             : exception is DomainException ? UiText.Get("Common.GenericDomainError") : UiText.Get("Common.GenericError");

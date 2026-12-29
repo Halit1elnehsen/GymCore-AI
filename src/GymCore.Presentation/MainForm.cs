@@ -73,7 +73,6 @@ public sealed partial class MainForm : Form
         badge.ForeColor = Purple;
         badge.Margin = new Padding(9, 5, 0, 28);
         side.Controls.Add(badge);
-        string[] glyphs = ["\uE80F", "\uE716", "\uE7B8", "\uE8D7", "\uE8C7", "\uE751", "\uE945"];
         for (int i = 0; i < pages.Length; i++)
         {
             if (i == 1 || i == 6) side.Controls.Add(Caption(i == 1 ? "  YÖNETİM" : "  ANALİZ", 9));
@@ -85,7 +84,7 @@ public sealed partial class MainForm : Form
             nav.Padding = new Padding(14, 0, 0, 0);
             nav.ImageAlign = ContentAlignment.MiddleLeft;
             nav.TextImageRelation = TextImageRelation.ImageBeforeText;
-            nav.Tag = glyphs[i];
+
             links.Add(nav);
             side.Controls.Add(nav);
         }
@@ -126,7 +125,7 @@ public sealed partial class MainForm : Form
 
     async Task Run(Func<IServiceProvider, Task> action)
     {
-        if (busy) return;
+        if (busy) { status.Text = "Önceki işlem tamamlanıyor. Lütfen bekleyin."; return; }
         busy = true;
         UseWaitCursor = false;
         status.Text = "İşlem sürüyor…";
@@ -168,12 +167,7 @@ public sealed partial class MainForm : Form
             b.BackColor = i == page ? Purple : Color.White;
             b.ForeColor = i == page ? Color.White : Ink;
             b.FlatAppearance.MouseOverBackColor = i == page ? Purple : Lilac;
-            b.Image?.Dispose();
-            var icon = new Bitmap(32, 24);
-            using var g = Graphics.FromImage(icon);
-            using var font = new Font("Segoe MDL2 Assets", 13);
-            TextRenderer.DrawText(g, (string)b.Tag!, font, new Point(0, 2), b.ForeColor, TextFormatFlags.NoPadding);
-            b.Image = icon;
+
         }
         status.Text = demo ? "Demo • Sentetik kayıtlar" : "Salon yönetimi";
         switch (page)
@@ -237,7 +231,7 @@ public sealed partial class MainForm : Form
         tools.Controls.Add(ActionButton(text, async sp =>
         {
             if (grid.CurrentRow?.Tag is T row) await execute(sp, row);
-            else status.Text = "Önce tablodan bir kayıt seçin.";
+            else Explain("Önce tablodan bir kayıt seçin.");
         }, primary));
     }
 }

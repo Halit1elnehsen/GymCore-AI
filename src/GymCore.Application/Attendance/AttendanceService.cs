@@ -22,7 +22,10 @@ public sealed class AttendanceService(
             if (await attendance.FindOpenByMemberAsync(memberId, token) is not null)
                 throw new DomainException("attendance.open_visit");
 
-            var validMemberships = (await memberships.ListByMemberAsync(memberId, token))
+            var entries = await memberships.ListByMemberAsync(memberId, token);
+            if (entries.Any(m => m.CancelledAt is null && m.IsFrozenOn(clock.Today)))
+                throw new DomainException("attendance.membership_frozen");
+            var validMemberships = entries
                 .Where(membership => membership.IsValidOn(clock.Today))
                 .ToArray();
             if (validMemberships.Length != 1)

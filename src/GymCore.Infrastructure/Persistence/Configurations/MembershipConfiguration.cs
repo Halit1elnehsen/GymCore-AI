@@ -15,6 +15,8 @@ public sealed class MembershipConfiguration : IEntityTypeConfiguration<Membershi
             table.HasCheckConstraint("ck_memberships_end_after_start", "end_date_exclusive > start_date");
             table.HasCheckConstraint("ck_memberships_agreed_price_nonnegative", "agreed_price >= 0");
         });
+        builder.HasMany(x => x.Freezes).WithOne().HasForeignKey(x => x.MembershipId).OnDelete(DeleteBehavior.Restrict);
+        builder.Navigation(x => x.Freezes).UsePropertyAccessMode(PropertyAccessMode.Field);
         builder.HasKey(x => x.Id);
         builder.Property(x => x.Id).HasColumnName("id").UseIdentityByDefaultColumn();
         builder.Property(x => x.MemberId).HasColumnName("member_id").IsRequired();

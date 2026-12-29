@@ -110,8 +110,8 @@ public sealed partial class MainForm
 
     static Tile Distribution(DashboardDto data, DateOnly today)
     {
-        string[] order = ["Active", "Upcoming", "Expired", "Cancelled"];
-        Color[] colors = [Purple, Color.Teal, Color.FromArgb(231, 143, 40), Color.FromArgb(146, 147, 170)];
+        string[] order = ["Active", "Upcoming", "Frozen", "Expired", "Cancelled"];
+        Color[] colors = [Purple, Color.Teal, Color.FromArgb(80, 140, 210), Color.FromArgb(231, 143, 40), Color.FromArgb(146, 147, 170)];
         var counts = order.Select(key => data.MembershipStatuses.FirstOrDefault(s => s.Status == key)?.Count ?? 0).ToArray();
         int total = counts.Sum();
         return new Tile("Üyelik durumları", (g, w, h) =>
@@ -122,13 +122,13 @@ public sealed partial class MainForm
             float angle = -90;
             using var ring = new Pen(Canvas, 15);
             g.DrawEllipse(ring, x, y, size, size);
-            for (int i = 0; i < 4; i++)
+            for (int i = 0; i < order.Length; i++)
             {
                 using var pen = new Pen(colors[i], 15);
                 float sweep = 360f * counts[i] / Math.Max(total, 1);
                 if (sweep > 0) g.DrawArc(pen, x, y, size, size, angle, sweep);
                 angle += sweep;
-                int row = 56 + (h - 56) / 2 - 50 + i * 25;
+                int row = 56 + (h - 56) / 2 - 62 + i * 25;
                 g.FillEllipse(pen.Brush, x + size + 24, row + 8, 9, 9);
                 Write(g, State(order[i]), x + size + 37, row, w - x - size - 81, 24, 13, Ink);
                 Write(g, counts[i].ToString(), w - 40, row, 34, 24, 14, Ink, true, true);

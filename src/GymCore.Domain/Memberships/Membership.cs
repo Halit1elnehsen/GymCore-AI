@@ -16,6 +16,38 @@ public sealed class Membership
     public DateTimeOffset? CancelledAt { get; private set; }
     public DateTimeOffset CreatedAt { get; private set; }
 
+    private readonly List<MembershipFreeze> _freezes = [];
+    public IReadOnlyCollection<MembershipFreeze> Freezes => _freezes;
+    public bool IsFrozenOn(DateOnly date) => _freezes.Any(f => f.IsFrozenOn(date));
+
+    public void Freeze(DateOnly start, DateOnly end, string reason, DateOnly today, DateTimeOffset now)
+    {
+        EndDateExclusive = PreviewFreezeEnd(start, end, reason, today, now);
+        _freezes.Add(MembershipFreeze.Create(start, end, reason, now));
+    }
+
+    public DateOnly PreviewFreezeEnd(DateOnly start, DateOnly end, string reason, DateOnly today, DateTimeOffset now)
+    {
+        if (CancelledAt is not null || today < StartDate || today >= EndDateExclusive)
+            throw new DomainException("freeze.membership.invalid");
+        if (start < today || start >= EndDateExclusive)
+            throw new DomainException("freeze.date.invalid");
+        if (_freezes.Any(f => f.ReleasedOn is null && f.EndDateExclusive > today))
+            throw new DomainException("freeze.already_pending");
+        var entry = MembershipFreeze.Create(start, end, reason, now);
+        try { return EndDateExclusive.AddDays(entry.ExtensionDays); }
+        catch (ArgumentOutOfRangeException) { throw new DomainException("freeze.date.invalid"); }
+    }
+
+    public void ReleaseFreeze(DateOnly today)
+    {
+        var entry = _freezes.SingleOrDefault(f => f.ReleasedOn is null && f.EndDateExclusive > today)
+            ?? throw new DomainException("freeze.not_pending");
+        int reserved = entry.ExtensionDays;
+        entry.Release(today);
+        EndDateExclusive = EndDateExclusive.AddDays(entry.ExtensionDays - reserved);
+    }
+
     public static Membership Create(long memberId, long planId, string planName, int durationDays, decimal agreedPrice, DateOnly start, DateTimeOffset now)
     {
         if (memberId <= 0 || planId <= 0)
@@ -51,7 +83,7 @@ public sealed class Membership
         };
     }
 
-    public bool IsValidOn(DateOnly date) => CancelledAt is null && StartDate <= date && date < EndDateExclusive;
+    public bool IsValidOn(DateOnly date) => CancelledAt is null && StartDate <= date && date < EndDateExclusive && !IsFrozenOn(date);
 
     public bool Overlaps(DateOnly start, DateOnly exclusiveEnd) => StartDate < exclusiveEnd && start < EndDateExclusive;
 

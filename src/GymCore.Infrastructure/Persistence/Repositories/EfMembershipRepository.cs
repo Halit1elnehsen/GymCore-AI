@@ -8,10 +8,10 @@ namespace GymCore.Infrastructure.Persistence.Repositories;
 public sealed class EfMembershipRepository(GymCoreDbContext dbContext, IClock clock) : IMembershipRepository
 {
     public Task<Membership?> GetAsync(long id, CancellationToken ct) =>
-        dbContext.Memberships.SingleOrDefaultAsync(membership => membership.Id == id, ct);
+        dbContext.Memberships.Include(m => m.Freezes).SingleOrDefaultAsync(membership => membership.Id == id, ct);
 
     public async Task<IReadOnlyList<Membership>> ListByMemberAsync(long memberId, CancellationToken ct) =>
-        await dbContext.Memberships.AsNoTracking()
+        await dbContext.Memberships.AsNoTracking().Include(m => m.Freezes)
             .Where(membership => membership.MemberId == memberId)
             .OrderBy(membership => membership.StartDate)
             .ThenBy(membership => membership.Id)
@@ -38,6 +38,7 @@ public sealed class EfMembershipRepository(GymCoreDbContext dbContext, IClock cl
                         membership.AgreedPrice - paid,
                         membership.CancelledAt != null ? "Cancelled"
                             : membership.StartDate > today ? "Upcoming"
+                            : membership.Freezes.Any(f => f.StartDate <= today && today < f.EndDateExclusive && (f.ReleasedOn == null || today < f.ReleasedOn)) ? "Frozen"
                             : today < membership.EndDateExclusive ? "Active"
                             : "Expired");
 
@@ -64,6 +65,7 @@ public sealed class EfMembershipRepository(GymCoreDbContext dbContext, IClock cl
                         membership.AgreedPrice - paid,
                         membership.CancelledAt != null ? "Cancelled"
                             : membership.StartDate > today ? "Upcoming"
+                            : membership.Freezes.Any(f => f.StartDate <= today && today < f.EndDateExclusive && (f.ReleasedOn == null || today < f.ReleasedOn)) ? "Frozen"
                             : today < membership.EndDateExclusive ? "Active"
                             : "Expired");
         return await query.SingleOrDefaultAsync(ct);

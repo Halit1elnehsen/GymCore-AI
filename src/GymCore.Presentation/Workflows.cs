@@ -19,7 +19,7 @@ public sealed partial class MainForm
         if (box.Items.Count > 0) box.SelectedIndex = selection;
         return box;
     }
-    static NumericUpDown Number(decimal value, int digits = 2) => new() { Maximum = 100000000, DecimalPlaces = digits, Value = value, Minimum = 0 };
+    static NumericUpDown Number(decimal value, int digits = 2) => new() { Maximum = 9_999_999_999.99m, DecimalPlaces = digits, Value = value, Minimum = 0 };
     bool Edit(string heading, params (string Caption, Control Field)[] fields)
     {
         UseWaitCursor = false;
@@ -98,7 +98,7 @@ public sealed partial class MainForm
     async Task EditPlan(IServiceProvider sp, PlanDto? row)
     {
         var name = new TextBox { Text = row?.Name ?? "" };
-        var days = Number(row?.DurationDays ?? 30, 0);
+        var days = Number(row?.DurationDays ?? 30, 0); days.Maximum = 3650; days.Minimum = 1;
         var price = Number(row?.Price ?? 0);
         if (!Edit(row == null ? "Yeni paket" : "Paket düzenle", ("Paket adı", name), ("Süre (gün)", days), ("Fiyat (₺)", price))) return;
         var service = sp.GetRequiredService<PlanService>();
@@ -121,7 +121,7 @@ public sealed partial class MainForm
         await service.SellAsync(members[member.SelectedIndex].Id, plans[plan.SelectedIndex].Id, DateOnly.FromDateTime(date.Value), Ct);
         await LoadPage(3);
     }
-    static string State(string key) => key switch { "Active" => "Aktif", "Upcoming" => "Yaklaşan", "Expired" => "Süresi doldu", "Cancelled" => "İptal", _ => key };
+    static string State(string key) => key switch { "Active" => "Aktif", "Upcoming" => "Yaklaşan", "Frozen" => "Dondurulmuş", "Expired" => "Süresi doldu", "Cancelled" => "İptal", _ => key };
     async Task Subscriptions(IServiceProvider sp)
     {
         var rows = await sp.GetRequiredService<MembershipService>().ListAsync(null, Ct);
@@ -132,6 +132,12 @@ public sealed partial class MainForm
         {
             tools.Controls.Add(ActionButton("Yeni satış", s => Sell(s, null), true));
             Command<MembershipDto>(grid, "Üyeliği yenile", (s, r) => Sell(s, r.MemberId));
+            Command<MembershipDto>(grid, "Dondur", Freeze);
+            Command<MembershipDto>(grid, "Dondurmayı kaldır", async (s,r) => {
+                var service=s.GetRequiredService<MembershipService>();
+                await Confirm(r.MemberName+" • Dondurmayı kaldırma",()=>service.ReleaseFreezeAsync(r.Id,Ct));
+            });
+            Command<MembershipDto>(grid, "Dondurma geçmişi", FreezeHistory);
             Command<MembershipDto>(grid, "İptal et", (s, r) => Confirm(r.MemberName + " • Üyelik iptali", () => s.GetRequiredService<MembershipService>().CancelAsync(r.Id, Ct)));
             status.Text = "Yalnızca başlamamış, ödemesiz ve kullanılmamış üyelikler iptal edilir.";
         }
@@ -149,12 +155,18 @@ public sealed partial class MainForm
     static readonly string[] Methods = ["Nakit", "Kart", "Havale"];
     async Task Pay(IServiceProvider sp, MembershipDto row)
     {
-        if (row.Status == "Cancelled" || row.Balance <= 0) { status.Text = "Tahsil edilebilir bakiyesi olan bir üyelik seçin."; return; }
+        row = await sp.GetRequiredService<MembershipService>().GetAsync(row.Id, Ct)
+            ?? throw new InvalidOperationException("Membership is no longer available.");
+        if (row.Status == "Cancelled") { Explain("İptal edilmiş üyelik için ödeme alınamaz."); return; }
+        if (row.Balance <= 0) { Explain("Bu üyeliğin kalan borcu yok. Yeni ödeme alınmasına gerek yok."); return; }
         var amount = Number(row.Balance); amount.Maximum = row.Balance;
         var method = Options(Methods);
         if (!Edit(row.MemberName + " • " + row.PlanName + " • Kalan " + row.Balance.ToString("C"), ("Tutar (₺)", amount), ("Yöntem", method))) return;
         await sp.GetRequiredService<PaymentService>().RecordPaymentAsync(row.Id, amount.Value, (PaymentMethod)method.SelectedIndex, Ct);
         await RefreshPage();
+        status.Text = "Ödeme kaydedildi. Kalan borç: " +
+            (await sp.GetRequiredService<PaymentService>().GetBalanceAsync(row.Id,Ct)).ToString("C") +
+            ". Genel Bakış güncel verilerden hesaplanır.";
     }
     async Task Visits(IServiceProvider sp)
     {
