@@ -16,7 +16,7 @@ Esas alınan belgeler `Donem_Projesi_Foyu.pdf` (4 sayfa) ve `NTP-Rapor Dosyası.
 | §2.4, §6.1 | Erişilebilir GitHub ve çalışan kaynaklar | alternative/standard-winforms dalı | Kaynaklar mevcut. Başka bilgisayarda yerel yapılandırma gerekir. |
 | §2.4, §6.1 | Anlamlı commit geçmişi | Git geçmişi ve alt görev kayıtları | Mevcut. Katkı değerlendirmesinin tek başına kanıtı olarak sunulmaz. |
 | §2.4, §6.1 | README, kurulum ve teknolojiler | README | Güncellendi. |
-| §2.4, §8 | Parola ve API anahtarı paylaşmama | Kaynak/doküman ve gerçek gizli değer taraması | Yayın öncesi tarama yapılır. Gizli değerler dosyalara eklenmez. |
+| §2.4, §8 | Parola ve API anahtarı paylaşmama | Kaynak/doküman ve gerçek gizli değer taraması | Yayın öncesi 299 dosya ve dört mevcut gizli değerle tarama bulgusuz tamamlandı. |
 | §2.5, §7 | Yapay zekâ desteği | Gerçek Gemini yanıtları, appearance kanıtları; rapor s. 24 | İki UI modunda doğrulandı. |
 | §3 | Sınıf ve nesne tasarımı | Domain sınıfları; Class diyagramı s. 8 | Kaynakla karşılaştırıldı. |
 | §3 | Kapsülleme ve doğrulama | Member.IsActive, Membership.IsValidOn; s. 13 | Gerçek kod alıntıları doğrulandı. Dondurma kontrolü içerir. |
