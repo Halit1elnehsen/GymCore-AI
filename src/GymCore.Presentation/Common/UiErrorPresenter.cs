@@ -50,6 +50,8 @@ internal static class UiErrorPresenter
             return;
 
         string? freezeMessage = exception is DomainException error ? error.MessageKey switch {
+            "member.already_inactive" => "Bu üye zaten pasif. Aktifleştir seçeneğini kullanın.",
+            "member.already_active" => "Bu üye zaten aktif.",
             "freeze.date.invalid" => "Dondurma başlangıcı geçmişte veya üyelik dışında olamaz. Bitiş başlangıçtan sonra olmalıdır.",
             "freeze.reason.invalid" => "1–300 karakterlik bir dondurma nedeni girin.",
             "freeze.membership.invalid" => "Yalnız şu anda geçerli bir üyelik dondurulabilir.",

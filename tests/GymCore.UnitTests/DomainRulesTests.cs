@@ -25,6 +25,19 @@ public sealed class DomainRulesTests
     }
 
     [Fact]
+    public void ReactivatingMemberPreservesIdentityAndContactDetails()
+    {
+        var member=Member.Create("Sentetik Üye",null,"ornek@example.test",UtcNow);
+        member.Deactivate();
+        Assert.False(member.IsActive);
+        member.Activate();
+        Assert.True(member.IsActive);
+        Assert.Equal("Sentetik Üye",member.FullName);
+        Assert.Equal("ornek@example.test",member.Email);
+        Assert.Equal(UtcNow,member.CreatedAt);
+    }
+
+    [Fact]
     public void PlanRejectsZeroDays() =>
         Assert.Throws<DomainException>(() => MembershipPlan.Create("Aylık", 0, 100m, UtcNow));
 

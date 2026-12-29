@@ -72,6 +72,7 @@ partial class Smoke
                     }
                     var h=GetActiveWindow();
                     if(h==0||h==f.Handle||Control.FromHandle(h)!=null)return;
+                    if(expected=="no" && GetDlgItem(h,7)!=0){expected=null;SendMessage(GetDlgItem(h,7),245,0,0);return;}
                     if(expected=="yes" && GetDlgItem(h,6)!=0){expected=afterSave;SendMessage(GetDlgItem(h,6),245,0,0);return;}
                     if(expected=="pdf" && GetDlgItem(h,1)!=0){
                         IntPtr input=0;
@@ -179,7 +180,31 @@ partial class Smoke
                     await Click("Düzenle","member-edit",d=>d.Controls.OfType<TextBox>().First().Text="Sentetik Güncel");
                     SelectRow<MemberDto>(x=>x.FullName=="Sentetik Güncel");
                     await Click("Pasife al","yes");SelectRow<MemberDto>(x=>x.FullName=="Sentetik Güncel"&&!x.IsActive);
+                    Require(All(f).OfType<Button>().Single(x=>x.Text=="Aktifleştir").Visible);
+                    Require(!All(f).OfType<Button>().Single(x=>x.Text=="Pasife al").Visible);
+                    Require(All(f).OfType<Label>().Any(x=>x.Text.Contains("zaten pasif")));
+                    async Task FilterMembers(int index){
+                        All(f).OfType<ComboBox>().Single(x=>x.AccessibleName=="Üye durumu filtresi").SelectedIndex=index;
+                        await Wait();
+                        verifiedActions.Add("Üye filtresi / "+index);
+                    }
+                    await FilterMembers(2);Require(Grid().Rows.Count==1);Snap("members-passive");
+                    await Click("Aktifleştir","yes");Require(Grid().Rows.Count==0);
+                    await FilterMembers(1);Require(Grid().Rows.Count==16);
+                    SelectRow<MemberDto>(x=>x.FullName=="Sentetik Güncel"&&x.IsActive);
+                    await Click("Pasife al","yes");Require(Grid().Rows.Count==15);
+                    await FilterMembers(2);Require(Grid().Rows.Count==1);
+                    All(f).OfType<TextBox>().Single().Text="Bulunmayan isim";
+                    await Click("Ara");Require(Grid().Rows.Count==0);
+                    All(f).OfType<TextBox>().Single().Clear();
+                    await Click("Ara");Require(Grid().Rows.Count==1);
+                    await FilterMembers(0);
+                    SelectRow<MemberDto>(x=>x.FullName=="Sentetik Güncel"&&!x.IsActive);
+                    await Click("Sil","no");Require(Grid().Rows.Count==16);
                     await Click("Sil","yes");Require(Grid().Rows.Count==15);
+                    SelectRow<MemberDto>(x=>x.FullName=="Demo Üye 01");
+                    await Click("Sil","notice:geçmiş işlem kayıtları");
+                    Require(Grid().Rows.Count==15);
                     await Click("Paketler");Snap("plans");
                     await Click("Yeni paket","plan-new",d=>{d.Controls.OfType<TextBox>().First().Text="Örnek paket";d.Controls.OfType<NumericUpDown>().Last().Value=750;});
                     SelectRow<PlanDto>(x=>x.Name=="Örnek paket");await Click("Düzenle","plan-edit",d=>d.Controls.OfType<NumericUpDown>().Last().Value=800);

@@ -252,6 +252,53 @@ public sealed class PresentationDemoIntegrationTests
         }
     }
 
+    [Fact]
+    public async Task MemberFiltersReactivationAndDeletionPreserveRelatedHistory()
+    {
+        await using var sandbox=await DemoSandbox.CreateAsync();await sandbox.SeedAsync();
+        var before=await sandbox.FingerprintAsync();
+        await using(var scope=sandbox.Provider.CreateAsyncScope()){
+            var sp=scope.ServiceProvider;
+            var service=sp.GetRequiredService<MemberService>();
+            var people=await service.ListAsync(null,default);
+            var selected=people.Single(x=>x.FullName=="Demo Üye 01");
+            Assert.True(await service.HasHistoryAsync(selected.Id,default));
+            await service.DeactivateAsync(selected.Id,default);
+            Assert.Equal(14,(await service.ListAsync(null,default,MemberStatusFilter.Active)).Count);
+            Assert.Single(await service.ListAsync("Üye 01",default,MemberStatusFilter.Inactive));
+            Assert.Empty(await service.ListAsync("Üye 01",default,MemberStatusFilter.Active));
+            var repeat=await Assert.ThrowsAsync<DomainException>(()=>service.DeactivateAsync(selected.Id,default));
+            Assert.Equal("member.already_inactive",repeat.MessageKey);
+            var deletion=await Assert.ThrowsAsync<DomainException>(()=>service.DeleteAsync(selected.Id,default));
+            Assert.Equal("member.has_history",deletion.MessageKey);
+            await service.ActivateAsync(selected.Id,default);
+            Assert.Equal(15,(await service.ListAsync(null,default,MemberStatusFilter.Active)).Count);
+            Assert.Empty(await service.ListAsync(null,default,MemberStatusFilter.Inactive));
+            var repeated=await Assert.ThrowsAsync<DomainException>(()=>service.ActivateAsync(selected.Id,default));
+            Assert.Equal("member.already_active",repeated.MessageKey);
+            Assert.Equal(11,(await sp.GetRequiredService<DashboardService>().GetAsync(default)).ActiveMemberCount);
+            await Assert.ThrowsAsync<ArgumentOutOfRangeException>(()=>service.ListAsync(null,default,(MemberStatusFilter)99));
+        }
+        Assert.Equal(before,await sandbox.FingerprintAsync());
+    }
+
+    [Fact]
+    public async Task OnlyHistoryFreeMemberCanBePermanentlyDeleted()
+    {
+        await using var sandbox=await DemoSandbox.CreateAsync();await sandbox.SeedAsync();
+        await using var scope=sandbox.Provider.CreateAsyncScope();
+        var service=scope.ServiceProvider.GetRequiredService<MemberService>();
+        var fresh=await service.CreateAsync(new MemberInput("Sentetik Silinebilir",null,null),default);
+        Assert.False(await service.HasHistoryAsync(fresh.Id,default));
+        await service.DeactivateAsync(fresh.Id,default);
+        await service.DeleteAsync(fresh.Id,default);
+        Assert.DoesNotContain(await service.ListAsync(null,default),m=>m.Id==fresh.Id);
+        var future=(await scope.ServiceProvider.GetRequiredService<MembershipService>().ListAsync(null,default)).Single(x=>x.Status=="Upcoming");
+        await scope.ServiceProvider.GetRequiredService<MembershipService>().CancelAsync(future.Id,default);
+        var error=await Assert.ThrowsAsync<DomainException>(()=>service.DeleteAsync(future.MemberId,default));
+        Assert.Equal("member.has_history",error.MessageKey);
+    }
+
     private sealed class DemoClock : IClock
     {
         public static readonly DateOnly Date = new(2026, 12, 22);

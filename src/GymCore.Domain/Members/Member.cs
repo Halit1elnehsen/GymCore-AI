@@ -26,6 +26,8 @@ public sealed class Member
 
     public void Deactivate() => IsActive = false;
 
+    public void Activate() => IsActive = true;
+
     private void SetContact(string fullName, string? phone, string? email)
     {
         ValidateFullName(fullName);

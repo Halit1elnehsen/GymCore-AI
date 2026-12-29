@@ -58,20 +58,57 @@ public sealed partial class MainForm
         await change();
         await RefreshPage();
     }
+    MemberStatusFilter memberFilter = MemberStatusFilter.All;
+
     async Task Members(IServiceProvider sp)
     {
-        var rows = await sp.GetRequiredService<MemberService>().ListAsync(query, Ct);
+        var rows = await sp.GetRequiredService<MemberService>().ListAsync(query, Ct, memberFilter);
         var grid = Table(rows, ("Ad soyad", r => r.FullName), ("Telefon", r => r.Phone), ("E-posta", r => r.Email), ("Durum", r => r.IsActive ? "Aktif" : "Pasif"));
         body.Controls.Add(grid);
         var search = new TextBox { PlaceholderText = "Üye ara", Text = query, Width = 154, Margin = new Padding(2, 9, 5, 0) };
         var find = ActionButton("Ara", _ => { query = search.Text; return RefreshPage(); });
         search.KeyDown += (_, e) => { if (e.KeyCode == Keys.Enter) { e.SuppressKeyPress = true; find.PerformClick(); } };
-        tools.Controls.AddRange([search, find, ActionButton("Yeni üye", s => EditMember(s, null), true)]);
+        var filter = Options(["Tümü", "Aktif", "Pasif"], (int)memberFilter);
+        filter.AccessibleName = "Üye durumu filtresi";
+        filter.Width = 104;
+        filter.Margin = new Padding(2,9,6,0);
+        filter.SelectedIndexChanged += async (_,_) => await Run(_ => {
+            memberFilter = (MemberStatusFilter)filter.SelectedIndex;
+            query = search.Text;
+            return RefreshPage();
+        });
+        tools.Controls.AddRange([filter, search, find, ActionButton("Yeni üye", s => EditMember(s, null), true)]);
         Command<MemberDto>(grid, "Düzenle", EditMember);
         Command<MemberDto>(grid, "Üyelik başlat", (s, r) => Sell(s, r.Id));
-        Command<MemberDto>(grid, "Pasife al", (s, r) => Confirm(r.FullName + " • Pasife alma", () => s.GetRequiredService<MemberService>().DeactivateAsync(r.Id, Ct)));
-        Command<MemberDto>(grid, "Sil", (s, r) => Confirm(r.FullName + " • Silme", () => s.GetRequiredService<MemberService>().DeleteAsync(r.Id, Ct)));
-        status.Text = rows.Count + " kayıt   •   Geçmişi bulunan üyeler silinemez.";
+        var inactive = ActionButton("Pasife al", async s => {
+            if (grid.CurrentRow?.Tag is not MemberDto row) { Explain("Önce tablodan bir üye seçin."); return; }
+            if (!row.IsActive) { Explain("Bu üye zaten pasif. Aktifleştir seçeneğini kullanın."); return; }
+            await Confirm(row.FullName + " • Pasife alma", () => s.GetRequiredService<MemberService>().DeactivateAsync(row.Id,Ct));
+        });
+        var active = ActionButton("Aktifleştir", async s => {
+            if (grid.CurrentRow?.Tag is not MemberDto row) { Explain("Önce tablodan bir üye seçin."); return; }
+            await Confirm(row.FullName + " • Aktifleştirme", () => s.GetRequiredService<MemberService>().ActivateAsync(row.Id,Ct));
+        });
+        tools.Controls.AddRange([inactive,active]);
+        Command<MemberDto>(grid, "Sil", async (s, r) => {
+            var service = s.GetRequiredService<MemberService>();
+            if (await service.HasHistoryAsync(r.Id,Ct)) {
+                Explain("Bu üyenin geçmiş işlem kayıtları var. Kalıcı olarak silinemez. Geçmişi korumak için pasife alabilirsiniz.");
+                return;
+            }
+            await Confirm(r.FullName + " • Geri alınamaz kalıcı silme", () => service.DeleteAsync(r.Id,Ct));
+        });
+        void UpdateMemberActions() {
+            var row=grid.CurrentRow?.Tag as MemberDto;
+            inactive.Visible=row?.IsActive==true;
+            active.Visible=row?.IsActive==false;
+            status.Text=rows.Count+" kayıt   •   "+(row is {IsActive:false}
+                ? "Seçilen üye zaten pasif. Aktifleştir ile yeniden kullanabilirsiniz."
+                : "Geçmişi olan üyeler silinemez. Geçmişsiz silme onay gerektirir.");
+        }
+        grid.SelectionChanged += (_,_)=>UpdateMemberActions();
+        grid.CurrentCellChanged += (_,_)=>UpdateMemberActions();
+        UpdateMemberActions();
     }
     async Task EditMember(IServiceProvider sp, MemberDto? row)
     {
@@ -83,6 +120,7 @@ public sealed partial class MainForm
         var input = new MemberInput(name.Text.Trim(), phone.Text.Trim() is "" ? null : phone.Text.Trim(), mail.Text.Trim() is "" ? null : mail.Text.Trim());
         if (row == null) await service.CreateAsync(input, Ct); else await service.UpdateAsync(row.Id, input, Ct);
         query = "";
+        if (row is null) memberFilter = MemberStatusFilter.All;
         await RefreshPage();
     }
     async Task Plans(IServiceProvider sp)

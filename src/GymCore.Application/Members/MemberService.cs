@@ -36,21 +36,35 @@ public sealed class MemberService(
         }, ct);
     }
 
-    public async Task<IReadOnlyList<MemberDto>> ListAsync(string? search, CancellationToken ct)
+    public async Task<IReadOnlyList<MemberDto>> ListAsync(string? search, CancellationToken ct, MemberStatusFilter filter = MemberStatusFilter.All)
     {
+        if (!Enum.IsDefined(filter)) throw new ArgumentOutOfRangeException(nameof(filter));
         var result = await members.ListAsync(search, ct);
-        return result.Select(ToDto).ToArray();
+        return result.Where(member => filter == MemberStatusFilter.All ||
+            member.IsActive == (filter == MemberStatusFilter.Active)).Select(ToDto).ToArray();
     }
 
     public Task DeactivateAsync(long id, CancellationToken ct) => MutateAsync(async token =>
     {
         await unitOfWork.LockMemberAsync(id, token);
         var member = await members.GetAsync(id, token) ?? throw new DomainException("member.not_found");
+        if (!member.IsActive) throw new DomainException("member.already_inactive");
         if (await attendance.FindOpenByMemberAsync(id, token) is not null)
             throw new DomainException("member.open_visit");
         member.Deactivate();
         return true;
     }, ct);
+
+    public Task ActivateAsync(long id, CancellationToken ct) => MutateAsync(async token =>
+    {
+        await unitOfWork.LockMemberAsync(id, token);
+        var member = await members.GetAsync(id, token) ?? throw new DomainException("member.not_found");
+        if (member.IsActive) throw new DomainException("member.already_active");
+        member.Activate();
+        return true;
+    }, ct);
+
+    public Task<bool> HasHistoryAsync(long id, CancellationToken ct) => members.HasHistoryAsync(id, ct);
 
     public Task DeleteAsync(long id, CancellationToken ct) => MutateAsync(async token =>
     {
