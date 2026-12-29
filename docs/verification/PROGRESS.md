@@ -314,3 +314,11 @@ MainForm yedi ekran için ortak kalır. İbare genişliği sabitlendi. Eski GymC
 - parity-20261229-c ve parity-standard-20261229 WinForms denemeleri çıkış 0. Yedi ekran aynı izole veritabanıyla kontrol ağacı, yerleşim, renk, font ve tablo verileri açısından eşleşti. Satış, ödeme, ziyaret, PDF ve gerçek Gemini akışları her iki UI modunda denendi. Üretim veritabanında yazma yok.
 - Setup yeniden derlendi. Önceki yerel kurulum yedeklendi. Boş hedefe kurulum çıkışı 0. Paketle kurulu dosyalar eşleşti. İki kısayoldan ilk açılışta altı Dashboard bölümü doğrulandı.
 - Rapora 28. sayfada iki modun aynı sentetik veriyle karşılaştırması eklendi. DevExpress istisnası beklemeye devam eder.
+
+### T04 · 29 Aralık · Ödeme, menü ve dondurma
+
+- Yeni Domain MembershipFreeze geçmişi, Application kilitli işlemleri ve altıncı tablo migrasyonu eklendi. Kısmi/tam ödeme güncel bakiye ile çalışır; borç yok, iptal ve seçim hataları açıklanır. Sol menü ikonları kaldırıldı, ana logo korundu.
+- Release çözüm derlemesi 0 hata/uyarı; birim 94/94; tüm PostgreSQL entegrasyonları 59/59.
+- freeze-demo-verified ve freeze-standard-verified WinForms komutları çıkış 0. Doğrulanan düğmeler button-checks/demo.json ve standard.json içinde. Kayıt, paket, satış, yenileme, iptal, tam/kısmi/sıfır ödeme, borçsuz satır, dondurma, erken kaldırma, geçmiş, açık ziyaret reddi, donmuş giriş reddi, çakışma, Gemini, PDF ve tüm Yenile düğmeleri test edildi.
+- tools/GymCore.Migrate yalnız incelenmiş tek migrasyonu yerel gymcore ve gymcore_demo hedeflerinde uygular. İkisi pg_dump ile yedeklendi; pg_restore --list başarılı. Yeni tablo eklendi. Beş eski tablonun satır özetleri değişmedi. Tekrar komutları no-change sonucu verdi.
+- Son Setup.exe boş yerel hedefe kuruldu, 354 dosya paketle eşleşti. İki kısayoldan açılış ve menüler doğrulandı. Temiz Windows ve bütün DPI senaryoları yeniden doğrulanmış sayılmadı.

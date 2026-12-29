@@ -310,3 +310,9 @@ Kullanıcının verdiği `GymCore-AI.ico`, EXE/MSBuild, ortak form başlık/gör
 Kullanıcı yeni demo gereksinimlerini verdi ve geçerli DevExpress yetkisi henüz bulunmadığı için yalnız bağımsız hazırlıklara devamı seçti. Ayrı `gymcore_demo` girişi, 15 kişi/3 paket ve ilişkili tarih/ödeme/ziyaret senaryosu, tekrar/eşzamanlı seed koruması, CLI ve yeni demo-only test şemaları eklendi. Üretim/test validatörleri veya şema değiştirilmedi. 74 birim ve yeni demo grubunda 5 entegrasyon testi PASS; korunan iki DB'nin iş tablosu hash'leri aynı. Gerçek demo metrik PDF'si ve gerçek Gemini adaptör yanıtı doğrulandı. Bu iki çıktı UI testi değildir.
 
 Final PDF 32 sayfaya güncellendi; son iki sayfa demo kanıtı ve gerçek PDF örneğidir. Yeni plan [demo hazırlığı](2026-12-27-demo-preparation-plan.md) ve kanıt [DEMO-PREPARATION.md](../../verification/DEMO-PREPARATION.md) içinde. Menü/düğme düzeltmeleri, seçili üye UI satışı, global UI yenileme, hazır GUI demo kısayolu/banner, ekran görüntüleri ve canlı/DPI kabulü henüz yapılmadı. T04 final kabulü **BLOCKED** kalır.
+
+## 29 Aralık · Kullanıcının onayladığı son ek kapsam
+
+WinForms alternatifinde üyelik dondurma ve erken kaldırma eklendi. Bu kullanıcı isteği önceki kapsamı genişletir. Geçen takvim günleri kadar uzatma, giriş engeli, dondurma geçmişi ve üye kilidi altında çakışma denetimi uygulanır. Ödeme uyarıları ve menü hizalaması düzeltildi. İki mod ortak kaynaktır. Ana dal ve DevExpress kolu korunur. Akademik DevExpress istisnası açık kalır.
+
+Kanıtlar PROGRESS.md, MembershipFreezeTests, PresentationDemoIntegrationTests ve button-checks kayıtlarındadır.

@@ -9,7 +9,7 @@
 | DevExpress | s. 4, 23 ve sunum s. 3 | **Karşılanmadı.** Standart WinForms için öğretim elemanı onayı yok. |
 | Amaç, kapsam, ihtiyaçlar ve Gantt | s. 4–6 | Dört günlük plan ve sonraki doğrulama ayrıldı. |
 | UML ve OOP | s. 7–12 | Class, Use Case, Activity, Sequence ve Interaction ile gerçek kod örnekleri |
-| CRUD, ilişkiler ve doğrulama | s. 13–21 | Formlar, iş kuralları ve beş tablonun ER şeması |
+| CRUD, ilişkiler ve doğrulama | s. 13–21 | Formlar, iş kuralları ve altı tablonun ER şeması |
 | Yapay zekâ | s. 2 ve 20 | Gerçek Gemini yanıtı, yalnız toplu ölçümler. Geliştirmedeki yapay zekâ desteği açıklandı. |
 | PDF ve kurulum | s. 22, 24–25 | [PDF örneği](standard/GymCore-Demo.pdf), [kurulum ekranları](standard/screens) ve x64 kurucu |
 | Zorluklar, ilave modüller, sonuç ve kaynaklar | s. 23, 26–27 | Teknik değerlendirme ve sınırlamalar |
@@ -23,3 +23,8 @@ Föy §5 yapay zekâyı bonus olarak anarken §2.5 ve rubrik zorunlu tutuyor. Bu
 Standard ve Demo aynı exe, MainForm ve yedi ekranı kullanır. Mod yalnız veri bağlantısını ve Demo etiketini belirler. İki mod aynı sentetik veriyle konum, boyut, renk, yazı tipi, düğme ve tablo bakımından eşleşti. Gerçek gymcore içeriğiyle gymcore_demo içeriğinin farklı görünmesi beklenir. Eski DevExpress kısayolu yerelde arşivlendi.
 
 [Karşılaştırma](standard/screens/mode-comparison.png) ve final raporundaki 28. sayfa aynı test verisiyle iki arayüzü gösterir. Setup.exe bu sürüm için yeniden derlendi ve kuruldu. Temiz Windows işletim sistemi testi yapılmadı.
+
+
+## Üyelik dondurma ve son testler
+
+30 sayfalık güncel raporun 7–11. sayfaları yeni UML diyagramlarını, 21. sayfası altı tablonun ER şemasını, 29–30. sayfaları dondurma ekranları ve ödeme kontrollerini içerir. 94 birim ve 59 PostgreSQL entegrasyon testi geçti. Canlı düğme denemeleri [Demo](../verification/button-checks/demo.json) ve [Standard](../verification/button-checks/standard.json) dosyalarında kayıtlıdır. Bu dosyalar yalnız sentetik şema denemelerini listeler. Üretimde iş verisi değiştirilmedi.

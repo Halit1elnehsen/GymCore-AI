@@ -12,3 +12,6 @@ Tarihler, üyelikler ve ziyaretler zamanla değişir. Tekrar satıştan önce me
 ## Öğrencinin doğruladığı katkılar
 
 Gereksinimler, mimari ve teknoloji seçimi, dört günlük plan ve iş kurallarında aktif rol aldım. PostgreSQL kurulumunu yaptım, uygulamayı manuel test edip belirlediğim hataların düzeltilmesini sağladım. Clean Architecture, OOP, ilişkisel veritabanı, Gemini API, GitHub ve test konularında bilgi edindim. Kod ve teknik belgelerde yapay zekâ desteği kullandım.
+
+
+Dondurmayı gösterirken açık ziyareti önce kapatın. Yeni satışı Dondur ile beklemeye alın, giriş denemesindeki açıklamayı gösterin ve Dondurmayı kaldır ile devam edin. Aynı gün kaldırmada bitiş tarihinin uzamamasını, Dondurma geçmişi ekranında nedenin korunmasını açıklayın. Bu sunumu yalnız Demo veritabanında yapın.

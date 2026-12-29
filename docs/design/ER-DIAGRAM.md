@@ -8,6 +8,7 @@ erDiagram
     MEMBERSHIP_PLANS ||--o{ MEMBERSHIPS : defines
     MEMBERSHIPS ||--o{ PAYMENTS : receives
     MEMBERSHIPS ||--o{ CHECK_INS : authorizes
+    MEMBERSHIPS ||--o{ MEMBERSHIP_FREEZES : suspends
     MEMBERS {
         bigint id PK
         varchar(120) full_name
@@ -34,6 +35,15 @@ erDiagram
         numeric agreed_price "12,2"
         timestamptz cancelled_at "nullable"
         timestamptz created_at
+    }
+    MEMBERSHIP_FREEZES {
+        bigint id PK
+        bigint membership_id FK
+        date start_date
+        date end_date_exclusive
+        varchar(300) reason
+        timestamptz created_at
+        date released_on "nullable"
     }
     PAYMENTS {
         bigint id PK
@@ -63,3 +73,10 @@ Kaynak: tasarım belgesi §6–7; https://sporsis.com/ (işlevsel referans, şem
 ## Gün 4 şema kontrolü — 13.12.2026
 
 Mermaid diyagramı ve üretilmiş PNG, EF Core entity configuration dosyaları, migration'lar ve PostgreSQL testleriyle karşılaştırıldı. Beş tablo, kolon adları/türleri, FK bağlantıları ve indeksler aynı kaldı; T04'te yeni migration gerekmediği için ER yapısı değişmedi. Kaynak DOT dosyası ve PNG aynı şema görünümünü korur. Güncel PostgreSQL/EF Core sürüm bilgisi yukarıda düzeltildi.
+
+
+## 29 Aralık · Üyelik dondurma
+
+Yeni membership_freezes tablosu üyelik başına geçmişi korur. Başlangıç dahil, bitiş hariçtir. released_on erken kaldırma günüdür. Uzatma başlangıçta ayrılır, erken kaldırmada yalnız geçen günler bırakılır. Aynı gün kaldırmada uzatma sıfırdır. Geleceğe planlanan dondurma kaldırılabilir. Üye kilidi altında süre uzatımı başka üyelikle çakışıyorsa tüm işlem reddedilir.
+
+Yeni migrasyon yalnız bu tabloyu, kısıtları ve indeksini ekler. Mevcut beş tablodaki satırlar değişmez. Güncel PNG ve UML PDF, render_diagrams.py ile üretilir.

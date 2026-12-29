@@ -8,7 +8,7 @@ Tek şubeli spor salonunda kişi ve paket kayıtlarını, üyelik satışların�
 
 ## Teslim dosyaları
 
-- [Windows x64 kurulum paketi ve SHA-256](https://github.com/Halit1elnehsen/GymCore-AI/releases/tag/winforms-preview-20261229) · İmzasız teknik ön sürüm
+- [Windows x64 kurulum paketi ve SHA-256](https://github.com/Halit1elnehsen/GymCore-AI/releases/tag/winforms-freezing-preview-20261229) · İmzasız teknik ön sürüm
 - [Final raporu](docs/report/standard/GymCore-Final.pdf) · [Uygulamanın PDF çıktısı](docs/report/standard/GymCore-Demo.pdf)
 - [PowerPoint](docs/report/GymCore-AI-Sunum.pptx) · [Canlı gösterim](docs/report/SUNUM.md)
 - [Gerçek ekranlar](docs/report/standard/screens) · [ER veri modeli](docs/design/ER-DIAGRAM.md) · [Gereksinim karşılaştırması](docs/report/REPORT.md)
@@ -45,6 +45,23 @@ dotnet ef database update --project src/GymCore.Infrastructure --startup-project
 6. GitHub paketinin SHA-256 özetini `Get-FileHash .\Setup.exe` ile kontrol edin. [Kurulum istemini](docs/report/standard/screens/install.png) inceleyip Tamam'a basın. [Sonuç penceresini](docs/report/standard/screens/complete.png) kapatın. Paket kullanıcı profilinde Programs altında GymCore Standard klasörüne kurulur. Var olan kurulum veya kısayolların üzerine yazmaz.
 7. **GymCore AI Demo** simgesinde SENTETİK DEMO ibaresini kontrol edin. **GymCore AI Standard** gerçek salon verilerine bağlanır. Demo doğrulanamazsa gerçek veritabanına geri dönüş yapılmaz.
 
+## Üyelik dondurma ve ödeme
+
+Üyelikler ekranındaki Dondur, Dondurmayı kaldır ve Dondurma geçmişi aynı kişi ve sözleşme kimliğiyle çalışır. Başlangıç dahil, bitiş hariçtir. Dondurma sırasında giriş engellenir. Bitiş tarihi planlanan günler kadar uzar, erken kaldırmada yalnız geçen günler korunur. Aynı gün kaldırmada uzatma sıfırdır. Açık ziyaret, geçersiz tarih, boş neden ve başka üyelikle çakışma reddedilir.
+
+Ödeme al güncel üyelik bakiyesini yeniden okur. Kısmi ve tam tahsilat sonrası bakiye yenilenir. Borcu olmayan ve iptal edilmiş sözleşmelerde açıklama gösterilir.
+
+### Mevcut kurulumun veri şemasını yükseltme
+
+Yeni sürüm membership_freezes tablosunu gerektirir. Eski uygulamaları kapatıp kaynak klasöründe aşağıdaki komutları çalıştırın. Araç yalnız bu incelenmiş ek migrasyonu, doğrulanmış yerel hedefte uygular. Önce PostgreSQL 18 pg_dump ile yedek alır, yedeği doğrular ve mevcut iş satırlarının özetlerini karşılaştırır. Yedekler kullanıcı profilinde GymCore/Backups altında korunur. Şifre ve bağlantı bilgileri yazdırılmaz. Yeni bilgisayarda ilk kurulum için yukarıdaki veri hazırlığı geçerlidir.
+
+```powershell
+dotnet run --project tools/GymCore.Migrate -c Release -- gymcore
+dotnet run --project tools/GymCore.Migrate -c Release -- gymcore_demo
+```
+
+Kurucu var olan uygulama klasörünün üzerine yazmaz. Yükseltirken önce mevcut uygulama klasörünü ve iki kısayolu yedekleyin. Veritabanını silmeyin. SQL incelemesi için [migrasyon](docs/verification/migrations/AddMembershipFreezes.sql), düğme kontrolleri için [test kaydı](docs/verification/button-checks) bulunur.
+
 ## Geliştirme ve test
 
 Visual Studio 2026 veya .NET 10 CLI ile çalışın. Formlar kısa ömürlü servis kapsamı açar. Application işlem akışlarını ve arayüzleri, Domain üyelik ve ödeme kurallarını, Infrastructure EF Core, Npgsql, QuestPDF ve Gemini erişimini içerir.
@@ -60,4 +77,4 @@ dotnet run --project tests/GymCore.WinFormsSmoke -c Release -- tmp/ilk-deneme
 
 WinForms testi etkileşimli Windows oturumu, yeni bir çıktı klasörü, demo şemasını oluşturma izni ve gerçek Gemini erişimi gerektirir. Ağ çağrısı kullanım kotası tüketebilir. Test yalnız kendi geçici şemasını siler. Diğer entegrasyon testleri ayrıca ayrılmış `gymcore_test` ayarı gerektirir. Uygulama dağıtımı için kurulum betiğinin ürettiği setup klasörünü kullanın.
 
-Son kontrolde 79 birim ve 54 PostgreSQL entegrasyon testi geçti. Standard ve Demo formları geçici sentetik şemada uçtan uca denendi. Normal veritabanında yalnız açılış ve okuma kontrolü yapıldı. Yalıtılmış satış denemesi 11 aktif üyeden 12'ye ve 18.900 TL'den 21.900 TL'ye geçişi açıklar. Günlük değerler zamanla değişir.
+Son kontrolde 94 birim ve 59 PostgreSQL entegrasyon testi geçti. Standard ve Demo formları geçici sentetik şemada uçtan uca denendi. Normal veritabanında yalnız açılış ve okuma kontrolü yapıldı. Yalıtılmış satış denemesi 11 aktif üyeden 12'ye ve 18.900 TL'den 21.900 TL'ye geçişi açıklar. Günlük değerler zamanla değişir.
