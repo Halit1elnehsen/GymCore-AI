@@ -1,0 +1,30 @@
+{
+  "Mode": "Demo",
+  "Passed": true,
+  "SyntheticSchema": true,
+  "AiVerified": true,
+  "AiSkipped": false,
+  "AiOnly": false,
+  "DetailsOnly": false,
+  "AppearanceOnly": true,
+  "SpinnerVerified": true,
+  "Actions": [
+    "Genel Bak\u0131\u015F",
+    "Gece modu",
+    "\u00DCyeler",
+    "Paketler",
+    "\u00DCyelikler",
+    "\u00D6demeler",
+    "Giri\u015F / \u00C7\u0131k\u0131\u015F",
+    "AI Asistan",
+    "\u00DCyeler",
+    "\u00DCye detaylar\u0131 / member-details",
+    "Duruma uygun \u0130\u015Flemler men\u00FCs\u00FC",
+    "\u00DCyelikler",
+    "\u0130\u015Flemler / \u00DCyelik detaylar\u0131 / membership-details",
+    "AI Asistan",
+    "Analiz olu\u015Ftur",
+    "Analiz olu\u015Ftur",
+    "G\u00FCnd\u00FCz modu"
+  ]
+}

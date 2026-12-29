@@ -8,7 +8,7 @@ Tek şubeli spor salonunda kişi ve paket kayıtlarını, üyelik satışların�
 
 ## Teslim dosyaları
 
-- [Windows x64 kurulum paketi ve SHA-256](https://github.com/Halit1elnehsen/GymCore-AI/releases/tag/winforms-daily-preview-20261229) · İmzasız teknik ön sürüm
+- [Windows x64 kurulum paketi ve SHA-256](https://github.com/Halit1elnehsen/GymCore-AI/releases/tag/winforms-appearance-preview-20261229) · İmzasız teknik ön sürüm
 - [Final raporu](docs/report/standard/GymCore-Final.pdf) · [Uygulamanın PDF çıktısı](docs/report/standard/GymCore-Demo.pdf)
 - [PowerPoint](docs/report/GymCore-AI-Sunum.pptx) · [Canlı gösterim](docs/report/SUNUM.md)
 - [Gerçek ekranlar](docs/report/standard/screens) · [ER veri modeli](docs/design/ER-DIAGRAM.md) · [Gereksinim karşılaştırması](docs/report/REPORT.md)
@@ -100,3 +100,9 @@ WinForms testi etkileşimli Windows oturumu, yeni bir çıktı klasörü, demo �
 Son kontrolde 95 birim ve 61 PostgreSQL entegrasyon testi geçti. Standard ve Demo formları geçici sentetik şemada uçtan uca denendi. Normal veritabanında yalnız açılış ve okuma kontrolü yapıldı. Yalıtılmış satış denemesi 11 aktif üyeden 12'ye ve 18.900 TL'den 21.900 TL'ye geçişi açıklar. Günlük değerler zamanla değişir.
 
 Günlük arayüz kontrolü her modda 86 işlem eylemi, dokuz detay eylemi ve iki gerçek AI eylemi olarak ayrı kaydedildi. --skip-ai kaydı başarılı AI analizi anlamına gelmez. İki ayrı --ai-only kontrolünde gerçek yanıt doğrulandı.
+
+## Gece modu ve akıcı geri bildirim
+
+Sol menüden Gece modu/Gündüz modu arasında geçiş yapabilirsiniz. Tercih bilgisayarınızdaki kullanıcı profilinde saklanır. AI analizi sırasında dönen halka, geçen süre ve bekleme açıklaması görünür; istek bittiğinde gerçek sonuç gösterilir. Yapay bekleme süresi yoktur. Ekran geçişleri kısadır ve Windows'un hareket tercihine uyar.
+
+[Canlı test kanıtları ve gece modu görüntüsü](docs/verification/APPEARANCE.md)

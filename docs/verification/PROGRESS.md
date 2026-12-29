@@ -345,3 +345,9 @@ Eski oturumun fingerprint dosyasına göre gymcore üyeler ve paketler tablolar�
 - Bu çalışma için alınan okuma özetiyle karşılaştırmada gymcore, gymcore_demo ve gymcore_test satır özetleri değişmedi. Yazma testleri ayrı sentetik şemalarda yapıldı. Yeni temiz Windows veya bağımsız DPI testi yapılmış sayılmaz.
 
 Yayın tamamlandı. Kaynak değişikliği 07aa411, kanıt/belgeler 81d617f. winforms-daily-preview-20261229 teknik ön sürümünün beş teslim dosyası GitHub SHA-256 değerleriyle eşleşti. Setup.exe SHA-256 bb855ee8f8be383444fd30197b272e49ea93ef1ef5773434a557183ec747836f. main ve review/demo-dashboard commitleri korunmuştur. Akademik istisna ve doğrulanmayan DPI/temiz Windows senaryoları açık kalır.
+
+### T04 · 29 Aralık · Gece modu ve hareketli geri bildirim
+
+Ortak gündüz/gece paleti ve yerel tercih, 180 ms sayfa belirme efekti ve gerçek Gemini isteği süresince dönen halka eklendi. Veritabanı veya servis kuralları değişmedi. UI/UX Pro Max yükleme ve azaltılmış hareket önerileri uygulandı.
+
+Release 0 hata/uyarı, birim 95/95 ve PostgreSQL 61/61 geçti. İki modda --appearance-only gerçek Gemini, ilerleyen halka, kilitli tarihler/düğme ve sonuç sonrası duran timer doğrulandı. Ayrı --skip-ai regresyonları 86'şar eylemle geçti. Başarısız ilk görsel kontroldeki açık tablo satırları düzeltildi; yalnız son kanıtlar yayımlandı. Kurulu Standard ve Demo kısayolları açıldı, tema değişimi doğrulandı. Setup 354 dosyayla eşleşti. Üç veritabanı kayıt özeti değişmedi. Temiz Windows ve yeni DPI matrisi iddiası yok. Ayrıntılar APPEARANCE.md içinde.
