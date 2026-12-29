@@ -316,3 +316,7 @@ Final PDF 32 sayfaya güncellendi; son iki sayfa demo kanıtı ve gerçek PDF ö
 WinForms alternatifinde üyelik dondurma ve erken kaldırma eklendi. Bu kullanıcı isteği önceki kapsamı genişletir. Geçen takvim günleri kadar uzatma, giriş engeli, dondurma geçmişi ve üye kilidi altında çakışma denetimi uygulanır. Ödeme uyarıları ve menü hizalaması düzeltildi. İki mod ortak kaynaktır. Ana dal ve DevExpress kolu korunur. Akademik DevExpress istisnası açık kalır.
 
 Kanıtlar PROGRESS.md, MembershipFreezeTests, PresentationDemoIntegrationTests ve button-checks kayıtlarındadır.
+
+## 29 Aralık · Günlük kullanım arayüz düzenlemesi
+
+Kullanıcı onayıyla ana düğmeler sadeleştirildi, ikincil işlemler menülere ve geçmiş detay sekmelerine taşındı. İş kuralları ve veri modeli korunur. Bağımsız Yenile düğmesi yerine işlem, arama/filtre ve ekran seçimi yeniler. Standart WinForms için akademik DevExpress istisnası açık kalır. Güncel kanıt BUTTON-CHECKS.md içindedir.

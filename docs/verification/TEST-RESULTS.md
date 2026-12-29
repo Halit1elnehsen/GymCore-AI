@@ -128,3 +128,7 @@ Dashboard iptal kaynağının iki farklı kapanış yolunda dispose edilmesi kay
 - Demo metrikleriyle gerçek Gemini adaptörü 3104 ms'de doğrulanmış yanıt döndürdü. Gerçek demo PDF'si 45838 bayt/1 sayfa; strict parser ve 150 DPI görsel kontrol PASS. GUI testi değildir.
 - Final rapor 32 sayfa; tamamı 90 DPI, 3/31/32 ayrıca 145 DPI görsel incelendi. Eski UI görseli eklenmedi; yeni görsel yalnız gerçek demo PDF önizlemesidir.
 - Güncel DevExpress UI, tüm düğmelerin canlı testi, menü düzeltmesi, seçili üyeden satış UI'si, global UI refresh, uygulama PDF düğmesi, gerçek GUI demo kısayolu/banner ve DPI kabulü açık. [Bağımsız kanıt](DEMO-PREPARATION.md) ve [kaynak UX envanteri](UX-WORKFLOW-AUDIT.md).
+
+## Günlük kullanım arayüzü, 29 Aralık
+
+95 birim ve 61 PostgreSQL entegrasyon testi geçti. İşlem, detay ve AI kontrolleri ayrı kanıt dosyalarıyla doğrulandı. BUTTON-CHECKS.md güncel menü ve düğme eşlemesini içerir. Ana UI akışındaki AiSkipped=true kaydı AI doğrulaması olarak yorumlanmamalıdır. Ayrı iki AiVerified=true kaydı gerçek yanıt kanıtıdır.

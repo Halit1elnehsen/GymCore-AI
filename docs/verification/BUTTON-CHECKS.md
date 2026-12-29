@@ -1,20 +1,24 @@
-# Canlı düğme kontrolleri
+# Günlük arayüzün canlı kontrolleri
 
-29 Aralık, Standard ve Demo ortak Windows Forms UI. Yerel çalışma saatini kullanan ayrı sentetik şemalarda denendi. JSON kayıtları beklenen pencere, açıklama ve veri sonucunun doğrulanmasından sonra eylemi listeler. Gerçek salon kayıtlarında satış veya ödeme denemesi yapılmadı.
+Standard ve Demo aynı MainForm, menü ve detay kaynaklarını kullanır. Yazma kontrolleri ayrı sentetik şemalarda yapıldı.
 
-| Ekran | Canlı doğrulanan düğmeler |
-|---|---|
-| Genel Bakış | Haftalık giriş, Aylık gelir, Üyeliği yenile, Hızlı giriş, Yenile |
-| Üyeler | Ara, Yeni üye, Düzenle, Üyelik başlat, Pasife al, Aktifleştir, Sil, Tümü/Aktif/Pasif, Yenile |
-| Paketler | Yeni paket, Düzenle, Pasife al, Sil, Yenile |
-| Üyelikler | Yeni satış, Üyeliği yenile, Dondur, Dondurmayı kaldır, Dondurma geçmişi, İptal et, Ödeme al, Ödeme geçmişi, Yenile |
-| Ödemeler | Ödeme al, Ödeme geçmişi, Yenile |
-| Giriş/Çıkış | Giriş yap, Çıkış yap, Yenile |
-| AI Asistan | Analiz oluştur, Yenile |
-| Ortak | Sol menünün yedi seçeneği, PDF raporu, formlardaki Kaydet/Vazgeç, onay pencereleri |
+| Ekran | Ana eylemler | İşlemler veya detaylar |
+|---|---|---|
+| Üyeler | Yeni üye, Üye detayları, Düzenle, İşlemler | Duruma göre Aktifleştir/Pasife al, Sil. Detayda Yeni üyelik ve geçmiş sekmeleri |
+| Paketler | Yeni paket, Düzenle, İşlemler | Pasife al, Sil. Pasif pakette açıklama |
+| Üyelikler | Yeni üyelik, Üyeliği yenile, Ödeme al, İşlemler | Üyelik detayları, Dondur/Kaldır, koşullu İptal |
+| Ödemeler | Ödeme al, Ödeme detayları | Seçili sözleşmenin ödeme/dondurma geçmişi |
+| Dashboard | Haftalık giriş, Aylık gelir, Üyeliği yenile, Hızlı giriş | Veritabanından güncel ölçümler |
+| Giriş/Çıkış | Giriş yap, Çıkış yap | Geçerli/donmuş üyelik denetimleri |
+| AI Asistan | Analiz oluştur | Gerçek Gemini yanıtı, yoğunluk açıklaması |
+| Ortak | PDF raporu, menü seçenekleri, Kaydet/Vazgeç/Kapat | Onay ve işlem açıklamaları |
 
-Sıfır ödeme, sıfır bakiye, iptal edilmiş üyelik, seçimsiz işlem, açık ziyaret, boş dondurma nedeni, mevcut dondurma ve tarih çakışması açıklamaları kontrol edildi. Dondurulmuş üyeye giriş reddedildi. Erken kaldırma sonrası giriş/çıkış ve geçmişin korunması doğrulandı. Kısmi nakit ve tam kart tahsilatı sonrası Dashboard toplamı 21.900 TL oldu.
+Bağımsız Yenile ve Ara düğmesi yoktur. Ad yazılınca arama çalışır. İşlemlerden ve ekran seçiminden sonra liste güncellenir.
 
-[Demo eylemleri](button-checks/demo.json) ve [Standard eylemleri](button-checks/standard.json).
+## Kanıt dosyaları
 
-Son üye durumu kontrolünde her modda 91 eylem geçti. Aktifleştirme, arama ve durum filtresinin kesişimi, silmeyi reddetme ve geçmişi olan üyeyi silme engeli doğrulandı.
+- [Demo işlem akışı](button-checks/demo.json) ve [Standard işlem akışı](button-checks/standard.json) her biri 86 doğrulanmış eylem içerir. Bu iki kayıtta AI bilinçli olarak ayrı tutuldu, AiVerified=false ve AiSkipped=true.
+- [Demo AI](button-checks/demo-ai.json) ve [Standard AI](button-checks/standard-ai.json) gerçek yanıtı ayrı doğrular. İkisinde de Passed=true ve AiVerified=true.
+- [Demo detayları](button-checks/demo-details.json) ve [Standard detayları](button-checks/standard-details.json) Kapat düğmesi, sekmeler ve pasif üyedeki satış açıklamasını ayrıca doğrular.
+
+Bir AI denemesinde hizmet yoğunluğu hatası görüldü. Başarısız çalıştırma güncel başarılı kayıt olarak kullanılmadı. Daha sonraki gerçek çağrılar iki modda da başarılı oldu.

@@ -1,0 +1,12 @@
+{
+  "Mode": "Demo",
+  "Passed": true,
+  "SyntheticSchema": true,
+  "AiVerified": true,
+  "AiSkipped": false,
+  "AiOnly": true,
+  "Actions": [
+    "AI Asistan",
+    "Analiz olu\u015Ftur"
+  ]
+}

@@ -8,7 +8,7 @@ Tek şubeli spor salonunda kişi ve paket kayıtlarını, üyelik satışların�
 
 ## Teslim dosyaları
 
-- [Windows x64 kurulum paketi ve SHA-256](https://github.com/Halit1elnehsen/GymCore-AI/releases/tag/winforms-members-preview-20261229) · İmzasız teknik ön sürüm
+- [Windows x64 kurulum paketi ve SHA-256](https://github.com/Halit1elnehsen/GymCore-AI/releases/tag/winforms-daily-preview-20261229) · İmzasız teknik ön sürüm
 - [Final raporu](docs/report/standard/GymCore-Final.pdf) · [Uygulamanın PDF çıktısı](docs/report/standard/GymCore-Demo.pdf)
 - [PowerPoint](docs/report/GymCore-AI-Sunum.pptx) · [Canlı gösterim](docs/report/SUNUM.md)
 - [Gerçek ekranlar](docs/report/standard/screens) · [ER veri modeli](docs/design/ER-DIAGRAM.md) · [Gereksinim karşılaştırması](docs/report/REPORT.md)
@@ -45,9 +45,22 @@ dotnet ef database update --project src/GymCore.Infrastructure --startup-project
 6. GitHub paketinin SHA-256 özetini `Get-FileHash .\Setup.exe` ile kontrol edin. [Kurulum istemini](docs/report/standard/screens/install.png) inceleyip Tamam'a basın. [Sonuç penceresini](docs/report/standard/screens/complete.png) kapatın. Paket kullanıcı profilinde Programs altında GymCore Standard klasörüne kurulur. Var olan kurulum veya kısayolların üzerine yazmaz.
 7. **GymCore AI Demo** simgesinde SENTETİK DEMO ibaresini kontrol edin. **GymCore AI Standard** gerçek salon verilerine bağlanır. Demo doğrulanamazsa gerçek veritabanına geri dönüş yapılmaz.
 
+## Günlük kullanım
+
+| Ekran | Ana düğmeler |
+|---|---|
+| Üyeler | Yeni üye, Üye detayları, Düzenle, İşlemler |
+| Paketler | Yeni paket, Düzenle, İşlemler |
+| Üyelikler | Yeni üyelik, Üyeliği yenile, Ödeme al, İşlemler |
+| Ödemeler | Ödeme al, Ödeme detayları |
+
+Aktifleştirme, pasifleştirme ve silme İşlemler menüsündedir. Üyelik menüsü duruma göre Dondur, Dondurmayı kaldır veya İptal et sunar. Geleceğe planlanan dondurma da buradan kaldırılabilir.
+
+Üye detaylarında o kişiye ait kayıtlar ve Yeni üyelik işlemi bulunur. Üyelik detaylarına İşlemler menüsünden ulaşılır. Ödeme ve dondurma geçmişleri detay sekmelerindedir. Ad araması yazıldıkça çalışır. Liste işlem, arama, filtre ve ekran seçimi sonrasında güncellenir. Seçili kayıt listede kalıyorsa seçimi korunur.
+
 ## Üye durumları ve güvenli silme
 
-Üyeler ekranında Tümü, Aktif ve Pasif filtreleri ad aramasıyla birlikte çalışır. Pasif satırda Aktifleştir görünür, Pasife al gizlenir ve açıklama gösterilir. Aktifleştirme mevcut kişiyi ve işlem geçmişini korur, yeni üyelik oluşturmaz. Geçmişsiz kayıt yalnız açık onayla silinir. İptal edilmiş üyelik dahil herhangi bir işlem geçmişi varsa kalıcı silme engellenir. Kontrol üye kilidi altında yeniden yapılır.
+Üyeler ekranında Tümü, Aktif ve Pasif filtreleri ad aramasıyla birlikte çalışır. Pasif satırın İşlemler menüsünde Aktifleştir görünür, Pasife al sunulmaz ve açıklama gösterilir. Aktifleştirme mevcut kişiyi ve işlem geçmişini korur, yeni üyelik oluşturmaz. Geçmişsiz kayıt yalnız açık onayla silinir. İptal edilmiş üyelik dahil herhangi bir işlem geçmişi varsa kalıcı silme engellenir. Kontrol üye kilidi altında yeniden yapılır.
 
 ## Üyelik dondurma ve ödeme
 
@@ -76,9 +89,14 @@ dotnet run --project src/GymCore.Presentation -c Release -- --demo
 dotnet test tests/GymCore.UnitTests -c Release
 dotnet test tests/GymCore.IntegrationTests -c Release --filter FullyQualifiedName~PresentationDemoIntegrationTests
 dotnet run --project tests/GymCore.WinFormsSmoke -c Release -- tmp/ilk-deneme
+# UI ve dış servisi ayrı denemek için yeni boş klasörler kullanın.
+dotnet run --project tests/GymCore.WinFormsSmoke -c Release -- tmp/ui-denemesi --skip-ai
+dotnet run --project tests/GymCore.WinFormsSmoke -c Release -- tmp/ai-denemesi --ai-only
 ./packaging/StandardSetup/Build.ps1
 ```
 
 WinForms testi etkileşimli Windows oturumu, yeni bir çıktı klasörü, demo şemasını oluşturma izni ve gerçek Gemini erişimi gerektirir. Ağ çağrısı kullanım kotası tüketebilir. Test yalnız kendi geçici şemasını siler. Diğer entegrasyon testleri ayrıca ayrılmış `gymcore_test` ayarı gerektirir. Uygulama dağıtımı için kurulum betiğinin ürettiği setup klasörünü kullanın.
 
 Son kontrolde 95 birim ve 61 PostgreSQL entegrasyon testi geçti. Standard ve Demo formları geçici sentetik şemada uçtan uca denendi. Normal veritabanında yalnız açılış ve okuma kontrolü yapıldı. Yalıtılmış satış denemesi 11 aktif üyeden 12'ye ve 18.900 TL'den 21.900 TL'ye geçişi açıklar. Günlük değerler zamanla değişir.
+
+Günlük arayüz kontrolü her modda 86 işlem eylemi, dokuz detay eylemi ve iki gerçek AI eylemi olarak ayrı kaydedildi. --skip-ai kaydı başarılı AI analizi anlamına gelmez. İki ayrı --ai-only kontrolünde gerçek yanıt doğrulandı.

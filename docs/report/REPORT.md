@@ -27,6 +27,9 @@ Standard ve Demo aynı exe, MainForm ve yedi ekranı kullanır. Mod yalnız veri
 
 ## Üyelik dondurma ve son testler
 
-31 sayfalık güncel raporun 7–11. sayfaları yeni UML diyagramlarını, 21. sayfası altı tablonun ER şemasını, 29–30. sayfaları dondurma ekranları ve ödeme kontrollerini içerir. 95 birim ve 61 PostgreSQL entegrasyon testi geçti. Canlı düğme denemeleri [Demo](../verification/button-checks/demo.json) ve [Standard](../verification/button-checks/standard.json) dosyalarında kayıtlıdır. Bu dosyalar yalnız sentetik şema denemelerini listeler. Üretimde iş verisi değiştirilmedi.
+33 sayfalık güncel raporun 7–11. sayfaları yeni UML diyagramlarını, 21. sayfası altı tablonun ER şemasını, 29–30. sayfaları dondurma ekranları ve ödeme kontrollerini içerir. 95 birim ve 61 PostgreSQL entegrasyon testi geçti. Canlı düğme denemeleri [Demo](../verification/button-checks/demo.json) ve [Standard](../verification/button-checks/standard.json) dosyalarında kayıtlıdır. Bu dosyalar yalnız sentetik şema denemelerini listeler. Üretimde iş verisi değiştirilmedi.
 
 31. sayfa üye filtreleri, aktifleştirme ve güvenli silmenin güncel ekranlarını açıklar. Üye durumu değişikliği için yeni migrasyon gerekmedi.
+
+
+32–33. sayfalar yeni ana düğmeleri, İşlemler menüsünü ve detay sekmelerini gösterir. Veri modeli ve iş kuralları aynı kaldı. Yeni migrasyon gerekmedi. Gerçek AI yanıtı dış servis yoğunluğu sonrası ayrıca doğrulandı.

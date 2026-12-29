@@ -332,3 +332,14 @@ Tümü/Aktif/Pasif filtreleri ve kilitli aktifleştirme eklendi. Pasif üye içi
 - Şema değişmedi. Gerçek üye satırları değiştirilmedi. Setup yeniden üretildi ve önceki yerel kurulum yedeklendikten sonra boş hedefe kuruldu; dosyalar eşleşti. Normal ve Demo ortak exe/kaynak kullanır.
 
 Eski oturumun fingerprint dosyasına göre gymcore üyeler ve paketler tabloları farklı bulundu, gymcore_test aynı kaldı. Bu tarihsel farkın zamanı bu çalışmada belirlenmedi; eski veriler geri yüklenmedi. Bu çalışmadaki canlı yazma testleri yalnız kendi sentetik şemalarında yürütüldü. Kurulu Standard uygulamada yalnız ekran/filtre kontrolü yapıldı.
+
+### T04 · 29 Aralık · Günlük kullanım sadeleştirmesi
+
+- Ana araç çubukları kullanıcı listesindeki 4/3/4/2 düğmeye indirildi. Durum ve silme işlemleri açılır menüdedir. Üyelik ve ödeme geçmişleri detay sekmelerine taşındı. Seçili kişiye üyelik başlatma Üye detaylarında korundu.
+- Ara ve Yenile düğmeleri kaldırıldı. Metin araması, filtre, işlem sonrası ve menüden ekran seçimi listeyi yeniler. Kimliği değişmeyen seçili kayıt korunur.
+- Geleceğe planlanmış dondurma kaldırılabilir. HasPendingFreeze DTO alanı türetilmiş bilgidir; şema ve kurallar değişmedi.
+- Release derlemesi 0 hata/uyarı, birim 95/95 ve PostgreSQL entegrasyonlarının tamamı 61/61. Modelde bekleyen migrasyon yok.
+- daily-demo-ui-verified ve daily-standard-ui-verified çıkış 0, mod başına 86 eylem. Ayrı details-only kontrolleri mod başına 9 eylem ve Kapat düğmesini doğrular. AI bu iki tam iş akışında atlandı ve başarı sayılmadı.
+- daily-demo-ai-verified ve daily-standard-ai-verified çıkış 0, gerçek Gemini sonucu doğrulandı. Bir önceki denemede hizmet yoğunluğu (5xx) uyarısı vardı. Uyarı eşlemesi açıklayıcı hale getirildi.
+- Yeni Setup boş yerel hedefe kuruldu, 354 dosya paketle eşleşti. Her iki kısayolda dört ekranın ana düğmeleri ve Yenile bulunmaması doğrulandı.
+- Bu çalışma için alınan okuma özetiyle karşılaştırmada gymcore, gymcore_demo ve gymcore_test satır özetleri değişmedi. Yazma testleri ayrı sentetik şemalarda yapıldı. Yeni temiz Windows veya bağımsız DPI testi yapılmış sayılmaz.

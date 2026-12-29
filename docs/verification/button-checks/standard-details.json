@@ -1,0 +1,20 @@
+{
+  "Mode": "Standard",
+  "Passed": true,
+  "SyntheticSchema": true,
+  "AiVerified": false,
+  "AiSkipped": false,
+  "AiOnly": false,
+  "DetailsOnly": true,
+  "Actions": [
+    "\u00DCyeler",
+    "\u00DCye detaylar\u0131 / member-details",
+    "\u0130\u015Flemler / Pasife al / yes",
+    "\u00DCye detaylar\u0131 / member-details-passive",
+    "\u0130\u015Flemler / Aktifle\u015Ftir / yes",
+    "\u00DCyelikler",
+    "\u0130\u015Flemler / \u00DCyelik detaylar\u0131 / membership-details",
+    "\u00D6demeler",
+    "\u00D6deme detaylar\u0131 / history"
+  ]
+}
