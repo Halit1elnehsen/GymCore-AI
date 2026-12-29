@@ -54,4 +54,4 @@ dotnet run --project tests/GymCore.WinFormsSmoke -c Release -- tmp/ilk-deneme
 
 WinForms testi etkileşimli Windows oturumu, yeni bir çıktı klasörü, demo şemasını oluşturma izni ve gerçek Gemini erişimi gerektirir. Ağ çağrısı kullanım kotası tüketebilir. Test yalnız kendi geçici şemasını siler. Diğer entegrasyon testleri ayrıca ayrılmış `gymcore_test` ayarı gerektirir. Uygulama dağıtımı için kurulum betiğinin ürettiği setup klasörünü kullanın.
 
-27 Aralık ölçümünde 79 birim ve 5 demo entegrasyon testi geçti. Yalıtılmış satış denemesi 11 aktif üyeden 12'ye ve 18.900 TL'den 21.900 TL'ye geçişi açıklar. Günlük değerler zamanla değişir.
+Son kontrolde 79 birim ve 54 PostgreSQL entegrasyon testi geçti. Standard ve Demo formları geçici sentetik şemada uçtan uca denendi. Normal veritabanında yalnız açılış ve okuma kontrolü yapıldı. Yalıtılmış satış denemesi 11 aktif üyeden 12'ye ve 18.900 TL'den 21.900 TL'ye geçişi açıklar. Günlük değerler zamanla değişir.

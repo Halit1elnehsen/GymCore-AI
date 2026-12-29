@@ -8,3 +8,7 @@
 4. **Gemini ve PDF, 2 dakika.** AI Asistan'da son 30 günü seçin. Üye adlarının gönderilmediğini açıklayın. PDF raporu düğmesinden yeni dosya oluşturun ve toplamı karşılaştırın. Ağ erişimi yoksa kayıtlı sonuçları geçmiş test kanıtı olarak tanıtın.
 
 Tarihler, üyelikler ve ziyaretler zamanla değişir. Tekrar satıştan önce mevcut üyelikleri kontrol edin. Örnek PDF'de ayrıca henüz başlamamış, ödemesiz bir üyelik iptal edilmiştir. Farklı tarihte aynı sayıları vaat etmeyin. Canlı işlemler demo veritabanında kalıcıdır. İşletme kayıtlarını sunum amacıyla değiştirmeyin.
+
+## Öğrencinin doğruladığı katkılar
+
+Gereksinimler, mimari ve teknoloji seçimi, dört günlük plan ve iş kurallarında aktif rol aldım. PostgreSQL kurulumunu yaptım, uygulamayı manuel test edip belirlediğim hataların düzeltilmesini sağladım. Clean Architecture, OOP, ilişkisel veritabanı, Gemini API, GitHub ve test konularında bilgi edindim. Kod ve teknik belgelerde yapay zekâ desteği kullandım.

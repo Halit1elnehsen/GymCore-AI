@@ -24,6 +24,10 @@ partial class Smoke
         CultureInfo.CurrentCulture=CultureInfo.CurrentUICulture=new CultureInfo("tr-TR");
         ApplicationConfiguration.Initialize();
         Environment.SetEnvironmentVariable("GEMINI_API_KEY",Environment.GetEnvironmentVariable("GEMINI_API_KEY",EnvironmentVariableTarget.User));
+        if(args.Length is <1 or >2 || args.Length==2 && args[1]!="--standard")
+            throw new ArgumentException("Expected evidence folder and optional --standard.");
+        var demoMode=args.Length==1;
+        Console.WriteLine(demoMode?"DEMO UI / isolated schema":"STANDARD UI / isolated schema");
         var dir=Path.GetFullPath(args[0]);
         Directory.CreateDirectory(dir);
         if(File.Exists(Path.Combine(dir,"example.pdf")))throw new IOException("Use a new evidence folder.");
@@ -31,7 +35,7 @@ partial class Smoke
         try
         {
             db.SeedAsync().GetAwaiter().GetResult();
-            using var f=new MainForm(db.Provider.GetRequiredService<IServiceScopeFactory>(),true);
+            using var f=new MainForm(db.Provider.GetRequiredService<IServiceScopeFactory>(),demoMode);
             f.Size=new Size(1280,720);
             bool pass=false;
             f.Shown+=async (_,_)=>{

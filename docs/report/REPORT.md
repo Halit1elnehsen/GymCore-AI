@@ -1,10 +1,10 @@
 # YMH219 proje teslimi
 
-[Standart WinForms teknik raporu](standard/GymCore-Final.pdf) ve [PowerPoint sunumu](GymCore-AI-Sunum.pptx) 27 Aralık 2026 sürümüne aittir. Önceki tarihli DevExpress belgeleri bu sürümün kabul kaydı değildir.
+[Standart WinForms teknik raporu](standard/GymCore-Final.pdf) ve [PowerPoint sunumu](GymCore-AI-Sunum.pptx) 29 Aralık son kontrolüne aittir. Önceki tarihli DevExpress belgeleri bu sürümün kabul kaydı değildir.
 
 | Föy veya şablon | Kanıt | Durum |
 |---|---|---|
-| Bireysel katkı, konu sınırı, öğrenci bilgileri | s. 1–2 ve 26 | Yerel kapakta bilgiler var. Öğrenci kişisel katkı ve kazanımlarını açıklamalı. Sınıftaki konu sayısı ve akademik kabul bağımsız doğrulanamadı. |
+| Bireysel katkı, konu sınırı, öğrenci bilgileri | s. 1–2 ve 26 | Yerel kapakta bilgiler var. Öğrenci kişisel katkı ve kazanımlarını doğruladı. Sınıftaki konu sayısı ve akademik kabul bağımsız doğrulanamadı. |
 | C#, Visual Studio 2026 ve masaüstü | s. 4, proje dosyaları | Windows üzerinde .NET 10 CLI ile derlendi. IDE kullanım geçmişi ayrıca doğrulanmadı. |
 | DevExpress | s. 4, 23 ve sunum s. 3 | **Karşılanmadı.** Standart WinForms için öğretim elemanı onayı yok. |
 | Amaç, kapsam, ihtiyaçlar ve Gantt | s. 4–6 | Dört günlük plan ve sonraki doğrulama ayrıldı. |
