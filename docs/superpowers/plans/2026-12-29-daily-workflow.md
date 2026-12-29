@@ -7,7 +7,6 @@ User explicitly requests fewer buttons with all existing actions retained.
 - [x] Remove redundant Refresh and Search buttons; navigation/mutation/filter/search continue reloading data.
 - [x] Both live modes test menus, details, cancel/confirm, billing and freeze workflows.
 - [x] Full unit/PostgreSQL regressions, installed setup/shortcuts and updated documentation/screens/deck.
-- [ ] Secret scan, alternative branch push and prerelease. Preserve main and DevExpress.
+- [x] Secret scan, alternative branch push and prerelease. Preserve main and DevExpress.
 
 No schema migration or core business rule change. A derived HasPendingFreeze DTO flag controls the menu for planned freezes.
-

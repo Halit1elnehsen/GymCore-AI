@@ -343,3 +343,5 @@ Eski oturumun fingerprint dosyasına göre gymcore üyeler ve paketler tablolar�
 - daily-demo-ai-verified ve daily-standard-ai-verified çıkış 0, gerçek Gemini sonucu doğrulandı. Bir önceki denemede hizmet yoğunluğu (5xx) uyarısı vardı. Uyarı eşlemesi açıklayıcı hale getirildi.
 - Yeni Setup boş yerel hedefe kuruldu, 354 dosya paketle eşleşti. Her iki kısayolda dört ekranın ana düğmeleri ve Yenile bulunmaması doğrulandı.
 - Bu çalışma için alınan okuma özetiyle karşılaştırmada gymcore, gymcore_demo ve gymcore_test satır özetleri değişmedi. Yazma testleri ayrı sentetik şemalarda yapıldı. Yeni temiz Windows veya bağımsız DPI testi yapılmış sayılmaz.
+
+Yayın tamamlandı. Kaynak değişikliği 07aa411, kanıt/belgeler 81d617f. winforms-daily-preview-20261229 teknik ön sürümünün beş teslim dosyası GitHub SHA-256 değerleriyle eşleşti. Setup.exe SHA-256 bb855ee8f8be383444fd30197b272e49ea93ef1ef5773434a557183ec747836f. main ve review/demo-dashboard commitleri korunmuştur. Akademik istisna ve doğrulanmayan DPI/temiz Windows senaryoları açık kalır.
