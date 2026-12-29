@@ -12,7 +12,7 @@ def text(s,x,y,size=10,bold=False):
 def header(title,num):
     text('GYMCORE AI / STANDARD WINFORMS',40,34,9,True)
     text(title,40,82,20,True)
-    text('Başlangıç dahil, bitiş hariç. Dondurma geçmişi korunur.',40,112,10)
+    text('Kaynak: alternative/standard-winforms / 7e19f13',40,112,10)
     text('YMH219 / 29 Aralık 2026',40,814,9)
     text(str(num),542,814,9)
 def box(x,y,w,h,name,lines=()):
@@ -46,8 +46,8 @@ doc=pymupdf.open(out/'ER-DIAGRAM.pdf')
 doc[0].get_pixmap(matrix=pymupdf.Matrix(2.5,2.5)).save(out/'ER-DIAGRAM.png')
 # Five UML views
 c=Canvas(str(out/'UML-Freezing.pdf'),pagesize=(595,842))
-header('2.5 Class / Sınıf diyagramı',7)
-box(40,153,160,99,'Member',['Id, FullName, IsActive','UpdateContact()','Deactivate()'])
+header('2.5 Class / Sınıf diyagramı',1)
+box(40,153,160,99,'Member',['Id, FullName, IsActive','UpdateContact(), Activate()','Deactivate()'])
 box(395,153,160,99,'MembershipPlan',['Id, Name, Price','DurationDays','Update(), Deactivate()'])
 box(210,318,175,147,'Membership',['MemberId, PlanId','StartDate, EndDateExclusive','Freezes : IReadOnlyCollection','Freeze(), ReleaseFreeze()','IsValidOn(), Overlaps()'])
 box(25,550,176,148,'MembershipFreeze',['StartDate, EndDateExclusive','Reason, CreatedAt','ReleasedOn','ExtensionDays','IsFrozenOn()'])
@@ -61,20 +61,22 @@ arrow([(345,465),(345,490),(480,490),(480,550)],'1 : *',486,527)
 text('Application servisi üyeyi kilitler, sonra aggregate kuralını çalıştırır.',40,749,11)
 text('Infrastructure EF Core ile hem geçmişi hem yeni bitiş tarihini kaydeder.',40,770,10)
 c.showPage()
-header('2.5 Use Case / Kullanım durumları',8)
+header('2.5 Use Case / Kullanım durumları',2)
 c.setStrokeColor('#8270DD');c.rect(194,842-166-550,362,550)
 text('GymCore AI',214,194,12,True)
 c.circle(85,842-355,12);c.line(85,842-367,85,842-411)
 c.line(85,842-380,61,842-397);c.line(85,842-380,109,842-397)
 c.line(85,842-411,62,842-439);c.line(85,842-411,108,842-439)
 text('Operatör',57,470,11,True)
-for i,s in enumerate(['Üye yönetimi','Paket yönetimi','Üyelik satışı / yenileme','Üyelik dondurma / kaldırma','Ödeme ve borç takibi','Giriş / çıkış','Dashboard ve Gemini','PDF raporu']):
+for i,s in enumerate(['Üye ve durum yönetimi','Paket yönetimi','Üyelik satışı / yenileme','Üyelik dondurma / kaldırma','Ödeme ve borç takibi','Giriş / çıkış','Dashboard ve Gemini analizi','PDF raporu']):
  y=236+i*59
  c.setFillColor('#F4F2FF');c.setStrokeColor('#8270DD');c.ellipse(238,842-y-25,530,842-y+15,fill=1,stroke=1)
- text(s,263,y+2,10)
+ text(s,384-pdfmetrics.stringWidth(s,'R',10)/2,y+8,10)
  c.line(109,842-390,238,842-y-4)
 c.showPage()
-header('2.5 Activity / Dondurma işlemi',9)
+header('2.5 Activity / Dondurma işlemi',3)
+c.setFillColor('#5C48DB');c.circle(298,842-138,5,fill=1,stroke=0)
+arrow([(298,143),(298,150)])
 box(175,150,245,65,'Üyeliği seç',['Tarih ve nedeni gir'])
 box(175,262,245,81,'Kontrol et',['Geçerli üyelik, açık ziyaret yok','Tarih aralığı ve tek dondurma'])
 arrow([(298,215),(298,262)])
@@ -86,20 +88,25 @@ box(40,540,218,80,'Reddet',['Açıklamayı göster','Hiçbir kayıt değişmez']
 box(337,540,218,80,'Dondur',['Geçmiş + uzatma aynı işlemde','Commit'])
 arrow([(175,425),(149,425),(149,540)],'Geçersiz / çakışma',45,492)
 arrow([(420,425),(446,425),(446,540)],'Geçerli',455,492)
+arrow([(149,620),(149,650),(298,650),(298,661)])
+c.setStrokeColor('#5C48DB');c.circle(298,842-670,9,fill=0,stroke=1)
+c.setFillColor('#5C48DB');c.circle(298,842-670,5,fill=1,stroke=0)
+c.line(446,842-620,446,842-650);c.line(446,842-650,298,842-650)
 text('Erken kaldırmada kullanılmayan uzatma geri alınır.',40,708,11)
 text('Dondurma sona erince giriş engeli otomatik kalkar.',40,731,11)
 c.showPage()
-header('2.5 Sequence / İşlem sırası',10)
+header('2.5 Sequence / İşlem sırası',4)
 names=['Operatör','Form','MembershipService','Repository / UoW','PostgreSQL']
 xs=[66,172,285,405,526]
 for x,n in zip(xs,names):
  box(x-48,160,96,38,n)
  c.setDash(3,3);c.line(x,842-205,x,842-686);c.setDash()
-for a,b,y,label in [(0,1,252,'Dondur'),(1,2,303,'FreezeAsync'),(2,3,354,'Üyeyi kilitle'),(3,4,405,'SELECT FOR UPDATE'),(2,3,458,'Kontrol + kaydet'),(3,4,510,'INSERT + UPDATE'),(4,3,563,'Commit'),(3,2,606,'Sonuç'),(2,1,649,'Listeyi yenile')]:
+for a,b,y,label in [(0,1,252,'Dondur'),(1,2,303,'FreezeAsync'),(2,3,354,'Üyeyi kilitle'),(3,4,405,'SELECT FOR UPDATE'),(2,3,458,'Kontrol + kaydet'),(3,4,510,'INSERT + UPDATE'),(4,3,563,'Commit sonucu'),(3,2,606,'Sonuç'),(2,1,649,'Başarılı dönüş')]:
  arrow([(xs[a],y),(xs[b],y)],label,min(xs[a],xs[b])+4,y-10)
-text('Başarısız kontrolde işlem geri alınır. İşlem kısa ömürlü kapsam kullanır.',40,750,10)
+text('Form başarılı dönüşten sonra listeyi yeniden sorgular.',40,726,10)
+text('Başarısız kontrolde işlem geri alınır. Kapsam kısa ömürlüdür.',40,750,10)
 c.showPage()
-header('2.5 Interaction / Nesnelerin işbirliği',11)
+header('2.5 Interaction / Nesnelerin işbirliği',5)
 box(40,180,160,70,'Operatör',['1. Dondur'])
 box(395,180,160,70,'MainForm',['2. FreezeAsync'])
 box(395,410,160,82,'MembershipService',['3. Üye kilidi ve kurallar','4. Aggregate güncelle'])
@@ -109,6 +116,26 @@ arrow([(200,215),(395,215)],'1',291,202)
 arrow([(475,250),(475,410)],'2',484,331)
 arrow([(395,448),(200,448)],'3–4',286,435)
 arrow([(475,492),(475,596),(298,596),(298,645)],'5',365,584)
-arrow([(215,680),(121,680),(121,492)],'Sonuç',129,597)
-text('Form yenilendiğinde Dashboard ve bakiye güncel sorgulardan okunur.',40,767,10)
+arrow([(380,680),(566,680),(566,448),(555,448)],'Sonuç',493,668)
+text('5. bağlantı Infrastructure / UnitOfWork üzerinden kalıcılığı özetler.',40,744,10)
+text('Domain doğrudan veritabanı çağırmaz. Form güncel sorguları okur.',40,767,10)
+c.save()
+
+# Readable plan and actual follow-up, kept separate.
+c=Canvas(str(out/'GANTT.pdf'),pagesize=(595,842))
+header('2.2 Gantt / Plan ve izleyen çalışmalar',1)
+for j in range(4):text(str(11+j)+' Ara',285+j*64,180,10,True)
+for i,label in enumerate(['T01 Foundation','T02 Core Development','T03 UI & AI Integration','T04 Quality & Release']):
+ y=225+i*52;text(label,40,y,11,True)
+ for j in range(4):
+  c.setFillColor('#5C48DB' if i==j else '#EEEAFB');c.rect(280+j*64,842-y-5,53,22,fill=1,stroke=0)
+text('Onaylı plan: 11-14 Aralık. Takvim, fiili tamamlanma iddiası değildir.',40,470,11)
+text('İzleyen doğrulama kayıtları',40,523,14,True)
+for i,(date,label) in enumerate([
+ ('13 Aralık','T04 kabul kapısı lisans/teslim koşulları nedeniyle açık kaldı.'),
+ ('27 Aralık','Yalıtılmış demo ve teslim hazırlıkları kayda geçti.'),
+ ('29 Aralık','WinForms alternatifi, ortak arayüz ve iş akışları doğrulandı.'),
+ ('29 Aralık','Gece modu, AI geri bildirimi ve son belgeler güncellendi.')]):
+ y=565+i*48;text(date,40,y,10,True);text(label,118,y,9.5)
+text('Esas: Master Plan, PROGRESS.md ve kaynak kontrol geçmişi.',40,787,9)
 c.save()

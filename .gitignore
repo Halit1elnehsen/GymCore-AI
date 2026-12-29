@@ -32,3 +32,4 @@ Thumbs.db
 # Local review artifacts (renders, temporary scripts and reports)
 /tmp/
 **/TestResults/
+/docs/report/build/node_modules/

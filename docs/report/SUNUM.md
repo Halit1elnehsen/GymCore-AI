@@ -1,17 +1,29 @@
-# GymCore AI canlı gösterim planı
+# GymCore AI canlı gösterim senaryosu
 
-[Sunum](GymCore-AI-Sunum.pptx) yedi slayttır. Sınıfta yalnızca sentetik veriler kullanılmalıdır.
+[13 slaytlık sunum](GymCore-AI-Sunum.pptx) ve [34 sayfalık rapor](standard/GymCore-Final.pdf) güncel standart WinForms alternatifini anlatır. DevExpress şartı için öğretim elemanının istisna onayı yoktur. Bu durumu sunum başında açıkça belirtin.
 
-1. **Amaç ve sınırlar, 1 dakika.** Bir üyenin ödemesi eksikse giriş hakkını nasıl denetleyeceğinizi açıklayın. Standart WinForms sürümünün DevExpress şartını karşılamadığını belirtin.
-2. **Mimari ve veri modeli, 2 dakika.** Üye, paket ve üyelik ayrımını ER diyagramında gösterin. Member.Deactivate, Membership.IsValidOn ve IBusinessAnalyst örneklerini açıklayın. Kod üretimi, test ve belgelerdeki yapay zekâ desteğini ve kendi katkınızı ayrı anlatın.
-3. **Demo, 3 dakika.** GymCore AI Demo simgesini açın ve SENTETİK DEMO yazısını kontrol edin. Genel Bakış'ta grafikleri değiştirin. Başlangıç verisi korunmuşsa Demo Üye 15 için Üye detayları içindeki Yeni üyelik düğmesinden 90 günlük 3.000 TL paketi seçin. Önce 350 TL alın ve 2.650 TL kalan bakiyeyi gösterin. Geçerli üyelikle giriş ve çıkış yapın. Sonra kalan tutarı tahsil edin.
-4. **Gemini ve PDF, 2 dakika.** AI Asistan'da son 30 günü seçin. Üye adlarının gönderilmediğini açıklayın. PDF raporu düğmesinden yeni dosya oluşturun ve toplamı karşılaştırın. Ağ erişimi yoksa kayıtlı sonuçları geçmiş test kanıtı olarak tanıtın.
+## Sunumdan önce
 
-Tarihler, üyelikler ve ziyaretler zamanla değişir. Tekrar satıştan önce mevcut üyelikleri kontrol edin. Örnek PDF'de ayrıca henüz başlamamış, ödemesiz bir üyelik iptal edilmiştir. Farklı tarihte aynı sayıları vaat etmeyin. Canlı işlemler demo veritabanında kalıcıdır. İşletme kayıtlarını sunum amacıyla değiştirmeyin.
+- Masaüstündeki GymCore AI Demo kısayolunu açın. SENTETİK DEMO ibaresini kontrol edin. İşletme veritabanını sunumda kullanmayın.
+- Bağlantıları ve Gemini anahtarını yalnız yerelde tanımlayın. İnternet/kota erişimini kontrol edin. Anahtarı projeksiyona yansıtmayın.
+- Demo verilerini sıfırlamayın. Kullanacağınız kişinin mevcut üyeliklerini ve açık ziyaretini kontrol edin. İsim yerine kimlik ve sözleşme satırı üzerinden ilerleyin.
+- PDF için yeni bir dosya adı hazırlayın. Ekrandaki tarihler ve demo işlemleri zamanla değişeceği için belirli Dashboard sayıları vaat etmeyin.
 
-## Öğrencinin doğruladığı katkılar
+## Yaklaşık 10 dakikalık akış
 
-Gereksinimler, mimari ve teknoloji seçimi, dört günlük plan ve iş kurallarında aktif rol aldım. PostgreSQL kurulumunu yaptım, uygulamayı manuel test edip belirlediğim hataların düzeltilmesini sağladım. Clean Architecture, OOP, ilişkisel veritabanı, Gemini API, GitHub ve test konularında bilgi edindim. Kod ve teknik belgelerde yapay zekâ desteği kullandım.
+1. **Amaç ve kapsam, 1 dakika.** Kişi, paket ve üyeliğin ayrımını anlatın. Geçerli üyeliği olan kişinin borcu varken girebildiğini, donmuş kişinin giremediğini açıklayın.
+2. **Mimari ve OOP, 2 dakika.** ER’de üyeliğin ödeme/ziyaret/dondurma geçmişini gösterin. Member.IsActive kapsüllemesini, MainForm : Form kalıtımını ve IBusinessAnalyst sözleşmesini gerçek dosyalardan açıklayın.
+3. **Dashboard ve tema, 1 dakika.** Haftalık ve aylık grafik türlerini değiştirin. Sol menüde AI Asistan’ın altındaki Gece modu/Gündüz modu düğmesini gösterin. Standard ve Demo’nun ortak uygulama olduğunu söyleyin.
+4. **Satış ve ödeme, 2 dakika.** Üyeliği bulunmayan aktif bir sentetik kişi seçin. Gerekirse yalnız Demo’da yeni sentetik kişi ekleyin. Üye detaylarından Yeni üyelik açın, uygun mevcut paketi seçin. Örneğin 3.000 TL satışta 350 TL tahsilat sonrası 2.650 TL kalan borcu ve ödeme detayını gösterin. Farklı pakette kendi tutarınızı kullanın.
+5. **Ziyaret ve dondurma, 1 dakika.** Geçerli üyelikle giriş yapıp ziyareti kapatın. Üyelik İşlemler menüsünden Dondur seçin. Giriş reddini, sonra Dondurmayı kaldır işlemini gösterin. Aynı gün kaldırmada uzatma sıfırdır, neden geçmişte kalır.
+6. **Gemini ve PDF, 2 dakika.** Son 30 günü seçip gerçek analiz başlatın. Bekleme halkasını ve yalnız toplu ölçümlerin gönderildiğini açıklayın. PDF raporu düğmesinden yeni dosya üretin, ekrandaki dönem/toplamla karşılaştırın.
+7. **Katkı ve sınırlar, 1 dakika.** Gereksinim kararları, PostgreSQL kurulumu ve manuel denemelerdeki kişisel katkınızı anlatın. Kod/test/belgelerde aldığınız Codex ve ChatGPT desteğini açıklayın. Açık akademik ve DPI/temiz Windows koşullarını gizlemeyin.
 
+## Sorun yaşanırsa
 
-Dondurmayı gösterirken açık ziyareti önce kapatın. Yeni satırı İşlemler menüsündeki Dondur ile beklemeye alın, giriş denemesindeki açıklamayı gösterin ve aynı menüdeki Dondurmayı kaldır ile devam edin. Aynı gün kaldırmada bitiş tarihinin uzamamasını, Üyelik detaylarındaki Dondurma geçmişi sekmesinde nedenin korunmasını açıklayın. Bu sunumu yalnız Demo veritabanında yapın.
+- Ağ veya kota hatasında ekrandaki açıklamayı okuyun. Kayıtlı gerçek AI ekranını yalnız geçmiş test kanıtı olarak tanıtın. Yeni analiz yapılmış gibi sunmayın.
+- Tarih çakışırsa üyelikleri inceleyin veya farklı sentetik kişi kullanın. Koruma kuralını kapatmayın.
+- Ödeme düğmesi borç olmadığını bildirirse borcu olan başka demo sözleşmesini seçin. Gerçek kayıtlara borç eklemeyin.
+- Kurucu mevcut klasörün üzerine yazmaz. Sunum sırasında tekrar kurulum yapmayın; resimli kurulum ve doğrulanmış paket özetini gösterin.
+
+Canlı işlemler demo veritabanında kalıcıdır. Test kayıtlarında kullanılan geçici şemalar ile mevcut Demo aynı veri durumu olmak zorunda değildir.

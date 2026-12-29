@@ -351,3 +351,13 @@ Yayın tamamlandı. Kaynak değişikliği 07aa411, kanıt/belgeler 81d617f. winf
 Ortak gündüz/gece paleti ve yerel tercih, 180 ms sayfa belirme efekti ve gerçek Gemini isteği süresince dönen halka eklendi. Veritabanı veya servis kuralları değişmedi. UI/UX Pro Max yükleme ve azaltılmış hareket önerileri uygulandı.
 
 Release 0 hata/uyarı, birim 95/95 ve PostgreSQL 61/61 geçti. İki modda --appearance-only gerçek Gemini, ilerleyen halka, kilitli tarihler/düğme ve sonuç sonrası duran timer doğrulandı. Ayrı --skip-ai regresyonları 86'şar eylemle geçti. Başarısız ilk görsel kontroldeki açık tablo satırları düzeltildi; yalnız son kanıtlar yayımlandı. Kurulu Standard ve Demo kısayolları açıldı, tema değişimi doğrulandı. Setup 354 dosyayla eşleşti. Üç veritabanı kayıt özeti değişmedi. Temiz Windows ve yeni DPI matrisi iddiası yok. Ayrıntılar APPEARANCE.md içinde.
+
+### T04 · 29 Aralık · Son final belgeleri
+
+- Özgün dönem föyü ve NTP rapor şablonu dört sayfa halinde okunup madde matrisi yeniden hazırlandı.
+- Final raporu 34 sayfaya yeniden düzenlendi. Beş UML, altı tablolu ER ve plan/sonraki kayıt ayrımı olan Gantt güncellendi. Kaynakla eşleşen OOP alıntıları dondurma kontrolünü eksiksiz içerir.
+- Son uygulama sürümünün güncel gündüz/gece ve AI bekleme ekranları kullanıldı. Kullanıcının onaylı katkı beyanı doğal birinci tekil şahısla yazıldı. OpenAI Codex/ChatGPT desteği gizlenmedi.
+- Kişisel ders nüshası masaüstüne kaydedildi. Kamu nüshasında öğrenci numarası ve tam öğrenci adı yok. README ve demo akışı güncellendi; kaynak/kurulum/sunum bağlantıları ayrıldı.
+- PDF'nin 34 sayfası PyMuPDF, sunumun 13 slaytı Artifact Tool ile render edilip tek tek incelendi. Kapak logosu, Use Case yerleşimi, Activity başlangıç/son durumu ve slayttaki ER kutu metinleri düzeltildi. İçindekiler sayfa numaraları ve iç bağlantıları kontrol edilir.
+- Bu tur uygulama, test veya paket kaynakları değişmedi. Son uygulama sürümünün 95 birim, 61 PostgreSQL ve ayrı iki mod UI/AI kanıtları kullanıldı. Testler yeniden koşulmuş olarak gösterilmedi.
+- DevExpress akademik istisnası, konu kotası, sınıf sunumu, bağımsız 1280×720/%125 DPI ve yeni Windows kurulumu açık kalır. Ayrıntı docs/report/REPORT.md içinde.

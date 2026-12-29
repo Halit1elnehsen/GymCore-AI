@@ -320,3 +320,9 @@ Kanıtlar PROGRESS.md, MembershipFreezeTests, PresentationDemoIntegrationTests v
 ## 29 Aralık · Günlük kullanım arayüz düzenlemesi
 
 Kullanıcı onayıyla ana düğmeler sadeleştirildi, ikincil işlemler menülere ve geçmiş detay sekmelerine taşındı. İş kuralları ve veri modeli korunur. Bağımsız Yenile düğmesi yerine işlem, arama/filtre ve ekran seçimi yeniler. Standart WinForms için akademik DevExpress istisnası açık kalır. Güncel kanıt BUTTON-CHECKS.md içindedir.
+
+## 29 Aralık · Güncel teslim belgelerinin son düzenlemesi
+
+Kullanıcı yalnız son belgelerin yeniden hazırlanmasını istedi. Uygulama kaynağı 7e19f13 olarak korundu. Özgün Donem_Projesi_Foyu.pdf ve NTP-Rapor Dosyası.pdf tüm sayfalarıyla karşılaştırıldı. Kamu raporu 34 sayfa ve sunum 13 slayt olarak yenilendi. Güncel gündüz/gece, AI bekleme ve detay ekranları kullanıldı. Kişisel katkı bölümü doğrulanmış beyana göre birinci tekil şahısla yazıldı; AI desteği açıklandı. Kişisel öğrenci bilgili nüsha masaüstünde, kamu nüshası ayrı tutuldu.
+
+Güncel gereksinim matrisi docs/report/REPORT.md içindedir. DevExpress istisnası, konu kotası/sınıf sunumu, bağımsız 1280×720/%125 DPI ve yeni Windows temiz kurulum koşulları açık kalır. Bu belge teslimi T04 akademik kabulünü veya v1.0.0 kapısını kapatmaz. Uygulama testleri bu belgeler için yeniden çalıştırılmış sayılmaz; son doğrulanmış 95/61 ve iki mod UI/AI kanıtları kaynak gösterilir.
