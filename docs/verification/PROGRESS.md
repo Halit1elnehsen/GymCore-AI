@@ -322,3 +322,13 @@ MainForm yedi ekran için ortak kalır. İbare genişliği sabitlendi. Eski GymC
 - freeze-demo-verified ve freeze-standard-verified WinForms komutları çıkış 0. Doğrulanan düğmeler button-checks/demo.json ve standard.json içinde. Kayıt, paket, satış, yenileme, iptal, tam/kısmi/sıfır ödeme, borçsuz satır, dondurma, erken kaldırma, geçmiş, açık ziyaret reddi, donmuş giriş reddi, çakışma, Gemini, PDF ve tüm Yenile düğmeleri test edildi.
 - tools/GymCore.Migrate yalnız incelenmiş tek migrasyonu yerel gymcore ve gymcore_demo hedeflerinde uygular. İkisi pg_dump ile yedeklendi; pg_restore --list başarılı. Yeni tablo eklendi. Beş eski tablonun satır özetleri değişmedi. Tekrar komutları no-change sonucu verdi.
 - Son Setup.exe boş yerel hedefe kuruldu, 354 dosya paketle eşleşti. İki kısayoldan açılış ve menüler doğrulandı. Temiz Windows ve bütün DPI senaryoları yeniden doğrulanmış sayılmadı.
+
+### T04 · 29 Aralık · Üye durumu ve güvenli silme
+
+Tümü/Aktif/Pasif filtreleri ve kilitli aktifleştirme eklendi. Pasif üye için tekrar pasifleştirme önerilmez; açıklama görünür. Geçmişli silme önce açıklanır ve transaction içinde yeniden engellenir. Geçmişsiz silme Yes/No onayı gerektirir.
+
+- Birim 95/95, PostgreSQL entegrasyonlarının tamamı 61/61. İki yeni entegrasyon senaryosu aynı üyenin kimliği ve geçmişini koruyan durum döngüsünü, iptal edilmiş üyelikte silme engelini ve geçmişsiz silmeyi doğrular.
+- members-demo-20261229 ve members-standard-20261229 canlı WinForms testleri çıkış 0. Her mod 91 eylem. Filtre + arama kesişimi, aktifleştirme, uyarı, gizli Pasife al düğmesi, No ile silmenin iptali, Yes ile sentetik geçmişsiz silme ve geçmişli silmenin reddi test edildi.
+- Şema değişmedi. Gerçek üye satırları değiştirilmedi. Setup yeniden üretildi ve önceki yerel kurulum yedeklendikten sonra boş hedefe kuruldu; dosyalar eşleşti. Normal ve Demo ortak exe/kaynak kullanır.
+
+Eski oturumun fingerprint dosyasına göre gymcore üyeler ve paketler tabloları farklı bulundu, gymcore_test aynı kaldı. Bu tarihsel farkın zamanı bu çalışmada belirlenmedi; eski veriler geri yüklenmedi. Bu çalışmadaki canlı yazma testleri yalnız kendi sentetik şemalarında yürütüldü. Kurulu Standard uygulamada yalnız ekran/filtre kontrolü yapıldı.
