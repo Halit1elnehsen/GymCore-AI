@@ -78,7 +78,7 @@ partial class Smoke
                     }
                     if(GetDlgItem(h,1)!=0){unexpected="Application warning";SendMessage(GetDlgItem(h,1),245,0,0);}
                 };
-                timer.Start();
+
                 async Task Click(string button,string? mode=null,Action<Form>? setup=null){
                     Console.WriteLine(button+" "+mode);
                     expected=mode;configure=setup;
@@ -91,6 +91,40 @@ partial class Smoke
                 void Require(bool ok){if(!ok)throw new Exception("State assertion failed");}
                 try{
                     await Wait();
+                    // Both windows receive the same synthetic provider. Only the mode label may differ.
+                    using(var peer=new MainForm(db.Provider.GetRequiredService<IServiceScopeFactory>(),!demoMode))
+                    {
+                        peer.Size=f.Size;
+                        peer.Show();
+                        for(int i=0;i<600 && (bool)busy.GetValue(peer)!;i++)await Task.Delay(100);
+                        var load=typeof(MainForm).GetMethod("LoadPage",System.Reflection.BindingFlags.Instance|System.Reflection.BindingFlags.NonPublic)!;
+                        string Normalize(string text)=>text.Replace("SENTETİK DEMO","MODE").Replace("SALON YÖNETİMİ","MODE")
+                            .Replace("Demo • Sentetik kayıtlar","MODE").Replace("Salon yönetimi","MODE");
+                        string[] Snapshot(Form form)=>All(form).Select(c=>string.Join("|",
+                            c.GetType().FullName,c.Bounds,c.BackColor.ToArgb(),c.ForeColor.ToArgb(),
+                            c.Font.ToString(),c.Enabled,c.Visible,c.TabIndex,Normalize(c.Text),
+                            c is DataGridView grid?string.Join("/",grid.Rows.Cast<DataGridViewRow>()
+                                .Select(r=>string.Join(",",r.Cells.Cast<DataGridViewCell>().Select(x=>x.Value)))):"")).ToArray();
+                        string[] routes=["dashboard","members","plans","subscriptions","payments","visits","ai"];
+                        for(int index=0;index<routes.Length;index++)
+                        {
+                            await (Task)load.Invoke(f,[index])!;
+                            await (Task)load.Invoke(peer,[index])!;
+                            await Task.Delay(200);
+                            var first=Snapshot(f);var second=Snapshot(peer);
+                            if(!first.SequenceEqual(second)){
+                                var differences=first.Zip(second).Where(pair=>pair.First!=pair.Second).Take(5);
+                                foreach(var difference in differences) Console.WriteLine(difference);
+                                throw new Exception("Mode parity failed on "+routes[index]);
+                            }
+                            Snap("same-"+routes[index]+"-"+(demoMode?"demo":"standard"),f);
+                            Snap("same-"+routes[index]+"-"+(demoMode?"standard":"demo"),peer);
+                        }
+                        peer.Close();
+                        await (Task)load.Invoke(f,[0])!;
+                        Console.WriteLine("Mode parity: seven pages, identical controls, data and styling.");
+                    }
+                    timer.Start();
                     foreach(int width in new[]{880,1100,1280,1380,1920}){
                         f.Size=new Size(width,width==1920?1080:width==1380?820:720);
                         await Task.Delay(250);

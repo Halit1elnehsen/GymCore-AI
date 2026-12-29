@@ -11,13 +11,31 @@ foreach ($token in '--demo','ConnectionStrings__GymCoreDemo') {
     if (!$even.Contains($token) -and !$odd.Contains($token)) { throw 'Demo support missing.' }
 }
 $desktop = [Environment]::GetFolderPath('Desktop')
-$link = Join-Path $desktop 'GymCore AI Demo.lnk'
+
 $shell = New-Object -ComObject WScript.Shell
-$shortcut = $shell.CreateShortcut($link)
-if ((Test-Path -LiteralPath $link) -and $shortcut.TargetPath -ne $exe.FullName) { throw 'Existing shortcut has another target.' }
-$shortcut.TargetPath = $exe.FullName
-$shortcut.Arguments = '--demo'
-$shortcut.WorkingDirectory = $exe.DirectoryName
-$shortcut.IconLocation = "$($exe.FullName),0"
-$shortcut.Description = 'GymCore AI - SENTETIK DEMO'
-$shortcut.Save()
+$items = @(
+    @{ Name = 'GymCore AI Standard'; Arguments = '' },
+    @{ Name = 'GymCore AI Demo'; Arguments = '--demo' }
+)
+# Check every target before changing either shortcut.
+foreach ($item in $items) {
+    $link = Join-Path $desktop ($item.Name + '.lnk')
+    if (Test-Path -LiteralPath $link) {
+        $saved = $shell.CreateShortcut($link)
+        if ($saved.TargetPath -ne $exe.FullName) { throw 'Existing shortcut has another target.' }
+    }
+}
+foreach ($item in $items) {
+    $link = Join-Path $desktop ($item.Name + '.lnk')
+    $shortcut = $shell.CreateShortcut($link)
+    $shortcut.TargetPath = $exe.FullName
+    $shortcut.Arguments = $item.Arguments
+    $shortcut.WorkingDirectory = $exe.DirectoryName
+    $shortcut.IconLocation = "$($exe.FullName),0"
+    $shortcut.Description = $item.Name
+    $shortcut.Save()
+    $saved = $shell.CreateShortcut($link)
+    if ($saved.TargetPath -ne $exe.FullName -or $saved.Arguments -ne $item.Arguments) {
+        throw 'Shortcut verification failed.'
+    }
+}

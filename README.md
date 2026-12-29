@@ -8,12 +8,18 @@ Tek şubeli spor salonunda kişi ve paket kayıtlarını, üyelik satışların�
 
 ## Teslim dosyaları
 
-- [Windows x64 kurulum paketi ve SHA-256](https://github.com/Halit1elnehsen/GymCore-AI/releases/tag/winforms-preview-20261227) · İmzasız teknik ön sürüm
+- [Windows x64 kurulum paketi ve SHA-256](https://github.com/Halit1elnehsen/GymCore-AI/releases/tag/winforms-preview-20261229) · İmzasız teknik ön sürüm
 - [Final raporu](docs/report/standard/GymCore-Final.pdf) · [Uygulamanın PDF çıktısı](docs/report/standard/GymCore-Demo.pdf)
 - [PowerPoint](docs/report/GymCore-AI-Sunum.pptx) · [Canlı gösterim](docs/report/SUNUM.md)
 - [Gerçek ekranlar](docs/report/standard/screens) · [ER veri modeli](docs/design/ER-DIAGRAM.md) · [Gereksinim karşılaştırması](docs/report/REPORT.md)
 
 Önceki tarihli raporlar ve test kayıtları tarihçedir. Bu dalın güncel kanıtları yukarıdaki bağlantılardadır.
+
+## Standard ve Demo aynı arayüzdür
+
+Her iki kısayol aynı exe dosyasını çalıştırır. Demo kısayolu yalnız --demo argümanını ekler. MainForm, Dashboard, formlar, renkler, ikonlar ve iş kuralları ortaktır. Veri ve Demo ibaresi dışındaki görünüm aynı kalır.
+
+![Aynı veriyle karşılaştırma](docs/report/standard/screens/mode-comparison.png)
 
 ## Windows kurulumu
 

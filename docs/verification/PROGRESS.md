@@ -305,3 +305,12 @@ Standart WinForms tabanı c77c810. Öğretim elemanı istisnası yoktur. Föy ve
 - Normal ve Demo kısayolları kurulu exe hedefiyle doğrulandı. Kurulu 354 dosya paketle eşleşiyor. Normal DB parmak izi değişmedi. gymcore_test testler tarafından kullanıldı.
 - Raporun kişisel katkı ve kazanım metnini öğrenci onayladı. 27 sayfa ve yedi slayt güncellendi. 29 Aralık canlı Demo kartlarında 9 aktif kişi, 1 yaklaşan yenileme var. Halka üyelikleri sayar. 27 Aralık sabit saatli sentetik test farklı sayılar üretir.
 - Uygulama kaynakları değişmedi. SHA256 7616386aa065168a30d6886babde400b5b6c6a29a85838fbcbcf0fe09397647c olan doğrulanmış Setup.exe korundu. Yeni temiz Windows testi yapılmadı. DevExpress istisnası bekliyor.
+
+### T04 · 29 Aralık · Standard ve Demo tasarım eşitliği
+
+MainForm yedi ekran için ortak kalır. İbare genişliği sabitlendi. Eski GymCore AI kısayolunun DevExpress Debug hedefi yerelde arşivlendi. Normal ve Demo yeni exe hedefine yenilendi.
+
+- Release derlemesi: 0 hata/uyarı. Birim: 79/79. Bu arayüz düzeltmesinde PostgreSQL demo testleri 5/5 tekrarlandı. Önceki tam 54/54 sonucu tarihli olarak korunur.
+- parity-20261229-c ve parity-standard-20261229 WinForms denemeleri çıkış 0. Yedi ekran aynı izole veritabanıyla kontrol ağacı, yerleşim, renk, font ve tablo verileri açısından eşleşti. Satış, ödeme, ziyaret, PDF ve gerçek Gemini akışları her iki UI modunda denendi. Üretim veritabanında yazma yok.
+- Setup yeniden derlendi. Önceki yerel kurulum yedeklendi. Boş hedefe kurulum çıkışı 0. Paketle kurulu dosyalar eşleşti. İki kısayoldan ilk açılışta altı Dashboard bölümü doğrulandı.
+- Rapora 28. sayfada iki modun aynı sentetik veriyle karşılaştırması eklendi. DevExpress istisnası beklemeye devam eder.

@@ -17,3 +17,9 @@
 | Sunum ve canlı gösterim | [Sunum akışı](SUNUM.md) | Uygulama testi yapıldı. Sınıf sunumu bekliyor. |
 
 Föy §5 yapay zekâyı bonus olarak anarken §2.5 ve rubrik zorunlu tutuyor. Bu nedenle Gemini zorunlu olarak ele alındı. Şablon §3.3 gereği PDF çıktısı da zorunlu kabul edildi. Öğretmen değerlendirmesi veya puan tahmini yapılmadı.
+
+## Ortak arayüz doğrulaması
+
+Standard ve Demo aynı exe, MainForm ve yedi ekranı kullanır. Mod yalnız veri bağlantısını ve Demo etiketini belirler. İki mod aynı sentetik veriyle konum, boyut, renk, yazı tipi, düğme ve tablo bakımından eşleşti. Gerçek gymcore içeriğiyle gymcore_demo içeriğinin farklı görünmesi beklenir. Eski DevExpress kısayolu yerelde arşivlendi.
+
+[Karşılaştırma](standard/screens/mode-comparison.png) ve final raporundaki 28. sayfa aynı test verisiyle iki arayüzü gösterir. Setup.exe bu sürüm için yeniden derlendi ve kuruldu. Temiz Windows işletim sistemi testi yapılmadı.

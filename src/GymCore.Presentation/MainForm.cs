@@ -68,6 +68,8 @@ public sealed partial class MainForm : Form
         brand.Size = new Size(179, 42);
         side.Controls.Add(brand);
         var badge = Caption(demo ? "SENTETİK DEMO" : "SALON YÖNETİMİ", 9, true);
+        badge.AutoSize = false;
+        badge.Size = new Size(178, 22);
         badge.ForeColor = Purple;
         badge.Margin = new Padding(9, 5, 0, 28);
         side.Controls.Add(badge);
