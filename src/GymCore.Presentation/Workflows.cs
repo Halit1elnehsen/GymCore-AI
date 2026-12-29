@@ -48,6 +48,8 @@ public sealed partial class MainForm
         var cancel = new Button { Text = "Vazgeç", DialogResult = DialogResult.Cancel, FlatStyle = FlatStyle.Flat };
         ok.SetBounds(388, y, 120, 40); cancel.SetBounds(256, y, 120, 40);
         dialog.Controls.AddRange([ok, cancel]);
+        ok.Tag = "primary";
+        AppTheme.Apply(dialog);
         dialog.AcceptButton = ok; dialog.CancelButton = cancel;
         return dialog.ShowDialog(this) == DialogResult.OK;
     }
@@ -270,11 +272,42 @@ public sealed partial class MainForm
             Font = new Font("Segoe UI", 12),
             Text = "\n   Gemini  •  Salon performansı\n\n   Yalnızca toplu ölçümler gönderilir. Üye isimleri paylaşılmaz."
         };
-        body.Controls.Add(output);
-        tools.Controls.AddRange([from,to,ActionButton("Analiz oluştur",async s=>{
-            if(to.Value.Date<from.Value.Date||(to.Value.Date-from.Value.Date).Days>=365){status.Text="1–365 günlük geçerli bir aralık seçin.";return;}
-            var result=await s.GetRequiredService<BusinessAnalysisService>().AnalyzeAsync(DateOnly.FromDateTime(from.Value),DateOnly.FromDateTime(to.Value),Ct);
-            output.Text="\n"+result.Summary+"\n\nBULGULAR\n• "+string.Join("\n• ",result.Findings)+"\n\nÖNERİLER\n• "+string.Join("\n• ",result.Recommendations)+"\n\n"+result.Limitations;
-        },true)]);
+        var host = new Panel { Dock = DockStyle.Fill, BackColor = AppTheme.Surface };
+        var progress = new AnalysisProgress();
+        host.Controls.AddRange([output, progress]);
+        body.Controls.Add(host);
+        Button? analyze = null;
+        analyze = ActionButton("Analiz oluştur", async s =>
+        {
+            if (to.Value.Date < from.Value.Date || (to.Value.Date - from.Value.Date).Days >= 365)
+            {
+                status.Text = "1–365 günlük geçerli bir aralık seçin.";
+                return;
+            }
+            analyze!.Enabled = from.Enabled = to.Enabled = false;
+            analyze.Text = "Analiz ediliyor…";
+            progress.Visible = true;
+            progress.BringToFront();
+            status.Text = "Gemini yanıtı bekleniyor. Uygulama çalışıyor.";
+            try
+            {
+                var result = await s.GetRequiredService<BusinessAnalysisService>().AnalyzeAsync(
+                    DateOnly.FromDateTime(from.Value), DateOnly.FromDateTime(to.Value), Ct);
+                if (output.IsDisposed) return;
+                output.Text = "\n" + result.Summary + "\n\nBULGULAR\n• " + string.Join("\n• ", result.Findings)
+                    + "\n\nÖNERİLER\n• " + string.Join("\n• ", result.Recommendations) + "\n\n" + result.Limitations;
+                status.Text = "Analiz tamamlandı • Gerçek Gemini yanıtı";
+            }
+            finally
+            {
+                if (!progress.IsDisposed) progress.Visible = false;
+                if (!analyze.IsDisposed)
+                {
+                    analyze.Text = "Analiz oluştur";
+                    analyze.Enabled = from.Enabled = to.Enabled = true;
+                }
+            }
+        }, true);
+        tools.Controls.AddRange([from, to, analyze]);
     }
 }

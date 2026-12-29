@@ -14,8 +14,12 @@ namespace GymCore.Presentation;
 
 public sealed partial class MainForm : Form
 {
-    static readonly Color Purple = Color.FromArgb(92, 72, 219), Ink = Color.FromArgb(33, 34, 65),
-        Muted = Color.FromArgb(99, 105, 134), Canvas = Color.FromArgb(245, 246, 252), Lilac = Color.FromArgb(234, 230, 255);
+    static Color Purple => AppTheme.Primary;
+    static Color Ink => AppTheme.Ink;
+    static Color Muted => AppTheme.Muted;
+    static Color Canvas => AppTheme.Canvas;
+    static Color Lilac => AppTheme.Lilac;
+    readonly Button themeButton;
     readonly IServiceScopeFactory factory;
     readonly bool demo;
     readonly Panel body = new() { Dock = DockStyle.Fill };
@@ -70,7 +74,8 @@ public sealed partial class MainForm : Form
         var badge = Caption(demo ? "SENTETİK DEMO" : "SALON YÖNETİMİ", 9, true);
         badge.AutoSize = false;
         badge.Size = new Size(178, 22);
-        badge.ForeColor = Purple;
+        badge.ForeColor = AppTheme.Accent;
+        badge.Tag = "accent";
         badge.Margin = new Padding(9, 5, 0, 28);
         side.Controls.Add(badge);
         for (int i = 0; i < pages.Length; i++)
@@ -88,6 +93,17 @@ public sealed partial class MainForm : Form
             links.Add(nav);
             side.Controls.Add(nav);
         }
+        themeButton = ActionButton("Gece modu", _ =>
+        {
+            bool saved = AppTheme.Toggle();
+            ApplyAppearance();
+            status.Text = saved ? "Görünüm tercihi kaydedildi." : "Görünüm değişti ancak tercih bu bilgisayarda kaydedilemedi.";
+            return Task.CompletedTask;
+        });
+        themeButton.Size = new Size(178, 42);
+        themeButton.AutoSize = false;
+        themeButton.Margin = new Padding(2, 24, 0, 4);
+        side.Controls.Add(themeButton);
         var area = new Panel { Dock = DockStyle.Fill, Padding = new Padding(20, 14, 20, 6) };
         var top = new Panel { Dock = DockStyle.Top, Height = 52 };
         var export = ActionButton("PDF raporu", Export, true);
@@ -99,6 +115,7 @@ public sealed partial class MainForm : Form
         status.TextAlign = ContentAlignment.MiddleLeft;
         area.Controls.AddRange([body, tools, top, status]);
         Controls.AddRange([area, side]);
+        ApplyAppearance();
         Shown += async (_, _) => await Run(_ => LoadPage(0));
         FormClosed += (_, _) => lifetime.Cancel();
     }
@@ -115,6 +132,7 @@ public sealed partial class MainForm : Form
             ForeColor = primary ? Color.White : Ink,
             Padding = new Padding(10, 3, 10, 3),
             Margin = new Padding(2, 3, 6, 3),
+            Tag = primary ? "primary" : null,
             Cursor = Cursors.Hand
         };
         b.FlatAppearance.BorderSize = 0;
@@ -148,11 +166,12 @@ public sealed partial class MainForm : Form
     {
         while (host.Controls.Count > 0) host.Controls[0].Dispose();
     }
-    Task LoadPage(int target)
+    async Task LoadPage(int target)
     {
         if (target != page) query = "";
         page = target;
-        return RefreshPage();
+        await RefreshPage();
+        if (!IsDisposed) PageReveal.ShowOn(body);
     }
     async Task RefreshPage()
     {
@@ -195,7 +214,7 @@ public sealed partial class MainForm : Form
                 r.Tag?.GetType() == selected.GetType() && Key(r.Tag) == Key(selected));
             if (row is not null) grid!.CurrentCell = row.Cells[0];
         }
-
+        ApplyAppearance();
     }
     async Task Export(IServiceProvider sp)
     {

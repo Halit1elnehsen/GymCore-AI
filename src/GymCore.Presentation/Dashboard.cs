@@ -14,7 +14,7 @@ public sealed partial class MainForm
             AccessibleName = name;
             DoubleBuffered = true;
             ResizeRedraw = true;
-            BackColor = Color.White;
+            BackColor = AppTheme.Surface;
             if (draw == null) return;
             Paint += (_, e) =>
             {
@@ -71,13 +71,13 @@ public sealed partial class MainForm
             var step = (w - 20f) / Values.Length;
             var points = Values.Select((v, i) => new PointF(10 + (i + .5f) * step,
                 baseline - (float)(v.Value / max) * (baseline - 82))).ToArray();
-            using var rule = new Pen(Color.FromArgb(232, 232, 245));
+            using var rule = new Pen(AppTheme.Rule);
             for (int i = 0; i <= 3; i++)
             {
                 var y = baseline - (baseline - 82) * i / 3;
                 g.DrawLine(rule, 12, y, w - 12, y);
             }
-            var color = Currency ? Color.FromArgb(13, 135, 134) : Purple;
+            var color = Currency ? Color.FromArgb(13, 135, 134) : AppTheme.Accent;
             using var fill = new SolidBrush(color);
             using var stroke = new Pen(color, 2.6f);
             if (Line)
@@ -145,7 +145,7 @@ public sealed partial class MainForm
             Write(g, "Yoğun ziyaret saatleri", 14, 5, 275, 23, 15, Ink, true);
             string peakText = peak.TotalVisits == 0 ? "Giriş bulunmuyor" :
                 $"{peak.StartHour:00}:00 – {(peak.StartHour + 2) % 24:00}:00   •   {peak.VisitCount} giriş   (%{peak.PercentOfVisits})";
-            Write(g, peakText, 14, 27, 275, 22, 14, Purple, true);
+            Write(g, peakText, 14, 27, 275, 22, 14, AppTheme.Accent, true);
             Write(g, $"{today.AddDays(-29):dd MMM yyyy} – {today:dd MMM yyyy}", 14, 48, 275, 19, 12, Muted);
             var step = (w - offset - 24) / 24f;
             int max = Math.Max(1, peak.HourlyCounts.DefaultIfEmpty().Max());

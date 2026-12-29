@@ -27,13 +27,17 @@ partial class Smoke
         Environment.SetEnvironmentVariable("GEMINI_API_KEY",Environment.GetEnvironmentVariable("GEMINI_API_KEY",EnvironmentVariableTarget.User));
         var flags=args.Skip(1).ToArray();
         if(args.Length<1 || flags.Distinct().Count()!=flags.Length ||
-            flags.Any(x=>x is not ("--standard" or "--skip-ai" or "--ai-only" or "--details-only")) ||
+            flags.Any(x=>x is not ("--standard" or "--skip-ai" or "--ai-only" or "--details-only" or "--appearance-only")) ||
             flags.Contains("--skip-ai") && flags.Contains("--ai-only"))
             throw new ArgumentException("Expected evidence folder and optional --standard, --skip-ai or --ai-only/--details-only.");
         var demoMode=!flags.Contains("--standard");
         var skipAi=flags.Contains("--skip-ai");
         var aiOnly=flags.Contains("--ai-only");
         var detailsOnly=flags.Contains("--details-only");
+        var appearanceOnly=flags.Contains("--appearance-only");
+        var preference=Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),"GymCore","appearance.txt");
+        var oldPreference=File.Exists(preference)?File.ReadAllBytes(preference):null;
+        bool spinnerVerified=false;
         bool aiVerified=false;
         Console.WriteLine(demoMode?"DEMO UI / isolated schema":"STANDARD UI / isolated schema");
         var dir=Path.GetFullPath(args[0]);
@@ -61,7 +65,11 @@ partial class Smoke
                 void Snap(string name,Form? form=null){
                     form??=f;
                     using var pic=new Bitmap(form.Width,form.Height);
-                    form.DrawToBitmap(pic,form.ClientRectangle with {Width=form.Width,Height=form.Height});
+                    if(appearanceOnly && form==f){
+                        form.Activate();form.Update();
+                        using var graphics=Graphics.FromImage(pic);
+                        graphics.CopyFromScreen(form.Left,form.Top,0,0,form.Size);
+                    }else form.DrawToBitmap(pic,form.ClientRectangle with {Width=form.Width,Height=form.Height});
                     pic.Save(Path.Combine(dir,name+".png"));
                 }
                 using var timer=new System.Windows.Forms.Timer{Interval=200};
@@ -188,6 +196,55 @@ partial class Smoke
                 void Require(bool ok){if(!ok)throw new Exception("State assertion failed");}
                 try{
                     await Wait();
+                    if(appearanceOnly){
+                        timer.Start();
+                        bool WasDark()=>All(f).OfType<Button>().Any(x=>x.Text=="Gündüz modu");
+                        bool initial=WasDark();
+                        if(initial)await Click("Gündüz modu");
+                        await Click("Genel Bakış");Snap("light-dashboard");
+                        await Click("Gece modu");Require(WasDark());Snap("dark-dashboard");
+                        foreach(var route in new[]{"Üyeler","Paketler","Üyelikler","Ödemeler","Giriş / Çıkış","AI Asistan"}){
+                            await Click(route);Snap("dark-"+route.Replace(" / ","-"));
+                            foreach(var grid in All(f).OfType<DataGridView>()){
+                                Require(grid.BackgroundColor.GetBrightness()<.3f);
+                                Require(grid.DefaultCellStyle.ForeColor.GetBrightness()>.7f);
+                                Require(grid.Rows.Cast<DataGridViewRow>().All(r=>r.Cells[0].InheritedStyle.BackColor.GetBrightness()<.3f));
+                            }
+                        }
+                        await Click("Üyeler");await Click("Üye detayları","member-details");
+                        await MenuState(["Pasife al","Sil"],["Aktifleştir"]);
+                        await Click("Üyelikler");await Menu("Üyelik detayları","membership-details");
+                        await Click("AI Asistan");
+                        var dates=All(f).OfType<DateTimePicker>().ToArray();
+                        dates[0].Value=dates[1].Value.AddDays(1);
+                        await Click("Analiz oluştur");
+                        Require(All(f).OfType<Label>().Any(x=>x.Text.Contains("geçerli bir aralık")));
+                        Require(!All(f).Any(x=>x.GetType().Name=="AnalysisProgress"&&x.Visible));
+                        dates[0].Value=dates[1].Value.AddDays(-29);
+                        using var observer=new System.Windows.Forms.Timer{Interval=100};
+                        int firstFrame=-1; bool advanced=false,disabled=false;int observations=0;
+                        observer.Tick+=(_,_)=>{
+                            var progress=All(f).FirstOrDefault(x=>x.GetType().Name=="AnalysisProgress"&&x.Visible);
+                            if(progress==null)return;
+                            int frame=(int)progress.GetType().GetProperty("Frame")!.GetValue(progress)!;
+                            if(firstFrame<0)firstFrame=frame;else advanced|=frame>firstFrame;
+                            disabled=All(f).OfType<Button>().Any(x=>x.Text=="Analiz ediliyor…"&&!x.Enabled)&&dates.All(x=>!x.Enabled);
+                            if(++observations==4)Snap("dark-ai-loading");
+                        };
+                        observer.Start();await Click("Analiz oluştur");observer.Stop();
+                        Require(All(f).OfType<RichTextBox>().Single().Text.Contains("BULGULAR"));
+                        Require(advanced&&disabled);
+                        Require(!All(f).Any(x=>x.GetType().Name=="AnalysisProgress"&&x.Visible));
+                        Require(All(f).OfType<Button>().Any(x=>x.Text=="Analiz oluştur"&&x.Enabled)&&dates.All(x=>x.Enabled));
+                        var stopped=All(f).Single(x=>x.GetType().Name=="AnalysisProgress");
+                        int lastFrame=(int)stopped.GetType().GetProperty("Frame")!.GetValue(stopped)!;
+                        await Task.Delay(200);
+                        Require(lastFrame==(int)stopped.GetType().GetProperty("Frame")!.GetValue(stopped)!);
+                        spinnerVerified=true;aiVerified=true;Snap("dark-ai-result");
+                        await Click("Gündüz modu");Snap("light-ai-result");
+                        if(initial)await Click("Gece modu");
+                        pass=true;return;
+                    }
                     if(aiOnly){
                         timer.Start();
                         await Click("AI Asistan");await Click("Analiz oluştur");
@@ -406,10 +463,16 @@ partial class Smoke
             };
             System.Windows.Forms.Application.Run(f);
             File.WriteAllText(Path.Combine(dir,"verified-actions.json"),System.Text.Json.JsonSerializer.Serialize(
-                new { Mode=demoMode?"Demo":"Standard", Passed=pass, SyntheticSchema=true, AiVerified=aiVerified, AiSkipped=skipAi, AiOnly=aiOnly, DetailsOnly=detailsOnly, Actions=verifiedActions },
+                new { Mode=demoMode?"Demo":"Standard", Passed=pass, SyntheticSchema=true, AiVerified=aiVerified, AiSkipped=skipAi, AiOnly=aiOnly, DetailsOnly=detailsOnly, AppearanceOnly=appearanceOnly, SpinnerVerified=spinnerVerified, Actions=verifiedActions },
                 new System.Text.Json.JsonSerializerOptions{WriteIndented=true}));
             return pass?0:1;
         }
-        finally{db.DisposeAsync().AsTask().GetAwaiter().GetResult();}
+        finally{
+            db.DisposeAsync().AsTask().GetAwaiter().GetResult();
+            if(appearanceOnly){
+                if(oldPreference is null){if(File.Exists(preference))File.Delete(preference);}
+                else File.WriteAllBytes(preference,oldPreference);
+            }
+        }
     }
 }

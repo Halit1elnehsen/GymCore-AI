@@ -42,7 +42,7 @@ public sealed partial class MainForm
         };
         footer.Controls.Add(close);
         form.CancelButton = close;
-        var tabs = new TabControl { Dock = DockStyle.Fill, AccessibleName = "Kayıt detayları", Padding = new Point(16, 8) };
+        var tabs = new ThemedTabs { Dock = DockStyle.Fill, AccessibleName = "Kayıt detayları", Padding = new Point(16, 8) };
         form.Controls.Add(tabs);
         form.Controls.Add(footer);
         return (form, tabs, footer);
@@ -109,10 +109,12 @@ public sealed partial class MainForm
             FlatStyle = FlatStyle.Flat,
             BackColor = Purple,
             ForeColor = Color.White,
+            Tag = "primary",
             Enabled = member.IsActive
         };
         window.Footer.Controls.Add(sale);
         if (!member.IsActive) window.Footer.Controls.Add(Caption("Üye pasif. Önce İşlemler menüsünden aktifleştirin.", 9));
+        AppTheme.Apply(form);
         if (form.ShowDialog(this) == DialogResult.Yes) await Sell(sp, member.Id);
         else await RefreshPage();
     }
@@ -137,6 +139,7 @@ public sealed partial class MainForm
         AddDetailTab(window.Tabs, "Dondurma geçmişi", Table(freezes, ("Başlangıç", x => x.StartDate), ("Bitiş (hariç)", x => x.EndDateExclusive),
             ("Neden", x => x.Reason), ("Kaldırıldığı gün", x => x.ReleasedOn), ("Uzatma (gün)", x => x.ExtensionDays)));
         window.Tabs.SelectedIndex = tab;
+        AppTheme.Apply(form);
         form.ShowDialog(this);
         await RefreshPage();
     }

@@ -4,10 +4,12 @@ public sealed partial class MainForm
 {
     sealed class MenuColors : ProfessionalColorTable
     {
-        public override Color ToolStripDropDownBackground => Color.White;
+        public override Color ToolStripDropDownBackground => AppTheme.Surface;
         public override Color MenuItemSelected => Lilac;
+        public override Color ImageMarginGradientBegin => AppTheme.Surface;
+        public override Color ImageMarginGradientEnd => AppTheme.Surface;
         public override Color MenuItemBorder => Lilac;
-        public override Color MenuBorder => Color.FromArgb(220, 218, 238);
+        public override Color MenuBorder => AppTheme.Rule;
     }
 
     void Operations<T>(DataGridView grid, Action<ContextMenuStrip, T> populate) where T : class
@@ -26,6 +28,8 @@ public sealed partial class MainForm
             if (grid.CurrentRow?.Tag is not T row) { Explain("Önce tablodan bir kayıt seçin."); return Task.CompletedTask; }
             while (menu.Items.Count > 0) menu.Items[0].Dispose();
             populate(menu, row);
+            menu.BackColor = AppTheme.Surface;
+            menu.ForeColor = Ink;
             status.Text = row is GymCore.Application.Members.MemberDto { IsActive: false }
                 ? "Seçilen üye zaten pasif. Aktifleştir seçeneğini kullanabilirsiniz."
                 : "Seçilen kayıt için uygun işlemi seçin.";
