@@ -66,50 +66,68 @@ public sealed partial class MainForm
         var grid = Table(rows, ("Ad soyad", r => r.FullName), ("Telefon", r => r.Phone), ("E-posta", r => r.Email), ("Durum", r => r.IsActive ? "Aktif" : "Pasif"));
         body.Controls.Add(grid);
         var search = new TextBox { PlaceholderText = "Üye ara", Text = query, Width = 154, Margin = new Padding(2, 9, 5, 0) };
-        var find = ActionButton("Ara", _ => { query = search.Text; return RefreshPage(); });
-        search.KeyDown += (_, e) => { if (e.KeyCode == Keys.Enter) { e.SuppressKeyPress = true; find.PerformClick(); } };
         var filter = Options(["Tümü", "Aktif", "Pasif"], (int)memberFilter);
         filter.AccessibleName = "Üye durumu filtresi";
         filter.Width = 104;
-        filter.Margin = new Padding(2,9,6,0);
-        filter.SelectedIndexChanged += async (_,_) => await Run(_ => {
+        filter.Margin = new Padding(2, 9, 6, 0);
+        filter.SelectedIndexChanged += async (_, _) => await Run(_ =>
+        {
             memberFilter = (MemberStatusFilter)filter.SelectedIndex;
             query = search.Text;
             return RefreshPage();
         });
-        tools.Controls.AddRange([filter, search, find, ActionButton("Yeni üye", s => EditMember(s, null), true)]);
+        ConfigureMemberSearch(search);
+        tools.Controls.AddRange([filter, search, ActionButton("Yeni üye", s => EditMember(s, null), true)]);
+        Command<MemberDto>(grid, "Üye detayları", MemberDetails);
         Command<MemberDto>(grid, "Düzenle", EditMember);
-        Command<MemberDto>(grid, "Üyelik başlat", (s, r) => Sell(s, r.Id));
-        var inactive = ActionButton("Pasife al", async s => {
-            if (grid.CurrentRow?.Tag is not MemberDto row) { Explain("Önce tablodan bir üye seçin."); return; }
-            if (!row.IsActive) { Explain("Bu üye zaten pasif. Aktifleştir seçeneğini kullanın."); return; }
-            await Confirm(row.FullName + " • Pasife alma", () => s.GetRequiredService<MemberService>().DeactivateAsync(row.Id,Ct));
+        Operations<MemberDto>(grid, (menu, row) =>
+        {
+            if (row.IsActive)
+                MenuAction(menu, "Pasife al", s => Confirm(row.FullName + " • Pasife alma", () => s.GetRequiredService<MemberService>().DeactivateAsync(row.Id, Ct)));
+            else
+                MenuAction(menu, "Aktifleştir", s => Confirm(row.FullName + " • Aktifleştirme", () => s.GetRequiredService<MemberService>().ActivateAsync(row.Id, Ct)));
+            MenuAction(menu, "Sil", async s =>
+            {
+                var service = s.GetRequiredService<MemberService>();
+                if (await service.HasHistoryAsync(row.Id, Ct))
+                {
+                    Explain("Bu üyenin geçmiş işlem kayıtları var. Kalıcı olarak silinemez. Geçmişi korumak için pasife alabilirsiniz.");
+                    return;
+                }
+                await Confirm(row.FullName + " • Geri alınamaz kalıcı silme", () => service.DeleteAsync(row.Id, Ct));
+            });
         });
-        var active = ActionButton("Aktifleştir", async s => {
-            if (grid.CurrentRow?.Tag is not MemberDto row) { Explain("Önce tablodan bir üye seçin."); return; }
-            await Confirm(row.FullName + " • Aktifleştirme", () => s.GetRequiredService<MemberService>().ActivateAsync(row.Id,Ct));
-        });
-        tools.Controls.AddRange([inactive,active]);
-        Command<MemberDto>(grid, "Sil", async (s, r) => {
-            var service = s.GetRequiredService<MemberService>();
-            if (await service.HasHistoryAsync(r.Id,Ct)) {
-                Explain("Bu üyenin geçmiş işlem kayıtları var. Kalıcı olarak silinemez. Geçmişi korumak için pasife alabilirsiniz.");
-                return;
-            }
-            await Confirm(r.FullName + " • Geri alınamaz kalıcı silme", () => service.DeleteAsync(r.Id,Ct));
-        });
-        void UpdateMemberActions() {
-            var row=grid.CurrentRow?.Tag as MemberDto;
-            inactive.Visible=row?.IsActive==true;
-            active.Visible=row?.IsActive==false;
-            status.Text=rows.Count+" kayıt   •   "+(row is {IsActive:false}
-                ? "Seçilen üye zaten pasif. Aktifleştir ile yeniden kullanabilirsiniz."
-                : "Geçmişi olan üyeler silinemez. Geçmişsiz silme onay gerektirir.");
+        void ShowSelectionState()
+        {
+            var row = grid.CurrentRow?.Tag as MemberDto;
+            status.Text = rows.Count + " kayıt   •   " + (row is { IsActive: false }
+                ? "Seçilen üye zaten pasif. İşlemler menüsünden aktifleştirebilirsiniz."
+                : "Durum değişikliği ve silme için İşlemler menüsünü kullanın.");
         }
-        grid.SelectionChanged += (_,_)=>UpdateMemberActions();
-        grid.CurrentCellChanged += (_,_)=>UpdateMemberActions();
-        UpdateMemberActions();
+        grid.SelectionChanged += (_, _) => ShowSelectionState();
+        grid.CurrentCellChanged += (_, _) => ShowSelectionState();
+        ShowSelectionState();
     }
+
+    void ConfigureMemberSearch(TextBox search)
+    {
+        var timer = new System.Windows.Forms.Timer { Interval = 350 };
+        async Task SearchNow()
+        {
+            timer.Stop();
+            if (search.IsDisposed) return;
+            if (busy) { timer.Start(); return; }
+            await Run(_ => { query = search.Text; return RefreshPage(); });
+        }
+        search.TextChanged += (_, _) => { timer.Stop(); timer.Start(); };
+        search.KeyDown += async (_, e) =>
+        {
+            if (e.KeyCode == Keys.Enter) { e.SuppressKeyPress = true; await SearchNow(); }
+        };
+        timer.Tick += async (_, _) => await SearchNow();
+        search.Disposed += (_, _) => { timer.Stop(); timer.Dispose(); };
+    }
+
     async Task EditMember(IServiceProvider sp, MemberDto? row)
     {
         var name = new TextBox { Text = row?.FullName ?? "" };
@@ -130,8 +148,13 @@ public sealed partial class MainForm
         body.Controls.Add(grid);
         tools.Controls.Add(ActionButton("Yeni paket", s => EditPlan(s, null), true));
         Command<PlanDto>(grid, "Düzenle", EditPlan);
-        Command<PlanDto>(grid, "Pasife al", (s, r) => Confirm(r.Name + " • Pasife alma", () => s.GetRequiredService<PlanService>().DeactivateAsync(r.Id, Ct)));
-        Command<PlanDto>(grid, "Sil", (s, r) => Confirm(r.Name + " • Silme", () => s.GetRequiredService<PlanService>().DeleteAsync(r.Id, Ct)));
+        Operations<PlanDto>(grid, (menu, row) =>
+        {
+            if (row.IsActive)
+                MenuAction(menu, "Pasife al", s => Confirm(row.Name + " • Pasife alma", () => s.GetRequiredService<PlanService>().DeactivateAsync(row.Id, Ct)));
+            else menu.Items.Add(new ToolStripMenuItem("Bu paket zaten pasif") { Enabled = false });
+            MenuAction(menu, "Sil", s => Confirm(row.Name + " • Silme", () => s.GetRequiredService<PlanService>().DeleteAsync(row.Id, Ct)));
+        });
     }
     async Task EditPlan(IServiceProvider sp, PlanDto? row)
     {
@@ -168,28 +191,31 @@ public sealed partial class MainForm
         body.Controls.Add(grid);
         if (page == 3)
         {
-            tools.Controls.Add(ActionButton("Yeni satış", s => Sell(s, null), true));
-            Command<MembershipDto>(grid, "Üyeliği yenile", (s, r) => Sell(s, r.MemberId));
-            Command<MembershipDto>(grid, "Dondur", Freeze);
-            Command<MembershipDto>(grid, "Dondurmayı kaldır", async (s,r) => {
-                var service=s.GetRequiredService<MembershipService>();
-                await Confirm(r.MemberName+" • Dondurmayı kaldırma",()=>service.ReleaseFreezeAsync(r.Id,Ct));
+            tools.Controls.Add(ActionButton("Yeni üyelik", s => Sell(s, null), true));
+            Command<MembershipDto>(grid, "Üyeliği yenile", (s, row) => Sell(s, row.MemberId));
+            Command<MembershipDto>(grid, "Ödeme al", Pay);
+            Operations<MembershipDto>(grid, (menu, row) =>
+            {
+                MenuAction(menu, "Üyelik detayları", (s) => MembershipDetails(s, row, 0));
+                if (row.Status == "Active" || row.HasPendingFreeze || row.Status == "Upcoming" && row.Balance == row.AgreedPrice)
+                    menu.Items.Add(new ToolStripSeparator());
+                if (row.Status == "Active" && !row.HasPendingFreeze)
+                    MenuAction(menu, "Dondur", s => Freeze(s, row));
+                if (row.HasPendingFreeze)
+                    MenuAction(menu, "Dondurmayı kaldır", s => Confirm(row.MemberName + " • Dondurmayı kaldırma", () => s.GetRequiredService<MembershipService>().ReleaseFreezeAsync(row.Id, Ct)));
+                if (row.Status == "Upcoming" && row.Balance == row.AgreedPrice)
+                    MenuAction(menu, "İptal et", s => Confirm(row.MemberName + " • Üyelik iptali", () => s.GetRequiredService<MembershipService>().CancelAsync(row.Id, Ct)));
             });
-            Command<MembershipDto>(grid, "Dondurma geçmişi", FreezeHistory);
-            Command<MembershipDto>(grid, "İptal et", (s, r) => Confirm(r.MemberName + " • Üyelik iptali", () => s.GetRequiredService<MembershipService>().CancelAsync(r.Id, Ct)));
-            status.Text = "Yalnızca başlamamış, ödemesiz ve kullanılmamış üyelikler iptal edilir.";
+            status.Text = "Geçmiş ve durum işlemleri için İşlemler menüsünü açın.";
         }
-        Command<MembershipDto>(grid, "Ödeme al", Pay, page == 4);
-        Command<MembershipDto>(grid, "Ödeme geçmişi", async (s, r) =>
+        else
         {
-            var entries = await s.GetRequiredService<PaymentService>().ListAsync(r.Id, Ct);
-            using var d = new Form { Text = r.MemberName + " • Ödeme geçmişi", Size = new Size(640, 390), Font = Font, StartPosition = FormStartPosition.CenterParent };
-            ApplicationBranding.Apply(d);
-            d.Controls.Add(Table(entries, ("Tarih", x => UiText.SalonTime(x.PaidAt).ToString("g")), ("Tutar", x => x.Amount.ToString("C")), ("Yöntem", x => Methods[(int)x.Method])));
-            UseWaitCursor = false;
-            d.ShowDialog(this);
-        });
+            Command<MembershipDto>(grid, "Ödeme al", Pay, true);
+            Command<MembershipDto>(grid, "Ödeme detayları", (s, row) => MembershipDetails(s, row, 1));
+            status.Text = "Tahsilat için üyeliği, geçmiş için Ödeme detayları seçeneğini kullanın.";
+        }
     }
+
     static readonly string[] Methods = ["Nakit", "Kart", "Havale"];
     async Task Pay(IServiceProvider sp, MembershipDto row)
     {
@@ -203,7 +229,7 @@ public sealed partial class MainForm
         await sp.GetRequiredService<PaymentService>().RecordPaymentAsync(row.Id, amount.Value, (PaymentMethod)method.SelectedIndex, Ct);
         await RefreshPage();
         status.Text = "Ödeme kaydedildi. Kalan borç: " +
-            (await sp.GetRequiredService<PaymentService>().GetBalanceAsync(row.Id,Ct)).ToString("C") +
+            (await sp.GetRequiredService<PaymentService>().GetBalanceAsync(row.Id, Ct)).ToString("C") +
             ". Genel Bakış güncel verilerden hesaplanır.";
     }
     async Task Visits(IServiceProvider sp)

@@ -1,3 +1,4 @@
+using GymCore.Application.Analytics;
 using GymCore.Domain.Common;
 
 namespace GymCore.Presentation.Common;
@@ -49,6 +50,23 @@ internal static class UiErrorPresenter
         if (exception is OperationCanceledException)
             return;
 
+        var analysisMessage = exception switch {
+            AnalysisProviderException e => e.Kind switch {
+                AnalysisErrorKind.Authentication => "Gemini erişimi doğrulanamadı. Yerel API anahtarını kontrol edin.",
+                AnalysisErrorKind.RateLimit => "Gemini istek sınırına ulaşıldı. Bir süre bekleyip yeniden deneyin.",
+                AnalysisErrorKind.ServiceUnavailable => "Gemini hizmeti şu anda yoğun. Daha sonra yeniden deneyin.",
+                AnalysisErrorKind.Connection => "Gemini bağlantısı kurulamadı. İnternet bağlantısını kontrol edin.",
+                _ => "Gemini analizi tamamlanamadı. Daha sonra yeniden deneyin."
+            },
+            EmptyAnalysisException => "Seçilen dönemde analiz için yeterli veri yok.",
+            TimeoutException => "Gemini yanıtı zamanında gelmedi. Yeniden deneyebilirsiniz.",
+            InvalidDataException => "Gemini geçerli bir analiz sonucu döndürmedi. Yeniden deneyebilirsiniz.",
+            _ => null
+        };
+        if (analysisMessage is not null) {
+            MessageBox.Show(owner,analysisMessage,UiText.Get("App.Name"),MessageBoxButtons.OK,MessageBoxIcon.Warning);
+            return;
+        }
         string? freezeMessage = exception is DomainException error ? error.MessageKey switch {
             "member.already_inactive" => "Bu üye zaten pasif. Aktifleştir seçeneğini kullanın.",
             "member.already_active" => "Bu üye zaten aktif.",

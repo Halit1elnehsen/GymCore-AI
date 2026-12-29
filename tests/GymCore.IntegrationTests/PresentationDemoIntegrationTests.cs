@@ -232,6 +232,7 @@ public sealed class PresentationDemoIntegrationTests
             var item=(await service.ListAsync(null,default)).Single(x=>x.MemberName=="Demo Üye 06");
             id=item.Id;end=item.EndDateExclusive;
             await service.FreezeAsync(id,DemoClock.Date.AddDays(1),DemoClock.Date.AddDays(3),"Seyahat",default);
+            Assert.True((await service.GetAsync(id,default))!.HasPendingFreeze);
             Assert.Equal("Active",(await service.GetAsync(id,default))!.Status);
         }
         var clock=(DemoClock)sandbox.Provider.GetRequiredService<IClock>();
@@ -247,6 +248,7 @@ public sealed class PresentationDemoIntegrationTests
             var service=scope.ServiceProvider.GetRequiredService<MembershipService>();
             Assert.Equal("Active",(await service.GetAsync(id,default))!.Status);
             Assert.Equal(end.AddDays(2),(await service.GetAsync(id,default))!.EndDateExclusive);
+            Assert.False((await service.GetAsync(id,default))!.HasPendingFreeze);
             Assert.Equal(2,(await service.GetFreezeHistoryAsync(id,default)).Single().ExtensionDays);
             await Assert.ThrowsAsync<DomainException>(()=>service.ReleaseFreezeAsync(id,default));
         }

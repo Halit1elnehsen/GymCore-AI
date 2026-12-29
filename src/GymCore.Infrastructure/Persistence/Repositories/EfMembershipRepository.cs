@@ -40,7 +40,9 @@ public sealed class EfMembershipRepository(GymCoreDbContext dbContext, IClock cl
                             : membership.StartDate > today ? "Upcoming"
                             : membership.Freezes.Any(f => f.StartDate <= today && today < f.EndDateExclusive && (f.ReleasedOn == null || today < f.ReleasedOn)) ? "Frozen"
                             : today < membership.EndDateExclusive ? "Active"
-                            : "Expired");
+                            : "Expired") {
+                                HasPendingFreeze = membership.Freezes.Any(f => f.ReleasedOn == null && today < f.EndDateExclusive)
+                            };
 
         return await query.ToListAsync(ct);
     }
@@ -67,7 +69,9 @@ public sealed class EfMembershipRepository(GymCoreDbContext dbContext, IClock cl
                             : membership.StartDate > today ? "Upcoming"
                             : membership.Freezes.Any(f => f.StartDate <= today && today < f.EndDateExclusive && (f.ReleasedOn == null || today < f.ReleasedOn)) ? "Frozen"
                             : today < membership.EndDateExclusive ? "Active"
-                            : "Expired");
+                            : "Expired") {
+                                HasPendingFreeze = membership.Freezes.Any(f => f.ReleasedOn == null && today < f.EndDateExclusive)
+                            };
         return await query.SingleOrDefaultAsync(ct);
     }
 

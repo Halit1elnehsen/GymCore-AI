@@ -158,6 +158,7 @@ public sealed partial class MainForm : Form
     {
         await using var scope = factory.CreateAsyncScope();
         var sp = scope.ServiceProvider;
+        var selected = body.Controls.OfType<DataGridView>().FirstOrDefault()?.CurrentRow?.Tag;
         Clear(body);
         Clear(tools);
         title.Text = pages[page];
@@ -179,7 +180,22 @@ public sealed partial class MainForm : Form
             case 5: await Visits(sp); break;
             case 6: Analysis(sp); break;
         }
-        tools.Controls.Add(ActionButton("Yenile", _ => RefreshPage()));
+        if (selected is not null)
+        {
+            static long? Key(object? value) => value switch
+            {
+                GymCore.Application.Members.MemberDto x => x.Id,
+                GymCore.Application.Memberships.PlanDto x => x.Id,
+                GymCore.Application.Memberships.MembershipDto x => x.Id,
+                GymCore.Application.Attendance.VisitDto x => x.Id,
+                _ => null
+            };
+            var grid = body.Controls.OfType<DataGridView>().FirstOrDefault();
+            var row = grid?.Rows.Cast<DataGridViewRow>().FirstOrDefault(r =>
+                r.Tag?.GetType() == selected.GetType() && Key(r.Tag) == Key(selected));
+            if (row is not null) grid!.CurrentCell = row.Cells[0];
+        }
+
     }
     async Task Export(IServiceProvider sp)
     {

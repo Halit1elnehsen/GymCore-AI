@@ -12,5 +12,6 @@ public sealed record MembershipDto(
     decimal Balance,
     string Status)
 {
+    public bool HasPendingFreeze { get; init; }
     public DateOnly LastValidDay => EndDateExclusive.AddDays(-1);
 }

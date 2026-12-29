@@ -33,14 +33,4 @@ public sealed partial class MainForm
         status.Text="Dondurma kaydedildi. Geçici giriş engeli ve yeni bitiş tarihi uygulandı.";
     }
 
-    async Task FreezeHistory(IServiceProvider sp, MembershipDto row)
-    {
-        var rows=await sp.GetRequiredService<MembershipService>().GetFreezeHistoryAsync(row.Id,Ct);
-        using var form=new Form { Text=row.MemberName+" • Dondurma geçmişi",Size=new Size(900,420),
-            Font=Font,StartPosition=FormStartPosition.CenterParent };
-        ApplicationBranding.Apply(form);
-        form.Controls.Add(Table(rows,("Başlangıç",r=>r.StartDate),("Bitiş (hariç)",r=>r.EndDateExclusive),
-            ("Neden",r=>r.Reason),("Kaldırıldığı gün",r=>r.ReleasedOn),("Uzatma (gün)",r=>r.ExtensionDays)));
-        form.ShowDialog(this);
-    }
 }
